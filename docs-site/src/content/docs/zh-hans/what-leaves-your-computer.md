@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "656d04118487165f"
+    "3d755a33080caa50"
   "#pictures-your-crew-makes":
     "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
@@ -56,6 +56,7 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 用 Codex 或 Claude 搜索时，会通过你的套餐发送给 OpenAI 或 Anthropic。
 用 **Exa Free** 搜索时会发送给 Exa，不需要账户，除了这些词不带任何你的东西；Exa 可能保留它们。
 用你添加的服务（**Brave Search** 或 **Exa**）搜索时，会连同你给它的 API 密钥一起发送给该服务，并按该密钥计费。
+用你通过某个连接添加的服务进行的搜索，会用该连接自己的登录发送到该连接的服务器。
 关闭一个来源，就不会有搜索发送给它。
 请参阅[网页搜索](/zh-hans/subscriptions-and-quota/#web-search)。
 

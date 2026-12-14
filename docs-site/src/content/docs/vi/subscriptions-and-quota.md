@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "10c7499e6c2c21a0"
+    "73e4a026fbbd7886"
   "#image-generation":
     "1809c6fdaa40e69e"
   "#long-conversations":
@@ -381,6 +381,7 @@ Dưới **Trí tuệ**, sau **Mô hình**, **Tìm kiếm trên web** liệt kê 
 - **Codex** tìm kiếm bằng gói Codex của bạn và tính vào hạn mức của gói; truy vấn của thủy thủ đoàn được gửi tới OpenAI. Mục này hiện khi có một gói đăng ký Codex được kết nối.
 - **Claude** tìm kiếm bằng gói Claude của bạn và tính vào hạn mức của gói; truy vấn được gửi tới Anthropic. Mục này hiện khi có một gói đăng ký Claude được kết nối.
 - **Brave Search** và **Exa** xuất hiện khi bạn thêm chúng bằng khóa API của riêng bạn, sau các gói của bạn; truy vấn của chúng được gửi tới dịch vụ đó, tính phí vào khóa của bạn.
+- Một dịch vụ tìm kiếm qua một kết nối của bạn hiện ra khi bạn thêm nó, sau các gói của bạn, mang tên của kết nối; truy vấn của nó được gửi đến máy chủ của kết nối đó, bằng đăng nhập riêng của kết nối.
 - **Exa Free** là tìm kiếm công khai miễn phí của Exa, không cần tài khoản; Exa có thể lưu các truy vấn nhận được. Mục này luôn có, ở cuối.
 
 Mọi nguồn đều bắt đầu ở trạng thái được cho phép.
@@ -397,6 +398,12 @@ Infinitary giữ khóa trong [Bí mật](/vi/secrets/) và chỉ gửi nó tới
 Dịch vụ khi đó hiện trong danh sách sau các gói của bạn và trước Exa Free, với công tắc riêng.
 Nếu dịch vụ từ chối khóa của bạn, hàng của nó sẽ báo: gỡ bỏ dịch vụ, rồi thêm lại với một khóa dùng được.
 Để gỡ bỏ một dịch vụ, chọn **Gỡ bỏ** trên hàng của nó, rồi **Gỡ bỏ dịch vụ**; Infinitary quên khóa của nó.
+
+**Thêm dịch vụ tìm kiếm** cũng có **Qua kết nối của bạn** khi một kết nối tùy chỉnh của bạn dùng giao thức API Responses, để cổng tìm kiếm của công ty bạn phục vụ thủy thủ đoàn.
+Chọn nó, chọn kết nối và một mô hình đã kiểm tra của kết nối, rồi chọn **Thêm**; Infinitary chạy một tìm kiếm thử qua tìm kiếm trên web được lưu trữ của kết nối, và chỉ thêm dịch vụ nếu tìm kiếm đó đã chạy.
+Nó không giữ khóa riêng: mỗi tìm kiếm được gửi đến máy chủ của kết nối, bằng đăng nhập riêng của kết nối.
+Nếu kết nối bị gỡ hoặc tạm dừng, hoặc mô hình đó không còn được kiểm tra, hàng của nó sẽ báo và dịch vụ không gửi gì.
+Hiện tại, nó phục vụ thủy thủ đoàn trên máy tính nơi thuyền phó của bạn sống.
 
 ## Tạo hình ảnh {#image-generation}
 

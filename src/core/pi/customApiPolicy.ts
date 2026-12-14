@@ -48,6 +48,17 @@ const messages: Record<CustomApiFailure, string> = {
  * A refused request keeps a short excerpt of the server's reason, cut, cleaned
  * and checked for echoed secrets by the transport; it too stays off the message.
  */
+/**
+ * The failure a custom connection's turn failed with, from the app's own
+ * words for it (`CustomApiError`'s message), which is all a failed turn
+ * carries: a search through the connection reads its kind this way.
+ */
+export function customApiFailureOf(text: string): CustomApiFailure | undefined {
+  return (Object.keys(messages) as CustomApiFailure[]).find(
+    (category) => messages[category] === text,
+  );
+}
+
 export class CustomApiError extends Error {
   constructor(
     readonly category: CustomApiFailure,

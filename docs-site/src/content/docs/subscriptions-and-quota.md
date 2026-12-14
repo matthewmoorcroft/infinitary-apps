@@ -332,6 +332,7 @@ Under **Intelligence**, after **Models**, **Web search** lists what your crew ma
 - **Codex** searches with your Codex plan and counts on its allowance; your crew's queries go to OpenAI. It shows while a Codex subscription is connected.
 - **Claude** searches with your Claude plan and counts on its allowance; queries go to Anthropic. It shows while a Claude subscription is connected.
 - **Brave Search** and **Exa** show once you add them with your own API key, after your plans; their queries go to that service, billed to your key.
+- A search service through one of your connections shows once you add it, after your plans, named for the connection; its queries go to that connection's server, with its own sign-in.
 - **Exa Free** is Exa's free public search, with no account; Exa may keep the queries it gets. It is always there, last.
 
 Every source starts allowed.
@@ -348,6 +349,12 @@ Infinitary keeps the key in [Secrets](/secrets/) and sends it only to that servi
 The service then shows in the list after your plans and before Exa Free, with its own switch.
 If the service refuses your key, its row says so: remove the service, then add it again with a working key.
 To remove a service, choose **Remove** on its row, then **Remove service**; Infinitary forgets its key.
+
+**Add search service** also offers **Through your connection** when one of your custom connections uses the Responses API protocol, so a search gateway your company runs can serve your crew.
+Choose it, pick the connection and one of its checked models, and choose **Add**; Infinitary runs one test search through the connection's hosted web search, and adds the service only if that search ran.
+It keeps no key of its own: each search goes to the connection's own server, with its own sign-in.
+If the connection is removed or paused, or that model is no longer checked, the row says so and the service sends nothing.
+For now it serves crewmates on the computer where your first mate lives.
 
 ## Image generation
 

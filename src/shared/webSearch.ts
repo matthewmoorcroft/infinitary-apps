@@ -10,11 +10,29 @@ import {
 /**
  * The search services a person adds to the list with a key of their own
  * (INF-10079's approved plan, part 4): Brave Search, and Exa under the
- * person's own key, apart from Exa Free. Each is added at most once.
+ * person's own key, apart from Exa Free.
  */
-export const SEARCH_SERVICES = ["brave", "exa-key"] as const;
+export const KEYED_SEARCH_SERVICES = ["brave", "exa-key"] as const;
+export type KeyedSearchService = (typeof KEYED_SEARCH_SERVICES)[number];
+export const keyedSearchServiceSchema = z.enum(KEYED_SEARCH_SERVICES);
+
+/**
+ * The search service a person adds through one of their own custom
+ * connections on the Responses protocol: the hosted `web_search` tool on a
+ * model of that connection, with no key of its own (docs/web-search.md,
+ * "A service through your connection"). It runs only on the first mate's
+ * computer (`web-search-connection.md`).
+ */
+export const CONNECTION_SEARCH = "connection";
+
+/** Every service a person may add, each at most once. */
+export const SEARCH_SERVICES = [...KEYED_SEARCH_SERVICES, CONNECTION_SEARCH] as const;
 export type SearchService = (typeof SEARCH_SERVICES)[number];
 export const searchServiceSchema = z.enum(SEARCH_SERVICES);
+
+export function isKeyedSearchService(row: string): row is KeyedSearchService {
+  return (KEYED_SEARCH_SERVICES as readonly string[]).includes(row);
+}
 
 /**
  * The Web search list in Settings → Intelligence (INF-10079's approved plan,
@@ -34,8 +52,26 @@ export const WEB_SEARCH_SOURCE_NAMES: Record<WebSearchRow, string> = {
   claude: "Claude",
   brave: "Brave Search",
   "exa-key": "Exa",
+  // The connection's own name stands in for it wherever it is known (`connectionSearchName`).
+  connection: "your connection",
   exa: "Exa Free",
 };
+
+/**
+ * The name a search through a connection is served under: the connection's
+ * own name on one line, without the marks the answer's first words use, so
+ * the line that shows the search can read it back.
+ */
+export function connectionSearchName(label: string): string {
+  const name = label
+    .replace(/["\\:]/g, " ")
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters never reach an answer's first words
+    .replace(/[\u0000-\u001f\u007f\s]+/g, " ")
+    .trim()
+    .slice(0, 64)
+    .trim();
+  return name || WEB_SEARCH_SOURCE_NAMES.connection;
+}
 
 export const webSearchRowSchema = z.enum(WEB_SEARCH_ROWS);
 
@@ -64,6 +100,7 @@ export const webSearchChoiceSchema = z
     claude: z.boolean(),
     brave: z.boolean(),
     "exa-key": z.boolean(),
+    connection: z.boolean(),
     exa: z.boolean(),
     added: z.array(searchServiceSchema),
   })
@@ -82,10 +119,33 @@ export function rowAllowed(choice: WebSearchChoice, row: WebSearchRow): boolean 
 }
 
 /**
+ * Why a search service through a connection cannot search now: its
+ * connection was removed, is paused, no longer speaks the Responses
+ * protocol, or no longer has the model checked.
+ */
+export const connectionSearchProblemSchema = z.enum([
+  "removed",
+  "off",
+  "not-responses",
+  "unchecked",
+]);
+export type ConnectionSearchProblem = z.infer<typeof connectionSearchProblemSchema>;
+
+/** A custom connection on the Responses protocol a search service may be added through, with its checked models. */
+export const searchConnectionSchema = z.object({
+  accountId: z.string().max(256),
+  label: z.string().max(128),
+  models: z.array(z.string().max(256)).max(500),
+});
+export type SearchConnection = z.infer<typeof searchConnectionSchema>;
+
+/**
  * The list as Settings draws it: the rows shown, in order, each with its
- * switch, an added service's row saying when its service refused its key;
- * then the services the person may still add, while Secrets can keep a key
- * here (an older home answers neither).
+ * switch, an added service's row saying when its service refused its key,
+ * and the row through a connection naming it, its model and why it cannot
+ * search now; then the services the person may still add, while Secrets can
+ * keep a key here or a connection can search, and the connections one may
+ * be added through (an older home answers none of these).
  */
 export const webSearchViewSchema = z.object({
   rows: z.array(
@@ -93,37 +153,67 @@ export const webSearchViewSchema = z.object({
       id: webSearchRowSchema,
       allowed: z.boolean(),
       refused: z.literal(true).optional(),
+      connection: z
+        .object({
+          label: z.string().max(128),
+          model: z.string().max(256),
+          problem: connectionSearchProblemSchema.optional(),
+        })
+        .optional(),
     }),
   ),
   addable: z.array(searchServiceSchema).optional(),
+  connections: z.array(searchConnectionSchema).max(100).optional(),
 });
 export type WebSearchView = z.infer<typeof webSearchViewSchema>;
+
+/** What the list knows of the service through a connection: the one added, and those it may be added through. */
+export type WebSearchViewConnection = {
+  saved?: { label: string; model: string; problem?: ConnectionSearchProblem };
+  offered: SearchConnection[];
+};
 
 /**
  * The list shown: a plan row only while connected, each added service, Exa
  * Free always, last. `refused` names the services whose key was refused;
- * `canKeep` is whether this home can keep a key in Secrets.
+ * `canKeep` is whether this home can keep a key in Secrets; `connection`
+ * is the service through a connection, absent where none can be added.
  */
 export function webSearchView(
   choice: WebSearchChoice,
   connected: (row: WebSearchPlanRow) => boolean,
-  services: { refused: (service: SearchService) => boolean; canKeep: boolean } = {
+  services: {
+    refused: (service: KeyedSearchService) => boolean;
+    canKeep: boolean;
+    connection?: WebSearchViewConnection;
+  } = {
     refused: () => false,
     canKeep: false,
   },
 ): WebSearchView {
   const rows = listedRows(choice).filter(
-    (row) => row === "exa" || isSearchService(row) || connected(row),
+    (row) =>
+      row === "exa" ||
+      isKeyedSearchService(row) ||
+      (row === CONNECTION_SEARCH ? services.connection?.saved !== undefined : connected(row)),
   );
+  const saved = services.connection?.saved;
+  const offered = services.connection?.offered ?? [];
+  const addable: SearchService[] = [
+    ...(services.canKeep ? KEYED_SEARCH_SERVICES.filter((service) => !rows.includes(service)) : []),
+    ...(!rows.includes(CONNECTION_SEARCH) && offered.length > 0
+      ? [CONNECTION_SEARCH as SearchService]
+      : []),
+  ];
   return {
     rows: rows.map((id) => ({
       id,
       allowed: rowAllowed(choice, id),
-      ...(isSearchService(id) && services.refused(id) ? { refused: true as const } : {}),
+      ...(isKeyedSearchService(id) && services.refused(id) ? { refused: true as const } : {}),
+      ...(id === CONNECTION_SEARCH && saved ? { connection: saved } : {}),
     })),
-    ...(services.canKeep
-      ? { addable: SEARCH_SERVICES.filter((service) => !rows.includes(service)) }
-      : {}),
+    ...(services.canKeep || addable.length > 0 ? { addable } : {}),
+    ...(addable.includes(CONNECTION_SEARCH) ? { connections: offered } : {}),
   };
 }
 
@@ -149,8 +239,26 @@ export const serviceSearchOutcomeSchema = z.object({
 });
 export type ServiceSearchOutcome = z.infer<typeof serviceSearchOutcomeSchema>;
 
-/** Why a service was not added: no key typed, no Secrets in this run, or Secrets could not keep it now. */
-export const webSearchAddProblemSchema = z.enum(["empty", "no-secrets", "secrets-locked"]);
+/**
+ * Why a service was not added: no key typed, no Secrets in this run, or
+ * Secrets could not keep it now; for a service through a connection, why
+ * that connection or model cannot search (`connectionSearchProblemSchema`),
+ * or what its one test search came to: the connection refused its sign-in,
+ * was limited, could not be reached, or answered without the hosted search.
+ */
+export const webSearchAddProblemSchema = z.enum([
+  "empty",
+  "no-secrets",
+  "secrets-locked",
+  "removed",
+  "off",
+  "not-responses",
+  "unchecked",
+  "connection-refused",
+  "connection-limited",
+  "connection-unreachable",
+  "no-hosted-search",
+]);
 export type WebSearchAddProblem = z.infer<typeof webSearchAddProblemSchema>;
 
 /** What adding a service answers: the list as it now stands, or why nothing was added. */

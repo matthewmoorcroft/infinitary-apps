@@ -7,6 +7,7 @@ import {
 import { CustomApiError } from "./customApiPolicy";
 import { type CustomGeneration, generateCustomApi } from "./customApiProtocol";
 import type { CustomApiTransport } from "./customApiTransport";
+import { isHostedToolHook } from "./hostedToolSession";
 
 /** Only checked capabilities and the requested level enter the guarded Pi path. */
 export function customApiStream(
@@ -44,6 +45,17 @@ export function customApiStream(
           },
           options?.signal,
           (event) => stream.push(event),
+          undefined,
+          // A hosted-tool session's hooks alone, read only to add the hosted
+          // web search (`hostedSearchBody`); every other caller's are left out, as before.
+          isHostedToolHook(options?.onPayload)
+            ? {
+                ...(options?.onPayload ? { onPayload: options.onPayload } : {}),
+                ...(options?.onProviderStreamEvent
+                  ? { onProviderStreamEvent: options.onProviderStreamEvent }
+                  : {}),
+              }
+            : undefined,
         );
       } catch (error) {
         const safe = error instanceof CustomApiError ? error : new CustomApiError("malformed");

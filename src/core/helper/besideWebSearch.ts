@@ -1,8 +1,8 @@
 import type { FmUsage } from "@shared/events";
 import {
+  KEYED_SEARCH_SERVICES,
+  type KeyedSearchService,
   ownSearchRow,
-  SEARCH_SERVICES,
-  type SearchService,
   type ServiceSearchOutcome,
   WEB_SEARCH_PLAN_PROVIDERS,
   type WebSearchChoice,
@@ -48,7 +48,7 @@ export type BesideWebSearchOptions = {
       usage: FmUsage;
     }) => Promise<void>;
     /** One search the home sends with an added service (`inf:work:web-search-service`). */
-    service: (service: SearchService, query: string) => Promise<ServiceSearchOutcome>;
+    service: (service: KeyedSearchService, query: string) => Promise<ServiceSearchOutcome>;
   };
   log: (line: string) => void;
   fetch?: typeof fetch;
@@ -82,7 +82,7 @@ export function besideWebSearch(
         ),
       );
     const asked =
-      (which: SearchService): RowSearch =>
+      (which: KeyedSearchService): RowSearch =>
       async (_caller, query) => {
         try {
           return await options.home.service(which, query);
@@ -101,7 +101,8 @@ export function besideWebSearch(
       choice,
       connected: (row) => here.get(row) === true,
       rows: {
-        ...Object.fromEntries(SEARCH_SERVICES.map((which) => [which, asked(which)])),
+        // The service through a connection searches only on the first mate's computer.
+        ...Object.fromEntries(KEYED_SEARCH_SERVICES.map((which) => [which, asked(which)])),
         ...webSearchRows({
           sessions: options.sessions,
           bind: async (asking, row) => {

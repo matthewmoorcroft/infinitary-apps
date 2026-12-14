@@ -6651,6 +6651,7 @@ public enum PhoneMessages {
     public static func `settingsVersionShowMore`() -> String { PhoneWords.format("settingsVersionShowMore", []) }
     public static func `settingsVersionTitle`() -> String { PhoneWords.format("settingsVersionTitle", []) }
     public static func `settingsWebSearchAdd`() -> String { PhoneWords.format("settingsWebSearchAdd", []) }
+    public static func `settingsWebSearchAddConnection`() -> String { PhoneWords.format("settingsWebSearchAddConnection", []) }
     public static func `settingsWebSearchAddExaKey`() -> String { PhoneWords.format("settingsWebSearchAddExaKey", []) }
     public static func `settingsWebSearchAddFailed`() -> String { PhoneWords.format("settingsWebSearchAddFailed", []) }
     public static func `settingsWebSearchAddHeading`() -> String { PhoneWords.format("settingsWebSearchAddHeading", []) }
@@ -6661,6 +6662,18 @@ public enum PhoneMessages {
     public static func `settingsWebSearchClaudeWhere`() -> String { PhoneWords.format("settingsWebSearchClaudeWhere", []) }
     public static func `settingsWebSearchCodexUses`() -> String { PhoneWords.format("settingsWebSearchCodexUses", []) }
     public static func `settingsWebSearchCodexWhere`() -> String { PhoneWords.format("settingsWebSearchCodexWhere", []) }
+    public static func `settingsWebSearchConnectionField`() -> String { PhoneWords.format("settingsWebSearchConnectionField", []) }
+    public static func `settingsWebSearchConnectionGoneName`() -> String { PhoneWords.format("settingsWebSearchConnectionGoneName", []) }
+    public static func `settingsWebSearchConnectionHint`() -> String { PhoneWords.format("settingsWebSearchConnectionHint", []) }
+    public static func `settingsWebSearchConnectionModelField`() -> String { PhoneWords.format("settingsWebSearchConnectionModelField", []) }
+    public static func `settingsWebSearchConnectionProblemNotResponses`() -> String { PhoneWords.format("settingsWebSearchConnectionProblemNotResponses", []) }
+    public static func `settingsWebSearchConnectionProblemOff`() -> String { PhoneWords.format("settingsWebSearchConnectionProblemOff", []) }
+    public static func `settingsWebSearchConnectionProblemRemoved`() -> String { PhoneWords.format("settingsWebSearchConnectionProblemRemoved", []) }
+    public static func `settingsWebSearchConnectionProblemUnchecked`(`model`: String) -> String { PhoneWords.format("settingsWebSearchConnectionProblemUnchecked", [`model`]) }
+    public static func `settingsWebSearchConnectionRemoveWarning`(`service`: String) -> String { PhoneWords.format("settingsWebSearchConnectionRemoveWarning", [`service`]) }
+    public static func `settingsWebSearchConnectionTesting`() -> String { PhoneWords.format("settingsWebSearchConnectionTesting", []) }
+    public static func `settingsWebSearchConnectionUses`(`model`: String) -> String { PhoneWords.format("settingsWebSearchConnectionUses", [`model`]) }
+    public static func `settingsWebSearchConnectionWhere`() -> String { PhoneWords.format("settingsWebSearchConnectionWhere", []) }
     public static func `settingsWebSearchExaKeyWhere`() -> String { PhoneWords.format("settingsWebSearchExaKeyWhere", []) }
     public static func `settingsWebSearchExaName`() -> String { PhoneWords.format("settingsWebSearchExaName", []) }
     public static func `settingsWebSearchExaUses`() -> String { PhoneWords.format("settingsWebSearchExaUses", []) }
@@ -6672,9 +6685,17 @@ public enum PhoneMessages {
     public static func `settingsWebSearchKeyHint`(`service`: String) -> String { PhoneWords.format("settingsWebSearchKeyHint", [`service`]) }
     public static func `settingsWebSearchKeyLabel`(`service`: String) -> String { PhoneWords.format("settingsWebSearchKeyLabel", [`service`]) }
     public static func `settingsWebSearchKeyUses`() -> String { PhoneWords.format("settingsWebSearchKeyUses", []) }
+    public static func `settingsWebSearchProblemConnectionLimited`() -> String { PhoneWords.format("settingsWebSearchProblemConnectionLimited", []) }
+    public static func `settingsWebSearchProblemConnectionRefused`() -> String { PhoneWords.format("settingsWebSearchProblemConnectionRefused", []) }
+    public static func `settingsWebSearchProblemConnectionUnreachable`() -> String { PhoneWords.format("settingsWebSearchProblemConnectionUnreachable", []) }
     public static func `settingsWebSearchProblemEmpty`() -> String { PhoneWords.format("settingsWebSearchProblemEmpty", []) }
+    public static func `settingsWebSearchProblemNoHostedSearch`() -> String { PhoneWords.format("settingsWebSearchProblemNoHostedSearch", []) }
     public static func `settingsWebSearchProblemNoSecrets`() -> String { PhoneWords.format("settingsWebSearchProblemNoSecrets", []) }
+    public static func `settingsWebSearchProblemNotResponses`() -> String { PhoneWords.format("settingsWebSearchProblemNotResponses", []) }
+    public static func `settingsWebSearchProblemOff`() -> String { PhoneWords.format("settingsWebSearchProblemOff", []) }
+    public static func `settingsWebSearchProblemRemoved`() -> String { PhoneWords.format("settingsWebSearchProblemRemoved", []) }
     public static func `settingsWebSearchProblemSecretsLocked`() -> String { PhoneWords.format("settingsWebSearchProblemSecretsLocked", []) }
+    public static func `settingsWebSearchProblemUnchecked`() -> String { PhoneWords.format("settingsWebSearchProblemUnchecked", []) }
     public static func `settingsWebSearchRefused`(`service`: String) -> String { PhoneWords.format("settingsWebSearchRefused", [`service`]) }
     public static func `settingsWebSearchRemove`() -> String { PhoneWords.format("settingsWebSearchRemove", []) }
     public static func `settingsWebSearchRemoveConfirm`() -> String { PhoneWords.format("settingsWebSearchRemoveConfirm", []) }
@@ -14007,6 +14028,7 @@ extension PhoneWords {
         "settingsVersionShowMore": [],
         "settingsVersionTitle": [],
         "settingsWebSearchAdd": [],
+        "settingsWebSearchAddConnection": [],
         "settingsWebSearchAddExaKey": [],
         "settingsWebSearchAddFailed": [],
         "settingsWebSearchAddHeading": [],
@@ -14017,6 +14039,18 @@ extension PhoneWords {
         "settingsWebSearchClaudeWhere": [],
         "settingsWebSearchCodexUses": [],
         "settingsWebSearchCodexWhere": [],
+        "settingsWebSearchConnectionField": [],
+        "settingsWebSearchConnectionGoneName": [],
+        "settingsWebSearchConnectionHint": [],
+        "settingsWebSearchConnectionModelField": [],
+        "settingsWebSearchConnectionProblemNotResponses": [],
+        "settingsWebSearchConnectionProblemOff": [],
+        "settingsWebSearchConnectionProblemRemoved": [],
+        "settingsWebSearchConnectionProblemUnchecked": ["model"],
+        "settingsWebSearchConnectionRemoveWarning": ["service"],
+        "settingsWebSearchConnectionTesting": [],
+        "settingsWebSearchConnectionUses": ["model"],
+        "settingsWebSearchConnectionWhere": [],
         "settingsWebSearchExaKeyWhere": [],
         "settingsWebSearchExaName": [],
         "settingsWebSearchExaUses": [],
@@ -14028,9 +14062,17 @@ extension PhoneWords {
         "settingsWebSearchKeyHint": ["service"],
         "settingsWebSearchKeyLabel": ["service"],
         "settingsWebSearchKeyUses": [],
+        "settingsWebSearchProblemConnectionLimited": [],
+        "settingsWebSearchProblemConnectionRefused": [],
+        "settingsWebSearchProblemConnectionUnreachable": [],
         "settingsWebSearchProblemEmpty": [],
+        "settingsWebSearchProblemNoHostedSearch": [],
         "settingsWebSearchProblemNoSecrets": [],
+        "settingsWebSearchProblemNotResponses": [],
+        "settingsWebSearchProblemOff": [],
+        "settingsWebSearchProblemRemoved": [],
         "settingsWebSearchProblemSecretsLocked": [],
+        "settingsWebSearchProblemUnchecked": [],
         "settingsWebSearchRefused": ["service"],
         "settingsWebSearchRemove": [],
         "settingsWebSearchRemoveConfirm": [],

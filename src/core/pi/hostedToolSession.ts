@@ -29,6 +29,18 @@ export type HostedCapture = {
   readonly replies: Promise<unknown>[];
 };
 
+/** The mark a hosted-tool session's request hook carries (`isHostedToolHook`). */
+const HOSTED_TOOL_HOOK = Symbol("hosted tool request");
+
+/**
+ * Whether a request hook is a hosted-tool session's: a custom connection's
+ * guarded stream hands its requests only to these, and only to add the
+ * hosted web search (`hostedSearchBody`, `customApiPi.ts`).
+ */
+export function isHostedToolHook(hook: unknown): boolean {
+  return typeof hook === "function" && Reflect.get(hook, HOSTED_TOOL_HOOK) === true;
+}
+
 /**
  * A runtime whose requests are the hosted-tool session's: each body is
  * `payload`'s, each stream event the provider sent is read by `capture`,
@@ -40,12 +52,17 @@ export function hostedToolRuntime(
   payload: (body: unknown) => unknown,
 ): ModelRuntime {
   const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
+    const onPayload: NonNullable<NonNullable<typeof options>["onPayload"]> = async (
+      body,
+      served,
+    ) => {
+      const changed = await options?.onPayload?.(body, served);
+      return payload(changed ?? body);
+    };
+    Reflect.set(onPayload, HOSTED_TOOL_HOOK, true);
     const source = runtime.streamSimple(model, context, {
       ...options,
-      onPayload: async (body, served) => {
-        const changed = await options?.onPayload?.(body, served);
-        return payload(changed ?? body);
-      },
+      onPayload,
       onProviderStreamEvent: async (data, served) => {
         await options?.onProviderStreamEvent?.(data, served);
         capture.read(data);

@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "10c7499e6c2c21a0"
+    "73e4a026fbbd7886"
   "#image-generation":
     "1809c6fdaa40e69e"
   "#long-conversations":
@@ -381,6 +381,7 @@ Sous **Intelligence**, après **Modèles**, **Recherche web** liste ce avec quoi
 - **Codex** cherche avec votre forfait Codex et compte sur son allocation ; les requêtes de votre équipage vont à OpenAI. Il s’affiche tant qu’un abonnement Codex est connecté.
 - **Claude** cherche avec votre forfait Claude et compte sur son allocation ; les requêtes vont à Anthropic. Il s’affiche tant qu’un abonnement Claude est connecté.
 - **Brave Search** et **Exa** apparaissent une fois ajoutés avec votre propre clé d’API, après vos forfaits ; leurs requêtes vont à ce service, facturées sur votre clé.
+- Un service de recherche via l’une de vos connexions apparaît une fois ajouté, après vos forfaits, sous le nom de la connexion ; ses requêtes vont au serveur de cette connexion, avec sa propre connexion au serveur.
 - **Exa Free** est la recherche publique gratuite d’Exa, sans compte ; Exa peut conserver les requêtes qu’il reçoit. Il est toujours là, en dernier.
 
 Chaque source est autorisée au départ.
@@ -397,6 +398,12 @@ Infinitary garde la clé dans [Secrets](/fr/secrets/) et ne l’envoie qu’à c
 Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, avec son propre interrupteur.
 Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
 Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.
+
+**Ajouter un service de recherche** propose aussi **Via votre connexion** quand l’une de vos connexions personnalisées utilise le protocole d’API Responses, pour qu’une passerelle de recherche de votre entreprise serve votre équipage.
+Choisissez-le, choisissez la connexion et l’un de ses modèles vérifiés, puis **Ajouter** ; Infinitary fait une recherche de test via la recherche web hébergée de la connexion, et n’ajoute le service que si cette recherche a eu lieu.
+Il ne garde aucune clé à lui : chaque recherche va au serveur de la connexion, comme ses autres requêtes.
+Si la connexion est retirée ou mise en pause, ou si ce modèle n’est plus vérifié, sa ligne le dit et le service n’envoie rien.
+Pour l’instant, il sert l’équipage sur l’ordinateur où vit votre second.
 
 ## Génération d’images {#image-generation}
 

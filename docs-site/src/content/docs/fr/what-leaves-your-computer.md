@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "656d04118487165f"
+    "3d755a33080caa50"
   "#pictures-your-crew-makes":
     "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
@@ -56,6 +56,7 @@ Quand un équipier cherche sur le web, les mots qu’il cherche partent vers une
 Une recherche avec Codex ou Claude va à OpenAI ou Anthropic par votre forfait.
 Une recherche avec **Exa Free** va à Exa, sans compte et sans rien de vous que les mots ; Exa peut les conserver.
 Une recherche avec un service que vous avez ajouté, **Brave Search** ou **Exa**, va à ce service avec la clé d’API que vous lui avez donnée, et est facturée sur cette clé.
+Une recherche avec un service ajouté via l’une de vos connexions va au serveur de cette connexion, comme ses autres requêtes.
 Désactivez une source et aucune recherche n’y va.
 Voir [Recherche web](/fr/subscriptions-and-quota/#web-search).
 

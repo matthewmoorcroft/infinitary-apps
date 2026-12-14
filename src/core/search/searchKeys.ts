@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
 import {
-  isSearchService,
+  isKeyedSearchService,
+  type KeyedSearchService,
   type SearchService,
   WEB_SEARCH_SOURCE_NAMES,
   type WebSearchAddProblem,
@@ -30,7 +31,7 @@ export type SearchKeysDeps = {
     | "markWebSearchKey"
   >;
   /** Where each service is asked (`keyedServiceUrl`). */
-  urls: Record<SearchService, string>;
+  urls: Record<KeyedSearchService, string>;
   fetch?: typeof fetch;
 };
 
@@ -39,13 +40,13 @@ export type SearchKeys = {
   canKeep(): boolean;
   /** Keeps the key in Secrets and adds the service after the others. */
   add(
-    service: SearchService,
+    service: KeyedSearchService,
     key: string,
   ): Promise<{ added: true } | { added: false; problem: WebSearchAddProblem }>;
-  /** Removes the service and forgets its key. */
+  /** Removes the service and forgets its key, if it kept one. */
   remove(service: SearchService): Promise<void>;
   /** One search on an added service with its key; never throws. */
-  search(service: SearchService, query: string, signal?: AbortSignal): Promise<KeyedOutcome>;
+  search(service: KeyedSearchService, query: string, signal?: AbortSignal): Promise<KeyedOutcome>;
 };
 
 /**
@@ -136,8 +137,8 @@ function searchBroker(deps: SearchKeysDeps): SecretBroker {
       const query = asked?.query;
       if (typeof service !== "string" || typeof query !== "string" || !query.trim())
         return undefined;
-      if (!isSearchService(service as never)) return undefined;
-      const which = service as SearchService;
+      if (!isKeyedSearchService(service)) return undefined;
+      const which = service;
       const ref = deps.settings.getWebSearchKeys().find((each) => each.service === which)?.ref;
       if (!ref) return undefined;
       const url = deps.urls[which];

@@ -11,13 +11,15 @@ The Web search list in Settings > Intelligence, after Models, names the sources 
   Shown only while a Claude account is connected and on, here or on a computer that runs work.
 - **Brave Search** and **Exa**: a search service the person added with their own API key ("Services you add"); queries go to that service, billed to the key.
   Shown once added, after the plans, in the order added.
+- **A service through your connection**: the hosted web search of one of the person's custom connections on the Responses protocol, with one of its models ("A service through your connection"); queries go to that connection's server with its own sign-in.
+  Shown once added, named for the connection, in the order added among the services.
 - **Exa Free**: Exa's free public search, with no account; Exa may keep queries.
   Always shown, always last.
 
 Every row starts allowed, Exa Free and an added service included.
 `SettingsStore` is the one writer of the choice (`getWebSearch`, `setWebSearchRow`), which keeps only the rows turned off or on by the person; a row never switched is on.
 The plan rows' and Exa Free's switches are under the key `web-search`, and the services added, each with its switch, under `web-search-services`, since a build without added services rewrites `web-search` whole; a service a newer build added is kept there with its key, and this build leaves it out of the list.
-The renderer reads and writes it through `inf:settings:web-search:get` and `inf:settings:web-search:set`, and adds and removes a service through `inf:settings:web-search:add` and `inf:settings:web-search:remove` (`src/shared/channels/settings.ts`), and the list is drawn by `WebSearchSection.tsx`, read again whenever the accounts here or on a computer that runs work change.
+The renderer reads and writes it through `inf:settings:web-search:get` and `inf:settings:web-search:set`, adds and removes a service through `inf:settings:web-search:add`, `inf:settings:web-search:add-connection` and `inf:settings:web-search:remove` (`src/shared/channels/settings.ts`), and the list is drawn by `WebSearchSection.tsx`, read again whenever the accounts here or on a computer that runs work change.
 A plan row shows for an account only a computer that runs work holds, since a crewmate there searches with it ("Where it runs"), so its switch is always reachable (`webSearchSettingsView`, `src/core/settingsChannels.ts`).
 Each row is a Settings row with a switch, so Tab reaches every switch and Space turns it on or off.
 The list's rows, their order and what a row shown means are one function, `webSearchView` (`src/shared/webSearch.ts`).
@@ -57,8 +59,9 @@ The rows are one module for every computer (`webSearchRows`, `src/core/search/we
   An unpackaged run may name a stand-in on this computer in `INFINITARY_EXA_URL` (`exaFreeUrl`); the hermetic journeys point it at a closed port unless a spec serves its own.
 
 - **Brave Search** and **Exa** with the person's key send the query with the key ("Services you add").
+- **A service through your connection** runs part 2's search session on that connection ("A service through your connection").
 
-A search's activity line names its source once the answer comes back: `Searched the web with Exa Free for "<query>"` (`CrewActions`, `src/core/tasks/crewActions.ts`), and a Claude crewmate's own WebSearch reads `Searched the web with Claude for "<query>"` once Claude answers it; a WebSearch the switch refused keeps `Searched the web for "<query>"`, since nothing was sent.
+A search's activity line names its source once the answer comes back: `Searched the web with Exa Free for "<query>"` (`CrewActions`, `src/core/tasks/crewActions.ts`), a search through a connection naming the connection (`connectionSearchName`), and a Claude crewmate's own WebSearch reads `Searched the web with Claude for "<query>"` once Claude answers it; a WebSearch the switch refused keeps `Searched the web for "<query>"`, since nothing was sent.
 
 A plan row's search is counted on the account it ran on, under the task that asked (`recordUsage`, `docs/usage.md`).
 
@@ -77,6 +80,8 @@ A placed Claude crewmate that keeps its WebSearch is sent `providerSearch: "ask"
 A computer that runs work has its home send a search with an added service, since only the home keeps its key: it asks `inf:work:web-search-service` with the service and the query, and the home sends it only while that service is added and its switch is on as the list stands then (`HomeWebSearch.searchService`).
 An unanswered ask reads as that service failing, and the search goes on to the next row.
 A home answers that ask, and a computer lists the added services among its rows, only when that computer's hello lists the `web-search-services` change (`src/shared/contract-changes/web-search-services.md`); an older computer skips them.
+The service through a connection searches only at the home: its answer to `inf:work:web-search-choice` leaves that service out for every computer (`choiceThere`), so a computer of any version reads the rest of the list, `inf:work:web-search-service` never sends it, and a crewmate there is served `web_search` only for the rows it can reach (`web-search-connection.md`).
+A view whose hello lacks that change is answered the list without the service, its place among what may be added and its connections.
 
 ## Services you add
 
@@ -101,3 +106,25 @@ Each service's request and answers are typed from its API's own documents (`keye
 Any other answer fails with its status alone, and a request that cannot reach the service with the error's kind alone, so a service's own words never reach the crewmate.
 A refused key marks its row: the row says the service refused the key and to remove the service and add it again with a working key, until a later search with that key finds pages or none (`markWebSearchKey`).
 An unpackaged run may name a stand-in on this computer in `INFINITARY_BRAVE_SEARCH_URL` or `INFINITARY_EXA_SEARCH_URL` (`keyedServiceUrl`); the hermetic journeys point both at a closed port unless a spec serves its own.
+
+## A service through your connection
+
+Add search service also offers Through your connection while at least one of the person's custom connections (`docs/custom-api.md`) uses the Responses protocol, is on, and has a model whose check counts (`searchConnections`, `src/core/search/connectionSearch.ts`).
+Pressing it opens a form on the list with two choices, the connection and one of its checked models, and Add and Cancel; Escape cancels and returns the keyboard to the add button.
+The model is one of the connection's own, never a typed id, since the connection's guarded stream admits only a model whose check proof matches (`proofMatches`, `CustomApiAccountOwner`).
+
+Add runs one test search through that connection and model, with a fixed query (`CONNECTION_SEARCH_CHECK_QUERY`), and adds the service only when the provider's stream shows its hosted search ran; the form says it is testing meanwhile.
+A connection removed, paused, off the Responses protocol or without that model checked is refused at once, and a search that did not run is refused by what the connection answered: its sign-in refused, limited for now, unreachable, or no hosted search (`checkConnectionSearch`); nothing is saved.
+Like a model's check, the test is not booked as a task's usage.
+`SettingsStore` saves only the two references beside the other services in `web-search-services`, `{ service: "connection", account, model }`, and no key, since the connection keeps its own sign-in (`addWebSearchConnection`); added again it keeps its place and switch.
+An older build reads that entry as a newer build's service and leaves it out of its list; since the entry names no key reference, that build also skips forgetting keys no service names while it is saved.
+Remove drops it and forgets nothing.
+
+Each search reads the saved connection and model at the call (`connectionSearchRow`): a connection removed, paused, off the Responses protocol or without that model checked fails the row at once with why, sending nothing, and the list's row says why it cannot search (`connectionSearchProblem`).
+Otherwise it runs part 2's search session (`runCodexSearch`) on that connection's account and model: a one-shot side session holding only the query, from the root folder of the drive, whose request gains the hosted `web_search` tool.
+OpenAI's Responses API documents that tool, and an OpenAI-compatible gateway that speaks the protocol passes it on, so nothing in it is particular to one server.
+The connection's guarded stream (`customApiStream`, `src/core/pi/customApiPi.ts`) hands a request to a caller's hooks only when they are a hosted-tool session's (`isHostedToolHook`), and keeps the caller's change only when all it added is that tool as the only one, with its sources asked for and nothing stored (`hostedSearchBody`); every other caller's change is dropped, as before, and only then does the caller read the stream.
+So the request goes to the connection's own address with its own sign-in, headers, approved destination and certificates, and the pages are read from the provider's own stream (`web_search_call` items and `url_citation` annotations), never from the model's words.
+Its answer, timeout and failures are the Codex row's; a connection that refused the request as limited reads as limited for now, and the other refusals read in fixed words by their kind (`customApiFailureOf`).
+What it spent is booked on the connection's account, under the task that asked.
+The answer and the activity line name the connection, its name kept on one line without the marks the answer's first words use (`connectionSearchName`).

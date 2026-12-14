@@ -105,6 +105,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
     "Adds a search service with the key the person typed into Settings, kept in Secrets; never a first mate operation, since no key may pass through an agent",
   ],
+  "inf:settings:web-search:add-connection": [
+    "consent",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "Adds a search service through one of the person's custom connections on the captain's click in Settings: the click is the consent to send the crew's searches to that connection's server",
+  ],
   "inf:settings:web-search:remove": [
     "destructive",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
