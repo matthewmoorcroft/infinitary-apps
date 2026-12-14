@@ -855,7 +855,7 @@
   "settingsFontReading": "Reading font",
   "settingsFontReadingDescription": "What the crew writes on cards.",
   "settingsFontSameAsApp": "Same as the app font",
-  "settingsForgeAccountCommitsAs": "Commits as ({login})",
+  "settingsForgeAccountCommitIdentitySummary": "Commit identity for {login}: {identity}",
   "settingsForgeBrowserGitlabAdd": "Add new application",
   "settingsForgeBrowserGitlabApplicationId": "Application ID",
   "settingsForgeBrowserGitlabConfidential": "Confidential",

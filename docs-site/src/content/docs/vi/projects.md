@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "fb79ce97bd9843eb"
+    "d50fd15d5f451d1d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -97,8 +97,9 @@ Chọn **Dùng cài đặt của Git** để giữ mặc định.
 Việc này không thay đổi đăng nhập của bạn hay các commit trước đó.
 
 Nếu GitHub CLI có hơn một tài khoản, chẳng hạn một tài khoản công việc và một tài khoản cá nhân, hãy mở một dự án trong **Cài đặt → Dự án** và chọn **Tài khoản GitHub** của dự án đó.
-Các thay đổi, lượt tải xuống và git của dự án khi đó dùng tài khoản này, và **Commit với tên** hiện một dòng cho mỗi tài khoản.
+Các thay đổi, lượt tải xuống và git của dự án khi đó dùng tài khoản này, và **Danh tính commit** hiện một dòng cho mỗi tài khoản.
 **Tài khoản đang dùng**, mặc định, theo tài khoản mà GitHub CLI đang dùng.
+Một dự án được thêm khi có nhiều tài khoản đã đăng nhập sẽ bắt đầu với tài khoản đầu tiên đọc được nó.
 
 ## Nhiều kho lưu trữ trong một dự án {#several-repositories-in-one-project}
 

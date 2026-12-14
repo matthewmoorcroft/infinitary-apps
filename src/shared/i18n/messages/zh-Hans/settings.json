@@ -841,7 +841,7 @@
   "settingsFontReading": "阅读字体",
   "settingsFontReadingDescription": "船员在卡片上写的内容。",
   "settingsFontSameAsApp": "与应用字体相同",
-  "settingsForgeAccountCommitsAs": "提交身份（{login}）",
+  "settingsForgeAccountCommitIdentitySummary": "{login} 的提交身份：{identity}",
   "settingsForgeBrowserGitlabAdd": "添加新应用",
   "settingsForgeBrowserGitlabApplicationId": "应用程序 ID",
   "settingsForgeBrowserGitlabConfidential": "机密",

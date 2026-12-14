@@ -911,7 +911,7 @@
   "settingsFontReading": "خط القراءة",
   "settingsFontReadingDescription": "ما يكتبه الطاقم على البطاقات.",
   "settingsFontSameAsApp": "مثل خط التطبيق",
-  "settingsForgeAccountCommitsAs": "الالتزامات باسم ({login})",
+  "settingsForgeAccountCommitIdentitySummary": "هوية الالتزام لـ {login}: {identity}",
   "settingsForgeBrowserGitlabAdd": "إضافة تطبيق جديد",
   "settingsForgeBrowserGitlabApplicationId": "معرّف التطبيق",
   "settingsForgeBrowserGitlabConfidential": "سري",

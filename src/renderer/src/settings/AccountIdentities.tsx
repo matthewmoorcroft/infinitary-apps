@@ -4,14 +4,15 @@ import { forgeRowView } from "./ForgeSection";
 
 /**
  * The GitHub CLI accounts a sign-in holds, one line each with its own health
- * and its own commit identity (docs/forge.md, "An account for each project").
- * Nothing draws with fewer than two: one account is the sign-in's own row.
+ * and, for each account but the sign-in's own, its own commit identity
+ * (docs/forge.md, "An account for each project"). The sign-in's own account
+ * is edited on the sign-in's row. Nothing draws with fewer than two accounts.
  */
 export function AccountIdentities({
   signIn,
   deviceId,
 }: {
-  signIn: Pick<ForgeSignInView, "host" | "name" | "accounts">;
+  signIn: Pick<ForgeSignInView, "host" | "name" | "login" | "accounts">;
   deviceId?: string;
 }) {
   const accounts = signIn.accounts ?? [];
@@ -23,16 +24,18 @@ export function AccountIdentities({
           <span className="fm-forges-state">
             {account.login}: {forgeRowView({ state: account.state, name: signIn.name }).label}
           </span>
-          <CommitIdentity
-            key={`${account.login}:${account.identityRevision}:${JSON.stringify(account.commitIdentity)}`}
-            connection={{
-              host: signIn.host,
-              commitIdentity: account.commitIdentity,
-              identityRevision: account.identityRevision,
-            }}
-            deviceId={deviceId}
-            login={account.login}
-          />
+          {account.login !== signIn.login && (
+            <CommitIdentity
+              key={`${account.login}:${account.identityRevision}:${JSON.stringify(account.commitIdentity)}`}
+              connection={{
+                host: signIn.host,
+                commitIdentity: account.commitIdentity,
+                identityRevision: account.identityRevision,
+              }}
+              deviceId={deviceId}
+              login={account.login}
+            />
+          )}
         </div>
       ))}
     </div>

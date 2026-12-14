@@ -107,9 +107,14 @@ export function writeProjectLoginLines(
   renameSync(temp, file);
 }
 
-/** One project's line added or replaced among the others already kept. */
-export function keepProjectLoginLine(root: string, dir: string, path: string, login: string): void {
-  if (!isGitHubLogin(login) || !PROJECT_PATH.test(path)) return;
+/** One project's line added, replaced or, with no login, dropped among the others already kept. */
+export function keepProjectLoginLine(
+  root: string,
+  dir: string,
+  path: string,
+  login: string | undefined,
+): void {
+  if ((login !== undefined && !isGitHubLogin(login)) || !PROJECT_PATH.test(path)) return;
   let lines: string[] = [];
   try {
     lines = readFileSync(join(dir, PROJECT_LOGINS_FILE), "utf8").split("\n");
@@ -122,7 +127,7 @@ export function keepProjectLoginLine(root: string, dir: string, path: string, lo
       const [key, kept] = line.split(" ");
       return key && kept && key !== wanted ? [{ path: key, login: kept }] : [];
     }),
-    { path, login },
+    ...(login ? [{ path, login }] : []),
   ]);
 }
 

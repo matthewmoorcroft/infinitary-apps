@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "fb79ce97bd9843eb"
+    "d50fd15d5f451d1d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -97,8 +97,9 @@ Bitbucket のプロジェクトでも、GitHub や GitLab と同じく、乗組�
 サインインや過去のコミットは変わりません。
 
 GitHub CLI に仕事用と個人用など複数のアカウントがある場合は、**設定 → プロジェクト** でプロジェクトを開き、**GitHub アカウント** を選びます。
-そのプロジェクトの変更、ダウンロード、git はそのアカウントを使い、**コミットの作成者** にはアカウントごとの行が表示されます。
+そのプロジェクトの変更、ダウンロード、git はそのアカウントを使い、**コミットの作成者情報** にはアカウントごとの行が表示されます。
 既定の **アクティブなアカウント** は、GitHub CLI でアクティブなアカウントに従います。
+複数のアカウントでサインインしているときに追加したプロジェクトは、それを読める最初のアカウントで始まります。
 
 ## 1 つのプロジェクトに複数のリポジトリを入れる {#several-repositories-in-one-project}
 

@@ -340,15 +340,16 @@ The row appears when GitHub CLI holds two or more accounts for the project's hos
   The script checks the login's characters again, since it runs in a shell.
   A project added while several accounts are signed in is read as each account in turn, and the first that can read it is saved (`RepoRegistry.chooseGithubLoginWith`).
 - **Commit identity.**
-  Each account has its own Commits as row (`<host>/accounts/<login>/commit-identity.json`), kept apart from the host's so signing in again keeps it.
-  A session commits as its project's account when that account has one, else as the host's (`ForgeSignInStore.projectCommitIdentity`).
+  The sign-in's own account is edited on the sign-in's row, as the host's identity.
+  Each other account has its own Commit identity row (`<host>/accounts/<login>/commit-identity.json`), kept apart from the host's so signing in again keeps it.
+  A session commits as its project's account when that is another account, as that account's identity or as Git's settings when it has none, never as the host's; every other project commits as the host's (`ForgeSignInStore.projectCommitIdentity`).
 - **Health.**
   After a host's own health read, each account GitHub CLI lists is read as its own (`ForgeSignIns.readAccounts`), shown as its own row once there are two.
   Only an account a project names raises a sign-in card or a note, and its card names it (`card-forge-<host>-as-<login>`), counting only that account's projects.
 - **A computer that runs work.**
   `inf:working-copy:prepare` and `inf:working-copy:move-in` carry the project's `githubLogin` to a computer that lists `project-github-login`; it keeps the line beside its own GitHub CLI sign-in (`ForgeSignInStore.keepProjectLogin`), so its clones, fetches and pushes ask its own GitHub CLI for that account, which must be signed in there.
   An older computer never receives it and acts as its own active account, as before.
-  Its sign-in rows and Commits as rows per account come back whole with its forges (`accounts`), and `inf:sign-ins:commit-identity` takes the account as its last element.
+  Its sign-in rows and Commit identity rows per account come back whole with its forges (`accounts`), and `inf:sign-ins:commit-identity` takes the account as its last element.
 - **Not offered.**
   A second browser sign-in, so a project chooses only among GitHub CLI's accounts, and the agents' `forge-commit-identity` action, which sets a host's identity only.
 

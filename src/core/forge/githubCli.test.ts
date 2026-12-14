@@ -13,7 +13,7 @@ const TWO_ACCOUNTS = JSON.stringify({
         state: "success",
         active: false,
         host: "github.com",
-        login: "matthewmoorcroft",
+        login: "ada-lovelace",
         scopes: "gist, repo",
         gitProtocol: "https",
       },
@@ -21,7 +21,7 @@ const TWO_ACCOUNTS = JSON.stringify({
         state: "success",
         active: true,
         host: "github.com",
-        login: "matthew-moorcroft_data",
+        login: "ada-lovelace_acme",
         scopes: "repo",
         gitProtocol: "https",
       },
@@ -41,8 +41,8 @@ describe("the accounts GitHub CLI holds", () => {
 
   it("lists the active account first, even when GitHub CLI exits non-zero for a broken one", async () => {
     expect(await readGitHubCliAccounts(program(TWO_ACCOUNTS, 1), "github.com", env)).toEqual([
-      "matthew-moorcroft_data",
-      "matthewmoorcroft",
+      "ada-lovelace_acme",
+      "ada-lovelace",
     ]);
   });
 

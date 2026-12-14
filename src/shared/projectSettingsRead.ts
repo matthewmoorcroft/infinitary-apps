@@ -1,6 +1,6 @@
 import { type RepoView, reviewGateOn } from "./repos";
 
-/** The project list a settings read shows, including the working branch. */
+/** The project list a settings read shows, including the working branch and the GitHub account. */
 export function projectSettingsRead(projects: RepoView[]): Record<string, unknown>[] {
   return projects.map(
     ({
@@ -23,6 +23,7 @@ export function projectSettingsRead(projects: RepoView[]): Record<string, unknow
       fileSettings,
       reviewGate,
       workingBranch,
+      githubLogin,
     }) => ({
       id,
       name,
@@ -43,6 +44,7 @@ export function projectSettingsRead(projects: RepoView[]): Record<string, unknow
       contributorDisclosure: contributorDisclosure ?? null,
       ...(fileSettings ? { fileSettings } : {}),
       workingBranch: workingBranch ?? null,
+      githubLogin: githubLogin ?? null,
     }),
   );
 }

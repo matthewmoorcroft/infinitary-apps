@@ -1697,11 +1697,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // branch. RepoRegistry is the only writer; no published view reads it.
   // Dropping the column reverses it.
   (db) => addColumn(db, "repos", "working_branch", "TEXT"),
-  // The GitHub CLI account a project uses (docs/saved-data-compatibility.md).
-  // Null on every existing project, which keeps following GitHub CLI's active
-  // account. RepoRegistry is the only writer; no published view reads it.
-  // Dropping the column reverses it.
-  (db) => addColumn(db, "repos", "github_login", "TEXT"),
   // A task lane held after the app stopped under its turn twice; its own comment says what and how to undo it.
   addCrashCounts,
   // A task's conversations once its approved builder rested; docs/saved-data-compatibility.md says what and how to undo it.
@@ -1710,4 +1705,9 @@ export const MIGRATIONS: readonly Migration[] = [
   addQuietLookFacts,
   // A finished task's time, kept; its own comment says what and how to undo it.
   addTaskTimeTotals,
+  // The GitHub CLI account a project uses (docs/saved-data-compatibility.md).
+  // Null on every existing project, which keeps following GitHub CLI's active
+  // account. RepoRegistry is the only writer; no published view reads it.
+  // Dropping the column reverses it.
+  (db) => addColumn(db, "repos", "github_login", "TEXT"),
 ];

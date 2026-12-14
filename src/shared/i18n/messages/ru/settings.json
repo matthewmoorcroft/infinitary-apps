@@ -883,7 +883,7 @@
   "settingsFontReading": "Шрифт для чтения",
   "settingsFontReadingDescription": "То, что экипаж пишет в карточках.",
   "settingsFontSameAsApp": "Как шрифт приложения",
-  "settingsForgeAccountCommitsAs": "Коммиты от имени ({login})",
+  "settingsForgeAccountCommitIdentitySummary": "Автор коммитов для {login}: {identity}",
   "settingsForgeBrowserGitlabAdd": "Добавить новое приложение",
   "settingsForgeBrowserGitlabApplicationId": "ID приложения",
   "settingsForgeBrowserGitlabConfidential": "Конфиденциально",

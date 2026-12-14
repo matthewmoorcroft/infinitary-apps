@@ -113,7 +113,7 @@ export type WorkingCopiesOptions = Pick<WorkspaceServiceOptions, "pnpm" | "pool"
    * git helper asks its own GitHub CLI for that account when it clones,
    * fetches and pushes there (`../helper/forges.ts`).
    */
-  keepProjectLogin?: (origin: string, login: string) => void;
+  keepProjectLogin?: (origin: string, login: string | undefined) => void;
 };
 
 /** A slow or silent remote must not hold the home's start for long. */
@@ -140,7 +140,7 @@ export class WorkingCopies {
   private readonly leftoverTasks = new Set<string>();
   private readonly defaultWorkspaceDir: string;
 
-  private readonly keepProjectLogin: (origin: string, login: string) => void;
+  private readonly keepProjectLogin: (origin: string, login: string | undefined) => void;
 
   constructor(dataDir: string, options: WorkingCopiesOptions = {}) {
     this.keepProjectLogin = options.keepProjectLogin ?? (() => {});
@@ -240,6 +240,12 @@ export class WorkingCopies {
     await this.workspace.poolSettled();
   }
 
+  /** The account a project names, kept for where it is cloned from and where its work is pushed; none clears both. */
+  private keepLogins(project: { origin: string; pushOrigin?: string; githubLogin?: string }): void {
+    for (const url of new Set([project.origin, project.pushOrigin]))
+      if (url) this.keepProjectLogin(url, project.githubLogin);
+  }
+
   /**
    * The task's working copy, made now or found as it was
    * (`inf:working-copy:prepare`). A clone the host refuses for want of this
@@ -255,7 +261,7 @@ export class WorkingCopies {
     workingBranch?: string,
   ): Promise<PreparedCopy> {
     return this.serial(task, async () => {
-      if (project?.githubLogin) this.keepProjectLogin(project.origin, project.githubLogin);
+      if (project) this.keepLogins(project);
       if (base?.task === task) throw new Error("A working copy must be separate from its source.");
       const source = base ? await this.workspaceOf(base.task) : undefined;
       if (base && !source) throw new Error("The source task has no working copy here.");
@@ -805,8 +811,7 @@ export class WorkingCopies {
     return this.serial(task, async () => {
       const remote = project && "origin" in project && project.pushOrigin ? project : undefined;
       checkPushOrigin(remote);
-      if (project && "origin" in project && project.githubLogin)
-        this.keepProjectLogin(project.origin, project.githubLogin);
+      if (project && "origin" in project) this.keepLogins(project);
 
       const repoDir = !project
         ? await this.workspace.ensureDefaultRepo()

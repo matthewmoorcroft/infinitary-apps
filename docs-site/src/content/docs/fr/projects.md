@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "fb79ce97bd9843eb"
+    "d50fd15d5f451d1d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -97,8 +97,9 @@ Choisissez **Utiliser les réglages de Git** pour conserver le comportement par 
 Votre connexion et les commits précédents ne changent pas.
 
 Si GitHub CLI connaît plusieurs comptes, par exemple un compte professionnel et un compte personnel, ouvrez un projet dans **Réglages → Projets** et choisissez son **Compte GitHub**.
-Les changements, les téléchargements et git de ce projet utilisent alors ce compte, et **Commits au nom de** affiche une ligne par compte.
+Les changements, les téléchargements et git de ce projet utilisent alors ce compte, et **Identité des commits** affiche une ligne par compte.
 **Compte actif**, le choix par défaut, suit le compte que GitHub CLI a actif.
+Un projet ajouté alors que plusieurs comptes sont connectés commence avec le premier compte qui peut le lire.
 
 ## Plusieurs dépôts dans un même projet {#several-repositories-in-one-project}
 

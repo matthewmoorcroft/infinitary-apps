@@ -24,10 +24,10 @@ describe("a project's GitHub account", () => {
     const heard: (string | undefined)[] = [];
     registry.onChanged(() => heard.push(registry.get(repo.id)?.githubLogin));
     expect(repo.githubLogin).toBeUndefined();
-    registry.configure(repo.id, { githubLogin: "matthew-moorcroft_data" });
-    expect(registry.get(repo.id)?.githubLogin).toBe("matthew-moorcroft_data");
+    registry.configure(repo.id, { githubLogin: "ada-lovelace_acme" });
+    expect(registry.get(repo.id)?.githubLogin).toBe("ada-lovelace_acme");
     registry.configure(repo.id, { githubLogin: null });
     expect(registry.get(repo.id)?.githubLogin).toBeUndefined();
-    expect(heard).toEqual(["matthew-moorcroft_data", undefined]);
+    expect(heard).toEqual(["ada-lovelace_acme", undefined]);
   });
 });

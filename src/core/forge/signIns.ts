@@ -279,9 +279,10 @@ export class ForgeSignInStore {
    * One more project's login, kept beside the others: for a computer that
    * runs work, which learns a project's account from the order that clones
    * it and has no list of projects to write whole. Only a GitHub CLI sign-in
-   * keeps one, since only GitHub CLI can act as another account.
+   * keeps one, since only GitHub CLI can act as another account. No login
+   * drops the project's line.
    */
-  keepProjectLogin(host: string, path: string, login: string): void {
+  keepProjectLogin(host: string, path: string, login: string | undefined): void {
     const record = this.read(host);
     if (!record || record === "unreadable" || record.way !== "cli") return;
     keepProjectLoginLine(this.root, this.dirFor(host), path, login);
@@ -289,12 +290,18 @@ export class ForgeSignInStore {
 
   /**
    * What new commits in a project are made as: the identity of the GitHub CLI
-   * account the project names where that account has one, else the host's.
-   * `path` is the project's `owner/repo` on the host.
+   * account the project names when that is not the sign-in's own login, and
+   * none (Git's settings) when that account has not set one, so another
+   * account's work never commits as the sign-in's identity. Every other
+   * project commits as the host's. `path` is the project's `owner/repo` on
+   * the host.
    */
   projectCommitIdentity(host: string, path: string | undefined): CommitIdentity | null {
     const login = path ? this.projectLogin(host, path) : undefined;
-    return (login ? this.accountCommitIdentity(host, login) : null) ?? this.commitIdentity(host);
+    const record = this.read(host);
+    const own = record && record !== "unreadable" ? record.login : null;
+    if (login && login !== own) return this.accountCommitIdentity(host, login);
+    return this.commitIdentity(host);
   }
 
   /** The login a project on a host names, as the file the git helper reads says. */
@@ -583,15 +590,7 @@ export class ForgeSignIns {
     options.cli?.onFound?.(() => this.pushView());
   }
 
-  /**
-   * What a host's new commits are made as: one GitHub CLI account's own
-   * identity where `login` names it and it has one, else the host's.
-   */
-  commitIdentity(host: string, login?: string): CommitIdentity | null {
-    if (login && this.usable(host)?.way === "cli") {
-      const own = this.options.store.accountCommitIdentity(host, login);
-      if (own) return own;
-    }
+  commitIdentity(host: string): CommitIdentity | null {
     return this.options.store.commitIdentity(host);
   }
 

@@ -1326,7 +1326,7 @@ describe("a sign-in through GitHub CLI", () => {
 
   // An account for each project (docs/forge.md, "An account for each project").
   describe("an account for each project", () => {
-    const PROJECT = "databricks-field-eng/slidewright";
+    const PROJECT = "acme-labs/slidewright";
     const accountToken = (login?: string): GitHubCliToken =>
       login === "gone"
         ? { problem: "none", reason: "no sign-in for gone" }
@@ -1354,7 +1354,7 @@ describe("a sign-in through GitHub CLI", () => {
       const signIns = h.service();
       await signIns.signInWithCli("github.com");
       signIns.syncProjectLogins([
-        { host: "github.com", path: "Databricks-Field-Eng/Slidewright", login: "biz" },
+        { host: "github.com", path: "Acme-Labs/Slidewright", login: "biz" },
       ]);
       const file = join(h.root, "github.com", "project-logins");
       expect(readFileSync(file, "utf8")).toBe(`${PROJECT} biz\n`);
@@ -1363,7 +1363,7 @@ describe("a sign-in through GitHub CLI", () => {
       expect(existsSync(file)).toBe(false);
     });
 
-    it("keeps a computer's one-by-one lines through its own sign-in and replaces a project's line", async () => {
+    it("keeps a computer's one-by-one lines through its own sign-in, replaces a project's line and drops it when none is named", async () => {
       const h = cliHarness();
       const signIns = h.service();
       await signIns.signInWithCli("github.com");
@@ -1373,6 +1373,10 @@ describe("a sign-in through GitHub CLI", () => {
       await signIns.signInWithCli("github.com");
       expect(readFileSync(join(h.root, "github.com", "project-logins"), "utf8")).toBe(
         `${PROJECT} other\nocto/meter personal\n`,
+      );
+      h.store.keepProjectLogin("github.com", PROJECT, undefined);
+      expect(readFileSync(join(h.root, "github.com", "project-logins"), "utf8")).toBe(
+        "octo/meter personal\n",
       );
     });
 
@@ -1430,18 +1434,38 @@ describe("a sign-in through GitHub CLI", () => {
         { name: "Mona Business", email: "mona@work.example" },
         revision ?? "",
       );
-      expect(signIns.commitIdentity("github.com", "biz")).toEqual({
-        name: "Mona Business",
-        email: "mona@work.example",
-      });
       expect(signIns.commitIdentity("github.com")).toBeNull();
-      expect(signIns.commitIdentity("github.com", "octo")).toBeNull();
       h.store.keepProjectLogin("github.com", PROJECT, "biz");
       expect(signIns.commitIdentityFor("github.com", PROJECT)).toEqual({
         name: "Mona Business",
         email: "mona@work.example",
       });
       expect(signIns.commitIdentityFor("github.com", "octo/meter")).toBeNull();
+    });
+
+    it("commits as the sign-in's own identity for its own account and as Git's settings for another account with none", async () => {
+      const h = cliHarness({ accounts: ["octo", "biz"] });
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      await signIns.checkHealth();
+      const own = signIns.view().signIns[0]?.identityRevision;
+      expect(own).toBeDefined();
+      signIns.setCommitIdentity(
+        "github.com",
+        { name: "Mona Octo", email: "mona@home.example" },
+        own ?? "",
+      );
+      h.store.keepProjectLogin("github.com", PROJECT, "biz");
+      h.store.keepProjectLogin("github.com", "octo/meter", "octo");
+      expect(signIns.commitIdentityFor("github.com", PROJECT)).toBeNull();
+      expect(signIns.commitIdentityFor("github.com", "octo/meter")).toEqual({
+        name: "Mona Octo",
+        email: "mona@home.example",
+      });
+      expect(signIns.commitIdentityFor("github.com", "octo/other")).toEqual({
+        name: "Mona Octo",
+        email: "mona@home.example",
+      });
     });
   });
 
@@ -1516,7 +1540,7 @@ echo ${CLI_TOKEN}
         program: gh,
       });
       store.writeProjectLogins("github.com", [
-        { path: "databricks-field-eng/slidewright", login: "biz" },
+        { path: "acme-labs/slidewright", login: "biz" },
       ]);
       const askpass = join(__dirname, "../../../resources/git-askpass");
       const ask = (prompt: string) =>
@@ -1525,7 +1549,7 @@ echo ${CLI_TOKEN}
           env: { PATH: process.env.PATH, INFINITARY_GIT_SIGNIN_DIR: root },
         });
       const named = ask(
-        "Password for 'https://x-access-token@github.com/Databricks-Field-Eng/slidewright.git': ",
+        "Password for 'https://x-access-token@github.com/Acme-Labs/slidewright.git': ",
       );
       expect([named.status, named.stdout]).toEqual([0, "gho_biz\n"]);
       const other = ask("Password for 'https://x-access-token@github.com/octo/meter.git': ");

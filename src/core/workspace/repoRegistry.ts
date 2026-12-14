@@ -367,9 +367,10 @@ export class RepoRegistry {
   /** Each managed repo's project (task-system D5, INF-4220): born with its first row, archived with its last. */
   private readonly projects: ProjectStore;
   private readonly costLimits: CostLimitStore;
-  /** Who hears a project's Runs on change (`onRunsOn`). */
+  /** Who hears any project change (`onChanged`). */
   private readonly changeListeners = new Set<() => void>();
   private chooseGithubLogin: ((origin: string) => Promise<string | undefined>) | undefined;
+  /** Who hears a project's Runs on change (`onRunsOn`). */
   private readonly runsOnListeners = new Set<(repo: RepoView) => void>();
   private readonly addressListeners = new Set<(former: RepoView, origin: string | null) => void>();
   /** Who hears a project's line of approved changes or its open batch change (`onBatch`). */

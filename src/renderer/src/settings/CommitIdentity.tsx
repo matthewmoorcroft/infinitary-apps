@@ -42,6 +42,12 @@ export function CommitIdentity({
       setBusy(false);
     }
   };
+  const identityText =
+    saved === "unreadable"
+      ? m.settingsForgeCommitUnreadable()
+      : pair
+        ? `${pair.name} <${pair.email}>`
+        : m.settingsForgeCommitDefault();
   return (
     <details
       className="fm-connect-aside fm-forges-aside"
@@ -49,15 +55,9 @@ export function CommitIdentity({
       data-commit-identity-account={login}
     >
       <summary data-commit-identity-summary="">
-        {login && `${m.settingsForgeAccountCommitsAs({ login })}: `}
-        {m.settingsForgeCommitIdentitySummary({
-          identity:
-            saved === "unreadable"
-              ? m.settingsForgeCommitUnreadable()
-              : pair
-                ? `${pair.name} <${pair.email}>`
-                : m.settingsForgeCommitDefault(),
-        })}
+        {login
+          ? m.settingsForgeAccountCommitIdentitySummary({ login, identity: identityText })
+          : m.settingsForgeCommitIdentitySummary({ identity: identityText })}
       </summary>
       <form
         className="fm-forges-identity-fields"

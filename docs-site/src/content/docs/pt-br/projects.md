@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "fb79ce97bd9843eb"
+    "d50fd15d5f451d1d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -97,8 +97,9 @@ Escolha **Usar as configurações do Git** para manter o padrão.
 Isso não altera seu login nem os commits anteriores.
 
 Se o GitHub CLI tiver mais de uma conta, como uma de trabalho e uma pessoal, abra um projeto em **Ajustes → Projetos** e escolha a **Conta do GitHub** dele.
-As alterações, os downloads e o git desse projeto passam a usar essa conta, e **Commits como** mostra uma linha para cada conta.
+As alterações, os downloads e o git desse projeto passam a usar essa conta, e **Identidade dos commits** mostra uma linha para cada conta.
 **Conta ativa**, o padrão, segue a conta que estiver ativa no GitHub CLI.
+Um projeto adicionado com várias contas conectadas começa com a primeira conta que consegue lê-lo.
 
 ## Vários repositórios em um projeto {#several-repositories-in-one-project}
 

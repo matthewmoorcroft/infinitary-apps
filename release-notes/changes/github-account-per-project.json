@@ -5,10 +5,18 @@
       "kind": "feature",
       "area": "projects",
       "title": "Choose which GitHub account each project uses",
-      "body": "If GitHub CLI is signed in to more than one account, such as a work account and a personal one, a project's page in Settings now has a GitHub account row. The project's changes, downloads and git use that account, and Integrations shows each account's sign-in state and its own Commits as. Projects that choose nothing keep following the account GitHub CLI has active.",
-      "noPicture": "The row shows only where GitHub CLI holds two or more accounts, which needs two real GitHub sign-ins; no picture of it was taken.",
-      "docsSite": ["projects"],
-      "provenance": { "origin": "change" }
+      "body": "If GitHub CLI is signed in to more than one account, such as a work account and a personal one, a project's page in Settings now has a GitHub account row. The project's changes, downloads and git use that account, and Integrations shows each account's sign-in state and its own Commit identity. A project added while several accounts are signed in starts on the first account that can read it; projects that choose nothing keep following the account GitHub CLI has active.",
+      "picture": {
+        "dark": "github-account-per-project-dark.webp",
+        "light": "github-account-per-project-light.webp",
+        "alt": "Settings, Projects: a project's page with a GitHub account row between Working branch and Where changes go, set to the second of two GitHub CLI accounts"
+      },
+      "docsSite": [
+        "projects"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

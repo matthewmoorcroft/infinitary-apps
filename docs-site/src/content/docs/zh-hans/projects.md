@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "fb79ce97bd9843eb"
+    "d50fd15d5f451d1d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -99,6 +99,7 @@ Bitbucket 项目也可以选择批量拉取请求，它的合并遵循它的主�
 如果 GitHub CLI 里有不止一个账号，比如一个工作账号和一个个人账号，请在 **设置 → 项目** 中打开项目，选择它的 **GitHub 账号**。
 该项目的变更、下载和 git 之后都会使用这个账号，**提交身份** 会为每个账号显示一行。
 默认的 **当前活跃账号** 会跟随 GitHub CLI 中当前活跃的账号。
+在登录了多个账号时添加的项目，会从第一个能读取它的账号开始。
 
 ## 一个项目中的多个仓库 {#several-repositories-in-one-project}
 
