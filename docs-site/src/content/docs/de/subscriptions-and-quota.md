@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "10c7499e6c2c21a0"
+    "73e4a026fbbd7886"
   "#image-generation":
     "1809c6fdaa40e69e"
   "#long-conversations":
@@ -381,6 +381,7 @@ Unter **Intelligenz** listet **Websuche** nach **Modelle** auf, womit deine Crew
 - **Codex** sucht mit deinem Codex-Tarif und zählt auf dessen Kontingent; die Suchanfragen deiner Crew gehen an OpenAI. Es erscheint, solange ein Codex-Abo verbunden ist.
 - **Claude** sucht mit deinem Claude-Tarif und zählt auf dessen Kontingent; Suchanfragen gehen an Anthropic. Es erscheint, solange ein Claude-Abo verbunden ist.
 - **Brave Search** und **Exa** erscheinen, sobald du sie mit deinem eigenen API-Schlüssel hinzufügst, nach deinen Abos; ihre Suchanfragen gehen an diesen Dienst und werden über deinen Schlüssel abgerechnet.
+- Ein Suchdienst über eine deiner Verbindungen erscheint, sobald du ihn hinzufügst, nach deinen Abos, benannt nach der Verbindung; seine Suchanfragen gehen an den Server dieser Verbindung, mit ihrer eigenen Anmeldung.
 - **Exa Free** ist die kostenlose öffentliche Suche von Exa, ohne Konto; Exa kann die Suchanfragen speichern, die es erhält. Es ist immer da, als Letztes.
 
 Jede Quelle ist zu Beginn erlaubt.
@@ -397,6 +398,12 @@ Infinitary bewahrt den Schlüssel in [Geheimnisse](/de/secrets/) auf und sendet 
 Der Dienst erscheint dann in der Liste nach deinen Abos und vor Exa Free, mit einem eigenen Schalter.
 Lehnt der Dienst deinen Schlüssel ab, sagt seine Zeile das: Entferne den Dienst und füge ihn dann mit einem funktionierenden Schlüssel erneut hinzu.
 Um einen Dienst zu entfernen, wähle **Entfernen** in seiner Zeile und dann **Dienst entfernen**; Infinitary vergisst seinen Schlüssel.
+
+**Suchdienst hinzufügen** bietet außerdem **Über deine Verbindung** an, wenn eine deiner eigenen Verbindungen das API-Protokoll Responses nutzt, damit ein Suchzugang deiner Firma deine Crew bedienen kann.
+Wähl ihn, wähl die Verbindung und eines ihrer geprüften Modelle und dann **Hinzufügen**; Infinitary macht eine Testsuche über die gehostete Websuche der Verbindung und fügt den Dienst nur hinzu, wenn diese Suche gelaufen ist.
+Er hat keinen eigenen Schlüssel: Jede Suche geht an den Server der Verbindung, mit ihrer eigenen Anmeldung.
+Wird die Verbindung entfernt oder pausiert oder ist das Modell nicht mehr geprüft, sagt die Zeile das, und der Dienst sendet nichts.
+Vorerst bedient er Crewmitglieder auf dem Computer, auf dem dein erster Offizier lebt.
 
 ## Bilderzeugung {#image-generation}
 

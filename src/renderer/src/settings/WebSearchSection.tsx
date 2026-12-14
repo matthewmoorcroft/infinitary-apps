@@ -1,14 +1,20 @@
 import * as m from "@shared/i18n/messages.generated";
 import {
+  CONNECTION_SEARCH,
+  type ConnectionSearchProblem,
+  isKeyedSearchService,
   isSearchService,
+  type KeyedSearchService,
+  type SearchConnection,
   type SearchService,
   WEB_SEARCH_SOURCE_NAMES,
+  type WebSearchAdded,
   type WebSearchAddProblem,
   type WebSearchRow,
   type WebSearchView,
 } from "@shared/webSearch";
-import { useEffect, useId, useState } from "react";
-import { Button, SecretField, Switch } from "../design";
+import { useEffect, useId, useRef, useState } from "react";
+import { Button, focusWithRing, SecretField, Switch } from "../design";
 import {
   ROW_GAP,
   SECTION_GAP,
@@ -22,9 +28,9 @@ import "./usageConnection.css";
 import { useDeviceSignIns } from "./useDeviceSignIns";
 import { useSettingSave } from "./useSettingSave";
 
-/** Each row's name, what it spends and where its queries go. */
+/** Each row's name, what it spends and where its queries go; the row through a connection names its own. */
 const ROW_WORDS: Record<
-  WebSearchRow,
+  Exclude<WebSearchRow, typeof CONNECTION_SEARCH>,
   { name: () => string; uses: () => string; where: () => string }
 > = {
   codex: {
@@ -56,16 +62,48 @@ const ROW_WORDS: Record<
   },
 };
 
+type ViewRow = WebSearchView["rows"][number];
+
+/** A row's name, and what it spends and where its queries go, on one line. */
+function rowWords(row: ViewRow): { name: string; description: string } {
+  if (row.id !== CONNECTION_SEARCH) {
+    const words = ROW_WORDS[row.id];
+    return { name: words.name(), description: `${words.uses()} · ${words.where()}` };
+  }
+  const connection = row.connection;
+  return {
+    name: connection?.label || m.settingsWebSearchConnectionGoneName(),
+    description: `${m.settingsWebSearchConnectionUses({ model: connection?.model ?? "" })} · ${m.settingsWebSearchConnectionWhere()}`,
+  };
+}
+
 /** What each service's add button says. */
 const ADD_WORDS: Record<SearchService, () => string> = {
   brave: () => WEB_SEARCH_SOURCE_NAMES.brave,
   "exa-key": () => m.settingsWebSearchAddExaKey(),
+  connection: () => m.settingsWebSearchAddConnection(),
 };
 
 const PROBLEM_WORDS: Record<WebSearchAddProblem, () => string> = {
   empty: m.settingsWebSearchProblemEmpty,
   "no-secrets": m.settingsWebSearchProblemNoSecrets,
   "secrets-locked": m.settingsWebSearchProblemSecretsLocked,
+  removed: m.settingsWebSearchProblemRemoved,
+  off: m.settingsWebSearchProblemOff,
+  "not-responses": m.settingsWebSearchProblemNotResponses,
+  unchecked: m.settingsWebSearchProblemUnchecked,
+  "connection-refused": m.settingsWebSearchProblemConnectionRefused,
+  "connection-limited": m.settingsWebSearchProblemConnectionLimited,
+  "connection-unreachable": m.settingsWebSearchProblemConnectionUnreachable,
+  "no-hosted-search": m.settingsWebSearchProblemNoHostedSearch,
+};
+
+/** Why the row through a connection cannot search now, on its row. */
+const CONNECTION_PROBLEM_WORDS: Record<ConnectionSearchProblem, (model: string) => string> = {
+  removed: () => m.settingsWebSearchConnectionProblemRemoved(),
+  off: () => m.settingsWebSearchConnectionProblemOff(),
+  "not-responses": () => m.settingsWebSearchConnectionProblemNotResponses(),
+  unchecked: (model) => m.settingsWebSearchConnectionProblemUnchecked({ model }),
 };
 
 const LIST = "[data-web-search-list]";
@@ -78,7 +116,8 @@ const LIST = "[data-web-search-list]";
  * change (`accountsKey` here, `thereKey` on the computers). Saves queue in
  * order, so the switch stays enabled and keeps keyboard focus. A service the
  * person adds takes a key, kept in Secrets (docs/web-search.md, "Services you
- * add"); its Remove asks on its row.
+ * add"), or goes through one of their custom connections, picked with its
+ * model ("A service through your connection"); its Remove asks on its row.
  */
 export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
   const save = useSettingSave(() => window.infinitary.settings.getWebSearch());
@@ -92,6 +131,7 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
   }, [save.refresh, accountsKey, thereKey]);
   const rows = save.value?.rows ?? [];
   const addable = save.value?.addable ?? [];
+  const connections = save.value?.connections ?? [];
   const [armed, setArmed] = useState<SearchService | null>(null);
   const [adding, setAdding] = useState<SearchService | null>(null);
   const focusAfter = useFocusAfter(() => document.querySelector(LIST), [save.value, armed, adding]);
@@ -132,8 +172,7 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
         {rows.map((row, index) => {
-          const words = ROW_WORDS[row.id];
-          const name = words.name();
+          const { name, description } = rowWords(row);
           return (
             <SettingRow
               key={row.id}
@@ -141,12 +180,18 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
               // One error line, under the last row, so a failed save shows once.
               error={index === rows.length - 1 ? save.error : null}
               title={name}
-              description={`${words.uses()} · ${words.where()}`}
+              description={description}
               detail={
                 isSearchService(row.id) ? (
                   <ServiceDetail
                     service={row.id}
+                    name={name}
                     refused={row.refused === true}
+                    problem={
+                      row.connection?.problem
+                        ? CONNECTION_PROBLEM_WORDS[row.connection.problem](row.connection.model)
+                        : null
+                    }
                     armed={armed === row.id}
                     onRemove={() => removed(row.id as SearchService)}
                     onKeep={() => {
@@ -200,7 +245,20 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
           >
             {m.settingsWebSearchAddHeading()}
           </div>
-          {adding ? (
+          {adding === CONNECTION_SEARCH ? (
+            <AddConnectionForm
+              connections={connections}
+              onClose={() => {
+                setAdding(null);
+                focusAfter(`[data-web-search-add="${CONNECTION_SEARCH}"]`);
+              }}
+              onAdded={(view) => {
+                save.apply(view);
+                setAdding(null);
+                focusAfter(`[data-web-search-remove="${CONNECTION_SEARCH}"]`);
+              }}
+            />
+          ) : adding ? (
             <AddServiceForm
               service={adding}
               onClose={() => {
@@ -239,24 +297,38 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
   );
 }
 
-/** An added service's row detail: its refused key, or the question its Remove asks. */
+/**
+ * An added service's row detail: its refused key, or why the service through
+ * a connection cannot search now, and the question its Remove asks.
+ */
 function ServiceDetail({
   service,
+  name,
   refused,
+  problem,
   armed,
   onRemove,
   onKeep,
 }: {
   service: SearchService;
+  name: string;
   refused: boolean;
+  problem: string | null;
   armed: boolean;
   onRemove: () => void;
   onKeep: () => void;
 }) {
-  const name = WEB_SEARCH_SOURCE_NAMES[service];
-  if (!refused && !armed) return null;
+  if (!refused && !problem && !armed) return null;
   return (
     <>
+      {problem ? (
+        <div
+          data-web-search-problem={service}
+          style={{ marginTop: "var(--space-1)", fontSize: "var(--text-sm)", color: "var(--warn)" }}
+        >
+          {problem}
+        </div>
+      ) : null}
       {refused ? (
         <div
           data-web-search-refused={service}
@@ -267,7 +339,11 @@ function ServiceDetail({
       ) : null}
       {armed ? (
         <div className="fm-usage-conn-remove">
-          <p>{m.settingsWebSearchRemoveWarning({ service: name })}</p>
+          <p>
+            {isKeyedSearchService(service)
+              ? m.settingsWebSearchRemoveWarning({ service: name })
+              : m.settingsWebSearchConnectionRemoveWarning({ service: name })}
+          </p>
           <div className="fm-usage-conn-acts">
             <Button
               variant="secondary"
@@ -297,7 +373,7 @@ function AddServiceForm({
   onClose,
   onAdded,
 }: {
-  service: SearchService;
+  service: KeyedSearchService;
   onClose: () => void;
   onAdded: (view: WebSearchView) => void;
 }) {
@@ -349,6 +425,111 @@ function AddServiceForm({
       <SettingError error={problem} surface="web-search-add" />
       <div className="fm-usage-conn-acts">
         <Button type="submit" variant="primary" size="sm" disabled={saving || !key.trim()}>
+          {m.settingsWebSearchAdd()}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+          {m.settingsWebSearchCancel()}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * The service through a connection being added: one of the connections on
+ * the Responses API protocol and one of its checked models, picked from the
+ * lists the home answered. Add runs one test search through it, which may
+ * take a while, so the form says so. Escape cancels.
+ */
+function AddConnectionForm({
+  connections,
+  onClose,
+  onAdded,
+}: {
+  connections: SearchConnection[];
+  onClose: () => void;
+  onAdded: (view: WebSearchView) => void;
+}) {
+  const id = useId();
+  const [accountId, setAccountId] = useState(connections[0]?.accountId ?? "");
+  const models = connections.find((each) => each.accountId === accountId)?.models ?? [];
+  const [model, setModel] = useState(models[0] ?? "");
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  // The form opens with the keyboard on its first choice, as the key form's field does.
+  const first = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (first.current) focusWithRing(first.current);
+  }, []);
+  const add = () => {
+    setSaving(true);
+    setProblem(null);
+    void window.infinitary.settings
+      .addWebSearchConnection(accountId, model)
+      .then((added: WebSearchAdded) => {
+        if (added.added) onAdded(added.view);
+        else setProblem(PROBLEM_WORDS[added.problem]());
+      })
+      .catch(() => setProblem(m.settingsWebSearchAddFailed()))
+      .finally(() => setSaving(false));
+  };
+  return (
+    <form
+      className="fm-usage-conn-form"
+      data-web-search-form={CONNECTION_SEARCH}
+      onSubmit={(event) => {
+        event.preventDefault();
+        add();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        // The settings window closes on Escape too; here it only closes the form.
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}
+    >
+      <div className="fm-usage-conn-field">
+        <label htmlFor={`${id}-connection`}>{m.settingsWebSearchConnectionField()}</label>
+        <select
+          id={`${id}-connection`}
+          ref={first}
+          value={accountId}
+          disabled={saving}
+          onChange={(event) => {
+            const next = event.target.value;
+            setAccountId(next);
+            setModel(connections.find((each) => each.accountId === next)?.models[0] ?? "");
+          }}
+        >
+          {connections.map((connection) => (
+            <option key={connection.accountId} value={connection.accountId}>
+              {connection.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="fm-usage-conn-field">
+        <label htmlFor={`${id}-model`}>{m.settingsWebSearchConnectionModelField()}</label>
+        <select
+          id={`${id}-model`}
+          value={model}
+          disabled={saving}
+          onChange={(event) => setModel(event.target.value)}
+        >
+          {models.map((each) => (
+            <option key={each} value={each}>
+              {each}
+            </option>
+          ))}
+        </select>
+        <span className="fm-usage-conn-hint">
+          {saving ? m.settingsWebSearchConnectionTesting() : m.settingsWebSearchConnectionHint()}
+        </span>
+      </div>
+      <SettingError error={problem} surface="web-search-add" />
+      <div className="fm-usage-conn-acts">
+        <Button type="submit" variant="primary" size="sm" disabled={saving || !accountId || !model}>
           {m.settingsWebSearchAdd()}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>

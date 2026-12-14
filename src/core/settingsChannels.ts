@@ -10,6 +10,7 @@ import type { ImageGenerationRow } from "@shared/imageGeneration";
 import { PolicyLocked } from "@shared/managedPolicy";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
 import {
+  type KeyedSearchService,
   type SearchService,
   WEB_SEARCH_PLAN_PROVIDERS,
   type WebSearchAdded,
@@ -45,6 +46,7 @@ export function plainSettingsChannels(
     | "vault"
     | "deviceSignIns"
     | "webSearchKeys"
+    | "webSearchConnection"
     | "images"
     | "policy"
     | "hooks"
@@ -110,10 +112,17 @@ export function plainSettingsChannels(
       return services.images.view();
     },
     "inf:settings:web-search:add": async (
-      service: SearchService,
+      service: KeyedSearchService,
       key: string,
     ): Promise<WebSearchAdded> => {
       const added = await services.webSearchKeys.add(service, key);
+      return added.added ? { added: true, view: webSearchSettingsView(services) } : added;
+    },
+    "inf:settings:web-search:add-connection": async (
+      accountId: string,
+      modelId: string,
+    ): Promise<WebSearchAdded> => {
+      const added = await services.webSearchConnection.add(accountId, modelId);
       return added.added ? { added: true, view: webSearchSettingsView(services) } : added;
     },
     "inf:settings:web-search:remove": async (service: SearchService) => {
@@ -153,7 +162,8 @@ function summaryPointView(
  * crewmate there searches with that computer's own account; Exa Free always.
  */
 export function webSearchSettingsView(
-  services: Pick<CoreServices, "settings" | "vault" | "deviceSignIns" | "webSearchKeys">,
+  services: Pick<CoreServices, "settings" | "vault" | "deviceSignIns" | "webSearchKeys"> &
+    Partial<Pick<CoreServices, "webSearchConnection">>,
 ): WebSearchView {
   const there = services.deviceSignIns.view().flatMap((device) => device.signIns?.accounts ?? []);
   const keys = services.settings.getWebSearchKeys();
@@ -166,6 +176,7 @@ export function webSearchSettingsView(
     {
       refused: (service) => keys.some((each) => each.service === service && each.refused),
       canKeep: services.webSearchKeys.canKeep(),
+      ...(services.webSearchConnection ? { connection: services.webSearchConnection.view() } : {}),
     },
   );
 }

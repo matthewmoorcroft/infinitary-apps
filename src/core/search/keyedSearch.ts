@@ -1,5 +1,5 @@
 import { settingFrom } from "@shared/envSettings";
-import type { SearchService } from "@shared/webSearch";
+import type { KeyedSearchService } from "@shared/webSearch";
 import { WEB_SEARCH_MAX_SOURCES, type WebSource } from "../pi/codexSearch";
 
 /**
@@ -182,7 +182,7 @@ const EXA_KEY: KeyedService = {
   },
 };
 
-export const KEYED_SERVICES: Record<SearchService, KeyedService> = {
+export const KEYED_SERVICES: Record<KeyedSearchService, KeyedService> = {
   brave: BRAVE,
   "exa-key": EXA_KEY,
 };
@@ -194,7 +194,7 @@ export const KEYED_SERVICES: Record<SearchService, KeyedService> = {
  * reach no real network; a packaged app never reads either.
  */
 export function keyedServiceUrl(
-  service: SearchService,
+  service: KeyedSearchService,
   packaged: boolean,
   env = process.env,
 ): string {
@@ -214,7 +214,7 @@ export function localStandIn(
 
 /** One search on a service with the key: never throws; a limit, a refusal or a failure says which. */
 export async function keyedSearch(
-  service: SearchService,
+  service: KeyedSearchService,
   input: { url: string; query: string; key: string },
   options: { fetch?: typeof fetch; signal?: AbortSignal } = {},
 ): Promise<KeyedOutcome> {

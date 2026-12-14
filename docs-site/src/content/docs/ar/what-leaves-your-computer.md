@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "656d04118487165f"
+    "3d755a33080caa50"
   "#pictures-your-crew-makes":
     "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
@@ -56,6 +56,7 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 يذهب البحث عبر Codex أو Claude إلى OpenAI أو Anthropic عبر باقتك.
 يذهب البحث عبر **Exa Free** إلى Exa، بلا حساب ولا شيء يخصك سوى الكلمات؛ وقد تحتفظ Exa بها.
 يذهب البحث عبر خدمة أضفتها، **Brave Search** أو **Exa**، إلى تلك الخدمة مع مفتاح API الذي أعطيته لها، ويُحتسب على ذلك المفتاح.
+يذهب البحث عبر خدمة أضفتها من خلال أحد اتصالاتك إلى خادم ذلك الاتصال، بتسجيل دخول الاتصال الخاص.
 أوقف مصدرًا ولن يذهب إليه أي بحث.
 راجع [البحث على الويب](/ar/subscriptions-and-quota/#web-search).
 

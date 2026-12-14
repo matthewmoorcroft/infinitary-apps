@@ -123,8 +123,8 @@ describe("no web search reaches a row that is off", () => {
                     expect(new Set(asked.map((call) => call.row)).size).toBe(asked.length);
                     cases += 1;
                   }
-    // 27 choices, 4 crewmates, 4 connections, 64 answer sets, 11 switch moments, 2 places.
-    expect(cases).toBe(27 * 4 * 4 * 64 * 11 * 2);
+    // 27 choices, 4 crewmates, 4 connections, 64 answer sets, 13 switch moments, 2 places.
+    expect(cases).toBe(27 * 4 * 4 * 64 * 13 * 2);
   });
 
   it("serves a crewmate its own provider's search only while that row is on, here or on another computer, until the switch goes off", async () => {
@@ -258,6 +258,7 @@ describe("no web search reaches a row that is off, with the services a person ad
                   claude: "failure",
                   brave,
                   "exa-key": exaKey,
+                  connection: "none",
                   exa: "pages",
                 };
                 const row =
@@ -294,8 +295,8 @@ describe("no web search reaches a row that is off, with the services a person ad
                 expect(new Set(asked.map((call) => call.row)).size).toBe(asked.length);
                 cases += 1;
               }
-    // 270 choices, 4 crewmates, 16 service answer pairs, 15 changes, 2 places.
-    expect(cases).toBe(270 * 4 * 16 * 15 * 2);
+    // 270 choices, 4 crewmates, 16 service answer pairs, 17 changes, 2 places.
+    expect(cases).toBe(270 * 4 * 16 * 17 * 2);
   });
 
   it("sends a search a computer that runs work asks for only while its service is added and on at the home", async () => {

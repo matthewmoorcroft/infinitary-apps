@@ -92,7 +92,10 @@ import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
 import {
+  CONNECTION_SEARCH,
+  isKeyedSearchService,
   isSearchService,
+  type KeyedSearchService,
   type SearchService,
   searchServiceSchema,
   type WebSearchChoice,
@@ -201,14 +204,18 @@ type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
 const savedImageGenerationSchema = z.looseObject({ codex: z.boolean().optional() });
 
 /**
- * An added search service as saved under `web-search-services`: its key's
- * Secrets reference (never the key), its switch when turned off and whether
- * the service last refused the key. `service` is read as any name, so a
- * service a newer build added keeps its place, switch and key here.
+ * An added search service as saved under `web-search-services`: a keyed
+ * service's key's Secrets reference (never the key) and whether the service
+ * last refused it, or, for the service through a connection, that
+ * connection's account and model, both references alone; then its switch
+ * when turned off. `service` is read as any name, so a service a newer build
+ * added keeps its place, switch and key here.
  */
 const savedServiceSchema = z.looseObject({
   service: z.string().min(1),
-  ref: z.string().min(1),
+  ref: z.string().min(1).optional(),
+  account: z.string().min(1).optional(),
+  model: z.string().min(1).optional(),
   allowed: z.literal(false).optional(),
   refused: z.literal(true).optional(),
 });
@@ -219,7 +226,17 @@ const readService = (entry: unknown): SavedService | undefined => {
   const parsed = savedServiceSchema.safeParse(entry);
   return parsed.success ? parsed.data : undefined;
 };
-export type SavedSearchService = { service: SearchService; ref: string; refused?: true };
+export type SavedSearchService = { service: KeyedSearchService; ref: string; refused?: true };
+/** The service through a connection as saved: the connection's account and the model it searches with. */
+export type SavedConnectionSearch = { account: string; model: string };
+/**
+ * Whether a saved entry is one this build reads whole: a keyed service with
+ * its reference, or the service through a connection with its account and model.
+ */
+const knownEntry = (each: SavedService): boolean =>
+  isKeyedSearchService(each.service)
+    ? each.ref !== undefined
+    : each.service === CONNECTION_SEARCH && each.account !== undefined && each.model !== undefined;
 
 /**
  * The `decision-keys` row: each native decision model's key as its Secrets
@@ -1015,11 +1032,39 @@ export class SettingsStore {
    * whether the service last refused that key.
    */
   getWebSearchKeys(): SavedSearchService[] {
-    return this.knownServices().map(({ service, ref, refused }) => ({
-      service,
-      ref,
-      ...(refused ? { refused } : {}),
-    }));
+    return this.knownServices().flatMap(({ service, ref, refused }) =>
+      isKeyedSearchService(service) && ref
+        ? [{ service, ref, ...(refused ? { refused } : {}) }]
+        : [],
+    );
+  }
+
+  /** The service through a connection, when added: its connection's account and model, never a key. */
+  getWebSearchConnection(): SavedConnectionSearch | undefined {
+    const saved = this.knownServices().find((each) => each.service === CONNECTION_SEARCH);
+    return saved?.account && saved.model
+      ? { account: saved.account, model: saved.model }
+      : undefined;
+  }
+
+  /**
+   * Adds the service through a connection after the others, starting
+   * allowed; added again, it keeps its place and switch and takes the new
+   * connection and model.
+   */
+  addWebSearchConnection(account: string, model: string): void {
+    const saved = this.savedServices() ?? [];
+    const known = this.knownServices().some((each) => each.service === CONNECTION_SEARCH);
+    this.setServices(
+      known
+        ? saved.map((each) => {
+            const read = readService(each);
+            return read?.service === CONNECTION_SEARCH && knownEntry(read)
+              ? { ...read, account, model }
+              : each;
+          })
+        : [...saved, { service: CONNECTION_SEARCH, account, model }],
+    );
   }
 
   /**
@@ -1027,7 +1072,7 @@ export class SettingsStore {
    * starting allowed; a service added again keeps its place and takes the
    * new reference. Answers the reference it replaced, for its caller to forget.
    */
-  addWebSearchService(service: SearchService, ref: string): string | undefined {
+  addWebSearchService(service: KeyedSearchService, ref: string): string | undefined {
     const saved = this.savedServices() ?? [];
     const replaced = this.knownServices().find((each) => each.service === service)?.ref;
     this.setServices(
@@ -1038,7 +1083,10 @@ export class SettingsStore {
     return replaced === ref ? undefined : replaced;
   }
 
-  /** Removes a service and its switch; answers its key's reference, for its caller to forget. */
+  /**
+   * Removes a service and its switch; answers its key's reference, for its
+   * caller to forget, or nothing for the service through a connection, which keeps none.
+   */
   removeWebSearchService(service: SearchService): string | undefined {
     const saved = this.savedServices() ?? [];
     const removed = this.knownServices().find((each) => each.service === service);
@@ -1048,7 +1096,7 @@ export class SettingsStore {
   }
 
   /** Records whether a service refused the key under `ref`; a key replaced since is left alone. */
-  markWebSearchKey(service: SearchService, ref: string, refused: boolean): void {
+  markWebSearchKey(service: KeyedSearchService, ref: string, refused: boolean): void {
     const saved = this.savedServices() ?? [];
     const at = this.knownServices().find((each) => each.service === service && each.ref === ref);
     if (!at || (at.refused === true) === refused) return;
@@ -1065,11 +1113,15 @@ export class SettingsStore {
   /**
    * Every saved service's key reference, a newer build's services included,
    * or undefined when the saved value or any entry in it cannot be read, so
-   * Secrets forgets no key it may name.
+   * Secrets forgets no key it may name. The service through a connection
+   * keeps no key, so it names none; an entry with no reference that is not
+   * it may be a newer build's, naming a key some other way, so it reads as unreadable.
    */
   readWebSearchKeys(): { service: string; ref: string }[] | undefined {
     const read = this.savedServices()?.map(readService);
-    return read?.every((each) => each !== undefined) ? read : undefined;
+    if (!read?.every((each) => each !== undefined && (each.ref !== undefined || knownEntry(each))))
+      return undefined;
+    return read.flatMap((each) => (each?.ref ? [{ service: each.service, ref: each.ref }] : []));
   }
 
   /** The plan rows' and Exa Free's switches; a value this build cannot read reads as none switched. */
@@ -1094,6 +1146,7 @@ export class SettingsStore {
         (each): each is SavedService & { service: SearchService } =>
           each !== undefined &&
           searchServiceSchema.safeParse(each.service).success &&
+          knownEntry(each) &&
           !seen.has(each.service) &&
           Boolean(seen.add(each.service)),
       );

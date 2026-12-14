@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "10c7499e6c2c21a0"
+    "73e4a026fbbd7886"
   "#image-generation":
     "1809c6fdaa40e69e"
   "#long-conversations":
@@ -381,6 +381,7 @@ En **Inteligencia**, después de **Modelos**, **Búsqueda web** enumera con qué
 - **Codex** busca con tu plan de Codex y cuenta para su asignación; las búsquedas de tu tripulación van a OpenAI. Aparece mientras haya una suscripción de Codex conectada.
 - **Claude** busca con tu plan de Claude y cuenta para su asignación; las búsquedas van a Anthropic. Aparece mientras haya una suscripción de Claude conectada.
 - **Brave Search** y **Exa** aparecen cuando los agregas con tu propia clave de API, después de tus planes; sus búsquedas van a ese servicio, cobradas a tu clave.
+- Un servicio de búsqueda mediante una de tus conexiones aparece cuando lo agregas, después de tus planes, con el nombre de la conexión; sus consultas van al servidor de esa conexión, con su propio inicio de sesión.
 - **Exa Free** es la búsqueda pública gratuita de Exa, sin cuenta; Exa puede guardar las búsquedas que recibe. Siempre está ahí, al final.
 
 Todas las fuentes empiezan permitidas.
@@ -397,6 +398,12 @@ Infinitary guarda la clave en [Secretos](/es/secrets/) y la envía solo a ese se
 El servicio aparece entonces en la lista después de tus planes y antes de Exa Free, con su propio interruptor.
 Si el servicio rechaza tu clave, su fila lo dice: quita el servicio y vuelve a agregarlo con una clave que funcione.
 Para quitar un servicio, elige **Quitar** en su fila y luego **Quitar servicio**; Infinitary olvida su clave.
+
+**Agregar servicio de búsqueda** también ofrece **Mediante tu conexión** cuando una de tus conexiones personalizadas usa el protocolo de API Responses, para que un acceso de búsqueda de tu empresa pueda servir a tu tripulación.
+Elígelo, escoge la conexión y uno de sus modelos comprobados, y elige **Agregar**; Infinitary hace una búsqueda de prueba con la búsqueda web alojada de la conexión, y agrega el servicio solo si esa búsqueda se hizo.
+No guarda ninguna clave propia: cada búsqueda va al servidor de la conexión, con su propio inicio de sesión.
+Si la conexión se quita o se pone en pausa, o ese modelo deja de estar comprobado, la fila lo dice y el servicio no envía nada.
+Por ahora sirve a los miembros de la tripulación en la computadora donde vive tu primer oficial.
 
 ## Generación de imágenes {#image-generation}
 
