@@ -42,8 +42,8 @@ import {
   RETURN_PASTE_WORDS,
   type ViewMac,
 } from "../devices/viewWords";
-import { integrationEventLabel } from "./automationParts";
 import { AccountIdentities } from "./AccountIdentities";
+import { integrationEventLabel } from "./automationParts";
 import { CommitIdentity } from "./CommitIdentity";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
