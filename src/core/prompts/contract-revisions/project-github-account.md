@@ -1,7 +1,7 @@
 # A GitHub project can name the GitHub CLI account it uses
 
-The captain asked that some projects go to one GitHub account and others to another, with every token for a project coming from its own GitHub CLI account.
-INA-3's plan, approved on its card, put the setting on the project, and this change is that part.
+Someone who keeps a work account and a personal account in GitHub CLI wants some projects to use one and other projects the other, with every token for a project coming from its own account.
+A project now names the GitHub CLI login it uses, and the first mate can read and change that setting like the project's other settings.
 
 What changed for the first mate:
 
