@@ -21,6 +21,7 @@ import {
 import {
   type CommitIdentity,
   commitIdentitySchema,
+  type ForgeAccountView,
   type ForgeBrowserSignIn,
   type ForgeCliSignInResult,
   type ForgeKeySignIn,
@@ -33,10 +34,19 @@ import {
   isForgeHostName,
 } from "@shared/forges";
 import {
+  accountIdentityRevisionOf,
+  keepProjectLoginLine,
+  projectLoginIn,
+  readAccountIdentity,
+  writeAccountIdentity,
+  writeProjectLoginLines,
+} from "./accountFiles";
+import {
   GITHUB_CLI_KEPT_MS,
   type GitHubCli,
   type GitHubCliToken,
   isGitHubCliPath,
+  isGitHubLogin,
 } from "./githubCli";
 
 /**
@@ -136,6 +146,8 @@ export type ForgeSignInRecord = {
 };
 
 export const SIGN_IN_FILE = "sign-in.json";
+/** A project's account chosen before its clone is kept this long, past any clone's own limit. */
+const PENDING_LOGIN_MS = 2 * 60 * 60_000;
 export const HEALTH_LOG = "health.log";
 export const HEALTH_LOG_MAX_BYTES = 64 * 1024;
 /** A short-lived sign-in renews this long before it runs out: ten of the tick's minutes. */
@@ -232,6 +244,69 @@ export class ForgeSignInStore {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
       throw new Error(`Cannot read the commit identity for ${host}.`);
     }
+  }
+
+  /**
+   * The commit identity of one GitHub CLI account on a host, kept beside
+   * the host's sign-in and not tied to its generation: signing in again
+   * through GitHub CLI after switching its active account must not drop
+   * what another account's work commits as (`accountFiles.ts`).
+   */
+  accountCommitIdentity(host: string, login: string): CommitIdentity | null {
+    return readAccountIdentity(this.dirFor(host), host, login);
+  }
+
+  /** Changes only from the revision a reader saw, so two editors never overwrite each other. */
+  accountIdentityRevision(host: string, login: string): string {
+    return accountIdentityRevisionOf(this.dirFor(host), host, login);
+  }
+
+  setAccountCommitIdentity(
+    host: string,
+    login: string,
+    identity: CommitIdentity | null,
+    expected: string,
+  ): void {
+    writeAccountIdentity(this.dirFor(host), host, login, identity, expected);
+  }
+
+  /** Which login each project on a host names, rewritten whole (`writeProjectLoginLines`). */
+  writeProjectLogins(host: string, entries: readonly { path: string; login: string }[]): void {
+    writeProjectLoginLines(this.root, this.dirFor(host), entries);
+  }
+
+  /**
+   * One more project's login, kept beside the others: for a computer that
+   * runs work, which learns a project's account from the order that clones
+   * it and has no list of projects to write whole. Only a GitHub CLI sign-in
+   * keeps one, since only GitHub CLI can act as another account. No login
+   * drops the project's line.
+   */
+  keepProjectLogin(host: string, path: string, login: string | undefined): void {
+    const record = this.read(host);
+    if (!record || record === "unreadable" || record.way !== "cli") return;
+    keepProjectLoginLine(this.root, this.dirFor(host), path, login);
+  }
+
+  /**
+   * What new commits in a project are made as: the identity of the GitHub CLI
+   * account the project names when that is not the sign-in's own login, and
+   * none (Git's settings) when that account has not set one, so another
+   * account's work never commits as the sign-in's identity. Every other
+   * project commits as the host's. `path` is the project's `owner/repo` on
+   * the host.
+   */
+  projectCommitIdentity(host: string, path: string | undefined): CommitIdentity | null {
+    const login = path ? this.projectLogin(host, path) : undefined;
+    const record = this.read(host);
+    const own = record && record !== "unreadable" ? record.login : null;
+    if (login && login !== own) return this.accountCommitIdentity(host, login);
+    return this.commitIdentity(host);
+  }
+
+  /** The login a project on a host names, as the file the git helper reads says. */
+  projectLogin(host: string, path: string): string | undefined {
+    return projectLoginIn(this.dirFor(host), path);
   }
 
   setCommitIdentity(host: string, identity: CommitIdentity | null, expected: string): void {
@@ -412,6 +487,8 @@ type Renewal =
 export type ForgeHealthChange = {
   host: string;
   name: string;
+  /** Set when the change is one GitHub CLI account's, not the host's own sign-in. */
+  login?: string;
   from: ForgeSignInState | "none";
   to: ForgeSignInState | "none";
 };
@@ -470,6 +547,8 @@ export type ForgeSignInsOptions = {
   onRenewed?: (host: string) => void;
   /** The person's own GitHub CLI, which a GitHub host may sign in through. */
   cli?: GitHubCli;
+  /** The logins the person's projects on a host name, so each has its health read even where GitHub CLI cannot list its accounts. */
+  projectLogins?: (host: string) => readonly string[];
   log?: (message: string) => void;
   now?: () => number;
 };
@@ -482,9 +561,22 @@ export class ForgeSignIns {
   private readonly checking = new Map<string, Promise<void>>();
   private readonly renewing = new Map<string, Promise<Renewal>>();
   private readonly onServers = new Map<string, ForgeSignInProvider>();
-  /** GitHub CLI's last answer per host, kept a minute; one ask at a time per host. */
+  /** GitHub CLI's last answer per host and account, kept a minute; one ask at a time for each. */
   private readonly cliTokens = new Map<string, { token: string; at: number }>();
   private readonly cliAsking = new Map<string, Promise<GitHubCliToken>>();
+  /** The accounts GitHub CLI listed for a host at its last health read, the active one first. */
+  private readonly cliAccounts = new Map<string, string[]>();
+  /** The health of each GitHub CLI account other than the host's own sign-in, by host and login. */
+  private readonly accountHealth = new Map<string, ForgeSignInState>();
+  private readonly pendingLogins = new Map<string, { login: string; at: number }>();
+  private projectsNaming: readonly { host: string; path: string; login: string }[] = [];
+  /**
+   * Whether a list of projects was ever given: only the home has one. A
+   * computer that runs work keeps its lines one at a time
+   * (`ForgeSignInStore.keepProjectLogin`), and writing them whole from no
+   * list would erase them.
+   */
+  private knowsProjects = false;
 
   constructor(private readonly options: ForgeSignInsOptions) {
     for (const host of this.signedInHosts()) {
@@ -500,6 +592,22 @@ export class ForgeSignIns {
 
   commitIdentity(host: string): CommitIdentity | null {
     return this.options.store.commitIdentity(host);
+  }
+
+  commitIdentityFor(host: string, path: string | undefined): CommitIdentity | null {
+    return this.options.store.projectCommitIdentity(host, path);
+  }
+
+  setAccountCommitIdentity(
+    host: string,
+    login: string,
+    identity: CommitIdentity | null,
+    expected: string,
+  ): void {
+    if (this.usable(host)?.way !== "cli")
+      throw new Error(`${host} is not signed in through GitHub CLI.`);
+    this.options.store.setAccountCommitIdentity(host, login, identity, expected);
+    this.pushView();
   }
 
   setCommitIdentity(host: string, identity: CommitIdentity | null, expected: string): void {
@@ -542,6 +650,7 @@ export class ForgeSignIns {
           : {}),
         ...serverOf(this.provider(host)),
         ...(record && record !== "unreadable" && record.way ? { way: record.way } : {}),
+        ...this.accountsView(host, record),
       };
     });
     return {
@@ -567,8 +676,129 @@ export class ForgeSignIns {
     };
   }
 
+  /**
+   * Each GitHub CLI account on a host with its own health and commit
+   * identity, for a sign-in made through GitHub CLI that listed them.
+   */
+  private accountsView(
+    host: string,
+    record: ForgeSignInRecord | "unreadable" | undefined,
+  ): { accounts?: ForgeAccountView[] } {
+    if (!record || record === "unreadable" || record.way !== "cli") return {};
+    const logins = this.accountLogins(host);
+    if (logins.length === 0) return {};
+    const active = this.cliAccounts.get(host)?.[0];
+    return {
+      accounts: logins.map((login) => {
+        let identity: ForgeAccountView["commitIdentity"];
+        try {
+          identity = this.options.store.accountCommitIdentity(host, login);
+        } catch {
+          identity = "unreadable";
+        }
+        const health = this.accountState(host, login, record);
+        return {
+          login,
+          state: health,
+          ...(login === active ? { active: true } : {}),
+          commitIdentity: identity,
+          identityRevision: this.options.store.accountIdentityRevision(host, login),
+        };
+      }),
+    };
+  }
+
+  /** The accounts to show and read for a host: those GitHub CLI listed, then any a project names. */
+  private accountLogins(host: string): string[] {
+    return [
+      ...new Set([
+        ...(this.cliAccounts.get(host) ?? []),
+        ...(this.options.projectLogins?.(host) ?? []),
+      ]),
+    ].filter(isGitHubLogin);
+  }
+
+  private accountState(host: string, login: string, record: ForgeSignInRecord): ForgeSignInState {
+    const own = this.accountHealth.get(accountKey(host, login));
+    if (own) return own;
+    // The login the host's own sign-in was made as has the host's health.
+    if (login === record.login) return this.health.get(host)?.state ?? "unknown";
+    return "unknown";
+  }
+
   nameOf(host: string): string | undefined {
     return this.provider(host)?.name;
+  }
+
+  /**
+   * Which login each project names, as the git helper reads it. Hosts
+   * signed in through GitHub CLI keep their lines; every other host keeps
+   * none, since only GitHub CLI can act as another account.
+   */
+  syncProjectLogins(projects: readonly { host: string; path: string; login: string }[]): void {
+    this.projectsNaming = projects;
+    this.knowsProjects = true;
+    for (const key of this.pendingLogins.keys()) {
+      const [host = "", path = ""] = key.split("\n");
+      if (projects.some((project) => project.host === host && project.path.toLowerCase() === path))
+        this.pendingLogins.delete(key);
+    }
+    this.writeProjectLogins();
+  }
+
+  /**
+   * The accounts GitHub CLI holds for a host, read now, the active one
+   * first; empty where the host is not signed in through GitHub CLI or it
+   * could not list them.
+   */
+  async accountsOf(host: string): Promise<string[]> {
+    const record = this.usable(host);
+    const cli = this.options.cli;
+    if (record?.way !== "cli" || !record.program || !cli?.accounts) return [];
+    const listed = await cli.accounts(record.program, host).catch(() => undefined);
+    if (listed) this.cliAccounts.set(host, listed);
+    return listed ?? [];
+  }
+
+  /**
+   * A project not yet registered whose first clone must run as `login`:
+   * kept until the registry lists the project (or two hours pass, longer than
+   * any clone), so a change elsewhere in between cannot drop it.
+   */
+  noteProjectLogin(host: string, path: string, login: string): void {
+    this.pendingLogins.set(`${host}\n${path.toLowerCase()}`, { login, at: this.now() });
+    this.writeProjectLogins();
+  }
+
+  private writeProjectLogins(): void {
+    if (!this.knowsProjects) return;
+    for (const [key, pending] of this.pendingLogins) {
+      if (this.now() - pending.at > PENDING_LOGIN_MS) this.pendingLogins.delete(key);
+    }
+    const pending = [...this.pendingLogins].map(([key, { login }]) => {
+      const [host = "", path = ""] = key.split("\n");
+      return { host, path, login };
+    });
+    const projects = [...this.projectsNaming, ...pending];
+    const hosts = new Set([
+      ...projects.map((project) => project.host),
+      ...this.options.store.hosts(),
+    ]);
+    for (const host of hosts) {
+      if (!isForgeHostName(host)) continue;
+      const record = this.options.store.read(host);
+      // A host with no sign-in has no folder to fill; its file went with the folder.
+      if (record === undefined || record === "unreadable") continue;
+      try {
+        this.options.store.writeProjectLogins(
+          host,
+          record.way === "cli" ? projects.filter((project) => project.host === host) : [],
+        );
+      } catch (caught) {
+        // i18n-exempt: a line of the developer-only health log
+        this.log(`could not write the project accounts for ${host}: ${messageOf(caught)}`);
+      }
+    }
   }
 
   /**
@@ -627,11 +857,15 @@ export class ForgeSignIns {
    */
   signInOn(
     host: string,
+    login?: string,
   ): { name: string; login: string | null; state: ForgeSignInState } | null | undefined {
     const name = this.nameOf(host);
     if (!name) return undefined;
     const record = this.options.store.read(host);
     if (record === undefined) return null;
+    if (login && record !== "unreadable" && record.way === "cli") {
+      return { name, login, state: this.accountState(host, login, record) };
+    }
     const health = this.health.get(host);
     return {
       name,
@@ -642,12 +876,15 @@ export class ForgeSignIns {
 
   /**
    * The sign-in a forge sends with a request. Read at call time, never kept
-   * in memory; a short-lived one about to run out is renewed first.
+   * in memory; a short-lived one about to run out is renewed first. With
+   * `login`, a sign-in made through GitHub CLI answers for that account
+   * (`gh auth token --user`); any other sign-in answers for the one person
+   * it holds, since only GitHub CLI can act as another account.
    */
-  async token(host: string): Promise<string | undefined> {
+  async token(host: string, login?: string): Promise<string | undefined> {
     const record = this.usable(host);
     if (record?.way === "cli") {
-      const asked = await this.askCli(host, record, false);
+      const asked = await this.askCli(host, record, false, login);
       return "token" in asked ? asked.token : undefined;
     }
     if (!record || !this.expiring(record)) return record?.token;
@@ -839,7 +1076,8 @@ export class ForgeSignIns {
       way: "cli",
       program,
     });
-    this.cliTokens.set(host, { token: asked.token, at: this.now() });
+    this.writeProjectLogins();
+    this.cliTokens.set(accountKey(host), { token: asked.token, at: this.now() });
     this.health.set(host, { state: "ok", login: reading.login });
     if (this.ended?.host === host) this.ended = null;
     this.record(host, before, "ok", `signed in through GitHub CLI, ${answerOf(reading)}`);
@@ -872,7 +1110,11 @@ export class ForgeSignIns {
     const before = this.health.get(host)?.state ?? "none";
     this.options.store.remove(host);
     this.onServers.delete(host);
-    this.cliTokens.delete(host);
+    this.cliAccounts.delete(host);
+    for (const key of [...this.accountHealth.keys()]) {
+      if (key.startsWith(`${host}\n`)) this.accountHealth.delete(key);
+    }
+    this.dropCliTokens(host);
     this.health.delete(host);
     this.ended = null;
     this.record(host, before, "none", "signed out");
@@ -899,16 +1141,84 @@ export class ForgeSignIns {
    * the row and the card follow.
    */
   rejected(host: string): void {
-    this.cliTokens.delete(host);
+    this.dropCliTokens(host);
     void this.checkHost(host);
   }
 
   private checkHost(host: string): Promise<void> {
     const running = this.checking.get(host);
     if (running) return running;
-    const check = this.readHealth(host).finally(() => this.checking.delete(host));
+    const check = this.readHealth(host)
+      .then(() => this.readAccounts(host))
+      .finally(() => this.checking.delete(host));
     this.checking.set(host, check);
     return check;
+  }
+
+  /**
+   * The health of each GitHub CLI account other than the host's own
+   * sign-in: GitHub CLI asked for that account's token, then the host asked
+   * who it is. A change raises its own health change only for an account a
+   * project names, so an account no project uses never raises a card.
+   */
+  private async readAccounts(host: string): Promise<void> {
+    const record = this.usable(host);
+    const provider = this.provider(host);
+    const cli = this.options.cli;
+    if (record?.way !== "cli" || !provider || !cli || !record.program) return;
+    const listed = await cli.accounts?.(record.program, host).catch(() => undefined);
+    if (listed) this.cliAccounts.set(host, listed);
+    const named = new Set(this.options.projectLogins?.(host) ?? []);
+    for (const login of this.accountLogins(host)) {
+      if (login === record.login) continue;
+      const key = accountKey(host, login);
+      const asked = await this.askCli(host, record, true, login);
+      let next: ForgeSignInState;
+      let answer: string;
+      if ("token" in asked) {
+        const reading = await whoAmI(provider, asked.token);
+        // i18n-exempt: a line of the developer-only health log
+        answer = `through GitHub CLI as ${login}, ${answerOf(reading)}`;
+        next =
+          reading.state === "ok"
+            ? "ok"
+            : reading.state === "rejected"
+              ? "needs_reauth"
+              : "unavailable";
+        if (next !== "ok") this.cliTokens.delete(key);
+      } else {
+        answer = asked.reason;
+        next =
+          asked.problem === "none"
+            ? "needs_reauth"
+            : asked.problem === "missing"
+              ? "unknown"
+              : "unavailable";
+      }
+      // Signed out, or signed in another way, while it read: nothing to record.
+      if (this.usable(host)?.way !== "cli") return;
+      const before = this.accountHealth.get(key);
+      this.accountHealth.set(key, next);
+      if (before === next) continue;
+      this.write(
+        `${isoOf(this.now())} ${host} account ${login} ${before ?? "unknown"} -> ${next} (${answer})`,
+      );
+      if (named.has(login))
+        this.options.onHealthChange?.({
+          host,
+          login,
+          name: this.provider(host)?.name ?? host,
+          from: before ?? "unknown",
+          to: next,
+        });
+      this.pushView();
+    }
+  }
+
+  private dropCliTokens(host: string): void {
+    for (const key of [...this.cliTokens.keys()]) {
+      if (key === host || key.startsWith(`${host}\n`)) this.cliTokens.delete(key);
+    }
   }
 
   private identify(host: string, record: ForgeSignInRecord, login: string | null): void {
@@ -991,7 +1301,7 @@ export class ForgeSignIns {
     record: ForgeSignInRecord,
     before: Health | undefined,
   ): Promise<{ next: Health; answer: string } | undefined> {
-    this.cliTokens.delete(host);
+    this.dropCliTokens(host);
     const asked = await this.askCli(host, record, true);
     const latest = this.usable(host);
     if (latest?.way !== "cli" || commitIdentityRevision(latest) !== commitIdentityRevision(record))
@@ -1015,7 +1325,7 @@ export class ForgeSignIns {
       if (reading.login !== now.login) this.identify(host, now, reading.login);
       return { next: { state: "ok", login: reading.login }, answer };
     }
-    this.cliTokens.delete(host);
+    this.dropCliTokens(host);
     return {
       next: { state: reading.state === "rejected" ? "needs_reauth" : "unavailable", login },
       answer,
@@ -1023,24 +1333,30 @@ export class ForgeSignIns {
   }
 
   /**
-   * GitHub CLI's token for a host: the one it gave within the last minute,
-   * unless `fresh`, else asked of the program the file names. Concurrent
-   * asks for one host share one run.
+   * GitHub CLI's token for a host, and for one of its accounts where
+   * `login` names it: the one it gave within the last minute, unless
+   * `fresh`, else asked of the program the file names. Concurrent asks for
+   * one host and account share one run.
    */
-  private askCli(host: string, record: ForgeSignInRecord, fresh: boolean): Promise<GitHubCliToken> {
-    const kept = this.cliTokens.get(host);
+  private askCli(
+    host: string,
+    record: ForgeSignInRecord,
+    fresh: boolean,
+    login?: string,
+  ): Promise<GitHubCliToken> {
+    const kept = this.cliTokens.get(accountKey(host, login));
     if (!fresh && kept && this.now() - kept.at < GITHUB_CLI_KEPT_MS) {
       return Promise.resolve({ token: kept.token });
     }
     const revision = commitIdentityRevision(record);
-    const key = `${host}:${revision}`;
+    const key = `${accountKey(host, login)}:${revision}`;
     const running = this.cliAsking.get(key);
     if (running) return running;
     const cli = this.options.cli;
     const program = record.program;
     const asking = (
       cli && program
-        ? cli.token(program, host)
+        ? cli.token(program, host, login)
         : Promise.resolve<GitHubCliToken>({
             problem: "missing",
             reason: "GitHub CLI is not available here",
@@ -1053,7 +1369,7 @@ export class ForgeSignIns {
         if (!current || commitIdentityRevision(current) !== revision)
           return { problem: "failed" as const, reason: "superseded" };
         if ("token" in answer && current.way === "cli") {
-          this.cliTokens.set(host, { token: answer.token, at: this.now() });
+          this.cliTokens.set(accountKey(host, login), { token: answer.token, at: this.now() });
         }
         return answer;
       })
@@ -1306,6 +1622,11 @@ export class ForgeSignIns {
   private now(): number {
     return this.options.now?.() ?? Date.now();
   }
+}
+
+/** A host's own sign-in, or one of its GitHub CLI accounts, as one key. */
+function accountKey(host: string, login?: string): string {
+  return login ? `${host}\n${login}` : host;
 }
 
 function serverOf(provider: ForgeSignInProvider | undefined): { server?: ForgeServerView } {

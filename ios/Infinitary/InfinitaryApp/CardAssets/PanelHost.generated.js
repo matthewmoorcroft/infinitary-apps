@@ -137397,6 +137397,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Same as the app font`;
   }
+  function settingsForgeAccountCommitIdentitySummary(input2) {
+    const identity = input2.identity;
+    const login = input2.login;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هوية الالتزام لـ ${login}: ${identity}`;
+      case "de":
+        return `Commit-Identität für ${login}: ${identity}`;
+      case "es":
+        return `Identidad de los commits de ${login}: ${identity}`;
+      case "fr":
+        return `Identité des commits pour ${login} : ${identity}`;
+      case "ja":
+        return `${login} のコミットの作成者情報：${identity}`;
+      case "ko":
+        return `${login}의 커밋 작성자 정보: ${identity}`;
+      case "pt-BR":
+        return `Identidade dos commits de ${login}: ${identity}`;
+      case "ru":
+        return `Автор коммитов для ${login}: ${identity}`;
+      case "vi":
+        return `Danh tính commit của ${login}: ${identity}`;
+      case "zh-Hans":
+        return `${login} 的提交身份：${identity}`;
+      case "zh-Hant":
+        return `${login} 的提交身分：${identity}`;
+      case "en-XA":
+        return `[Çöɱɱîţ îðéñţîţý ƒöŕ ${login}: ${identity} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Commit identity for ‬${login}‮: ‬${identity}`;
+    }
+    return `Commit identity for ${login}: ${identity}`;
+  }
   function settingsForgeBrowserGitlabAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -159088,6 +159121,131 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Use default‬`;
     }
     return `Use default`;
+  }
+  function settingsProjectsGithubAccount() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب GitHub`;
+      case "de":
+        return `GitHub-Konto`;
+      case "es":
+        return `Cuenta de GitHub`;
+      case "fr":
+        return `Compte GitHub`;
+      case "ja":
+        return `GitHub アカウント`;
+      case "ko":
+        return `GitHub 계정`;
+      case "pt-BR":
+        return `Conta do GitHub`;
+      case "ru":
+        return `Аккаунт GitHub`;
+      case "vi":
+        return `Tài khoản GitHub`;
+      case "zh-Hans":
+        return `GitHub 账号`;
+      case "zh-Hant":
+        return `GitHub 帳號`;
+      case "en-XA":
+        return `[ĜîţĤûƀ áççöûñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮GitHub account‬`;
+    }
+    return `GitHub account`;
+  }
+  function settingsProjectsGithubAccountActive() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب النشط`;
+      case "de":
+        return `Aktives Konto`;
+      case "es":
+        return `Cuenta activa`;
+      case "fr":
+        return `Compte actif`;
+      case "ja":
+        return `アクティブなアカウント`;
+      case "ko":
+        return `활성 계정`;
+      case "pt-BR":
+        return `Conta ativa`;
+      case "ru":
+        return `Активный аккаунт`;
+      case "vi":
+        return `Tài khoản đang dùng`;
+      case "zh-Hans":
+        return `当前活跃账号`;
+      case "zh-Hant":
+        return `目前使用中的帳號`;
+      case "en-XA":
+        return `[Åçţîṽé áççöûñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Active account‬`;
+    }
+    return `Active account`;
+  }
+  function settingsProjectsGithubAccountDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب GitHub المسجَّل دخوله الذي يستخدمه هذا المشروع لتغييراته وتنزيلاته وgit. افتراضيًا يستخدم الحساب النشط في تسجيل دخولك إلى GitHub.`;
+      case "de":
+        return `Das angemeldete GitHub-Konto, das dieses Projekt für seine Änderungen, Downloads und Git verwendet. Standardmäßig wird das Konto verwendet, das in deiner GitHub-Anmeldung aktiv ist.`;
+      case "es":
+        return `La cuenta de GitHub con sesión iniciada que este proyecto usa para sus cambios, descargas y git. De forma predeterminada usa la cuenta activa en tu inicio de sesión de GitHub.`;
+      case "fr":
+        return `Le compte GitHub connecté que ce projet utilise pour ses changements, ses téléchargements et git. Par défaut, il utilise le compte actif dans votre connexion GitHub.`;
+      case "ja":
+        return `このプロジェクトの変更、ダウンロード、git に使う、サインイン済みの GitHub アカウント。既定では、GitHub のサインインでアクティブなアカウントを使います。`;
+      case "ko":
+        return `이 프로젝트의 변경 사항, 다운로드, git에 사용하는 로그인된 GitHub 계정입니다. 기본적으로 GitHub 로그인에서 활성 상태인 계정을 사용합니다.`;
+      case "pt-BR":
+        return `A conta do GitHub conectada que este projeto usa para suas alterações, downloads e git. Por padrão, usa a conta ativa no seu login do GitHub.`;
+      case "ru":
+        return `Аккаунт GitHub, в который выполнен вход и который проект использует для изменений, загрузок и git. По умолчанию используется аккаунт, активный в вашем входе в GitHub.`;
+      case "vi":
+        return `Tài khoản GitHub đã đăng nhập mà dự án này dùng cho các thay đổi, tải xuống và git. Theo mặc định, dự án dùng tài khoản đang dùng trong phần đăng nhập GitHub của bạn.`;
+      case "zh-Hans":
+        return `此项目的变更、下载和 git 所用的已登录 GitHub 账号。默认使用你的 GitHub 登录中当前活跃的账号。`;
+      case "zh-Hant":
+        return `此專案的變更、下載和 git 所用的已登入 GitHub 帳號。預設使用你的 GitHub 登入中目前使用中的帳號。`;
+      case "en-XA":
+        return `[Ţĥé šîĝñéð-îñ ĜîţĤûƀ áççöûñţ ţĥîš þŕöĵéçţ ûšéš ƒöŕ îţš çĥáñĝéš, ðöŵñļöáðš áñð ĝîţ. Ɓý ðéƒáûļţ îţ ûšéš ŵĥîçĥéṽéŕ áççöûñţ îš áçţîṽé îñ ýöûŕ ĜîţĤûƀ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The signed-in GitHub account this project uses for its changes, downloads and git. By default it uses whichever account is active in your GitHub sign-in.‬`;
+    }
+    return `The signed-in GitHub account this project uses for its changes, downloads and git. By default it uses whichever account is active in your GitHub sign-in.`;
+  }
+  function settingsProjectsGithubAccountMissing(input2) {
+    const login = input2.login;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${login} (غير مسجَّل الدخول)`;
+      case "de":
+        return `${login} (nicht angemeldet)`;
+      case "es":
+        return `${login} (sin sesión iniciada)`;
+      case "fr":
+        return `${login} (non connecté)`;
+      case "ja":
+        return `${login}（未サインイン）`;
+      case "ko":
+        return `${login}(로그인 안 됨)`;
+      case "pt-BR":
+        return `${login} (sem login)`;
+      case "ru":
+        return `${login} (вход не выполнен)`;
+      case "vi":
+        return `${login} (chưa đăng nhập)`;
+      case "zh-Hans":
+        return `${login}（未登录）`;
+      case "zh-Hant":
+        return `${login}（未登入）`;
+      case "en-XA":
+        return `[${login} (ñöţ šîĝñéð îñ) ~~~~~~]`;
+      case "ar-XB":
+        return `${login}‮ (not signed in)‬`;
+    }
+    return `${login} (not signed in)`;
   }
   function settingsProjectsGroupNameDescription(input2) {
     const key = input2.key;
@@ -214596,6 +214754,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsFontReading,
     settingsFontReadingDescription,
     settingsFontSameAsApp,
+    settingsForgeAccountCommitIdentitySummary,
     settingsForgeBrowserGitlabAdd,
     settingsForgeBrowserGitlabApplicationId,
     settingsForgeBrowserGitlabConfidential,
@@ -215253,6 +215412,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsFolderPickerFailed,
     settingsProjectsFolderSave,
     settingsProjectsFolderUseDefault,
+    settingsProjectsGithubAccount,
+    settingsProjectsGithubAccountActive,
+    settingsProjectsGithubAccountDescription,
+    settingsProjectsGithubAccountMissing,
     settingsProjectsGroupNameDescription,
     settingsProjectsIntro,
     settingsProjectsLabel,
@@ -220661,6 +220824,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsFontReading": [],
     "settingsFontReadingDescription": [],
     "settingsFontSameAsApp": [],
+    "settingsForgeAccountCommitIdentitySummary": ["identity", "login"],
     "settingsForgeBrowserGitlabAdd": [],
     "settingsForgeBrowserGitlabApplicationId": [],
     "settingsForgeBrowserGitlabConfidential": [],
@@ -221318,6 +221482,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsFolderPickerFailed": [],
     "settingsProjectsFolderSave": [],
     "settingsProjectsFolderUseDefault": [],
+    "settingsProjectsGithubAccount": [],
+    "settingsProjectsGithubAccountActive": [],
+    "settingsProjectsGithubAccountDescription": [],
+    "settingsProjectsGithubAccountMissing": ["login"],
     "settingsProjectsGroupNameDescription": ["key"],
     "settingsProjectsIntro": [],
     "settingsProjectsLabel": [],
@@ -234411,6 +234579,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
+  const GITHUB_LOGIN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
+  const githubLoginSchema = string().trim().regex(GITHUB_LOGIN, {
+    // i18n-exempt: a tool answer served to the first mate
+    message: "Not a GitHub login."
+  });
+  ({
+    origin: string().min(1).max(4096),
+    pushOrigin: string().min(1).max(4096).optional(),
+    githubLogin: githubLoginSchema.optional()
+  });
   const bytes$1 = number().int().nonnegative();
   const growth = number().int().positive();
   const taskId = string().min(1).max(128);
@@ -235656,6 +235834,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     literal("unreadable"),
     _null()
   ]);
+  const forgeAccountViewSchema = object({
+    login: string().min(1).max(100),
+    state: forgeSignInStateSchema,
+    /** GitHub CLI's active account, the one a project that names none uses. */
+    active: boolean().optional(),
+    commitIdentity: connectionIdentityViewSchema.optional(),
+    identityRevision: string().length(64).optional()
+  }).strict();
   const forgeSignInViewSchema = object({
     /** The host name the sign-in is for, lower case ("github.com"). */
     host: string().min(1).max(253),
@@ -235674,7 +235860,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     applicationId: string().max(256).optional(),
     server: forgeServerViewSchema.optional(),
     /** The sign-in is GitHub CLI's, asked each time it is needed; absent for the app's own. */
-    way: _enum(["cli"]).optional()
+    way: _enum(["cli"]).optional(),
+    /** Every account GitHub CLI holds on this host, each with its own health; only for a GitHub CLI sign-in that could list them. */
+    accounts: array(forgeAccountViewSchema).max(50).optional()
   }).strict();
   const forgeHostViewSchema = object({
     host: string().min(1).max(253),
@@ -235808,6 +235996,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         state: forgeSignInStateSchema,
         commitIdentity: connectionIdentityViewSchema.optional(),
         identityRevision: string().length(64).optional(),
+        /** The GitHub CLI accounts it holds there, each with its health and commit identity. */
+        accounts: array(forgeAccountViewSchema).max(50).optional(),
         /** When the sign-in was made there. */
         since: number().int().nonnegative(),
         /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -236034,7 +236224,13 @@ ${FRAME_KEYBOARD_SCRIPT}
       request: tuple([forgeBrowserSignInSchema.extend({ signInId: signInIdSchema })])
     },
     "inf:sign-ins:commit-identity": {
-      request: tuple([forgeHostSchema, commitIdentitySchema.nullable(), string().length(64)])
+      request: tuple([
+        forgeHostSchema,
+        commitIdentitySchema.nullable(),
+        string().length(64),
+        /** One GitHub CLI account's identity instead of the host's (`project-github-login.md`). */
+        githubLoginSchema.optional()
+      ])
     },
     /** Signs that computer out where a project lives: its sign-in there is deleted. */
     "inf:sign-ins:forge-out": {
@@ -236702,10 +236898,17 @@ ${FRAME_KEYBOARD_SCRIPT}
      * is brought up to date with, and is offered onto. Null clears it, and
      * an empty setting keeps the host's default branch.
      */
-    workingBranch: workingBranchSchema.nullable().optional()
+    workingBranch: workingBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' GitHub account (docs/forge.md, "An account for
+     * each project"): the login of the GitHub CLI account this project's
+     * GitHub requests and git use. Null clears it, and an unset project
+     * follows GitHub CLI's active account.
+     */
+    githubLogin: githubLoginSchema.nullable().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, githubLogin, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -236800,6 +237003,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * offered onto; absent, the host's default branch.
      */
     workingBranch: workingBranchSchema.optional(),
+    /**
+     * The GitHub CLI account this project's GitHub requests and git use; absent,
+     * GitHub CLI's active account, as before (docs/forge.md, "An account for
+     * each project"). An older home leaves it out.
+     */
+    githubLogin: githubLoginSchema.optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an

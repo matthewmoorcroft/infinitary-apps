@@ -5750,6 +5750,7 @@
     <string name="settingsFontReading">Leseschrift</string>
     <string name="settingsFontReadingDescription">Was die Crew auf Karten schreibt.</string>
     <string name="settingsFontSameAsApp">Wie die App-Schrift</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Commit-Identität für %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Neue Anwendung hinzufügen</string>
     <string name="settingsForgeBrowserGitlabApplicationId">Anwendungs-ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">Vertraulich</string>
@@ -6449,6 +6450,10 @@
     <string name="settingsProjectsFolderPickerFailed">Die Ordnerauswahl konnte nicht geöffnet werden. Bitte versuch es erneut.</string>
     <string name="settingsProjectsFolderSave">Speichern</string>
     <string name="settingsProjectsFolderUseDefault">Standard verwenden</string>
+    <string name="settingsProjectsGithubAccount">GitHub-Konto</string>
+    <string name="settingsProjectsGithubAccountActive">Aktives Konto</string>
+    <string name="settingsProjectsGithubAccountDescription">Das angemeldete GitHub-Konto, das dieses Projekt für seine Änderungen, Downloads und Git verwendet. Standardmäßig wird das Konto verwendet, das in deiner GitHub-Anmeldung aktiv ist.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (nicht angemeldet)</string>
     <string name="settingsProjectsGroupNameDescription">Dein Projekt behält sein Kürzel %1$s und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.</string>
     <string name="settingsProjectsIntro">Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.</string>
     <string name="settingsProjectsLabel">Projekte</string>

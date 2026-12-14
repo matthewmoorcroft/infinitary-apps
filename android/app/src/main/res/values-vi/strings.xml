@@ -5551,6 +5551,7 @@
     <string name="settingsFontReading">Phông chữ đọc</string>
     <string name="settingsFontReadingDescription">Nội dung thủy thủ đoàn viết trên các thẻ.</string>
     <string name="settingsFontSameAsApp">Giống phông chữ ứng dụng</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Danh tính commit của %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Thêm ứng dụng mới</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID ứng dụng</string>
     <string name="settingsForgeBrowserGitlabConfidential">Bảo mật</string>
@@ -6236,6 +6237,10 @@
     <string name="settingsProjectsFolderPickerFailed">Không thể mở trình chọn thư mục. Vui lòng thử lại.</string>
     <string name="settingsProjectsFolderSave">Lưu</string>
     <string name="settingsProjectsFolderUseDefault">Dùng mặc định</string>
+    <string name="settingsProjectsGithubAccount">Tài khoản GitHub</string>
+    <string name="settingsProjectsGithubAccountActive">Tài khoản đang dùng</string>
+    <string name="settingsProjectsGithubAccountDescription">Tài khoản GitHub đã đăng nhập mà dự án này dùng cho các thay đổi, tải xuống và git. Theo mặc định, dự án dùng tài khoản đang dùng trong phần đăng nhập GitHub của bạn.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (chưa đăng nhập)</string>
     <string name="settingsProjectsGroupNameDescription">Dự án của bạn vẫn giữ mã %1$s và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.</string>
     <string name="settingsProjectsIntro">Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.</string>
     <string name="settingsProjectsLabel">Dự án</string>

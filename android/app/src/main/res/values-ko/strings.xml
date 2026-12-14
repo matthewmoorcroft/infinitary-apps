@@ -5551,6 +5551,7 @@
     <string name="settingsFontReading">읽기 글꼴</string>
     <string name="settingsFontReadingDescription">선원들이 카드에 쓰는 글이에요.</string>
     <string name="settingsFontSameAsApp">앱 글꼴과 같게</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">%2$s의 커밋 작성자 정보: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">새 애플리케이션 추가</string>
     <string name="settingsForgeBrowserGitlabApplicationId">애플리케이션 ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">기밀</string>
@@ -6236,6 +6237,10 @@
     <string name="settingsProjectsFolderPickerFailed">폴더 선택 창을 열 수 없어요. 다시 시도해 주세요.</string>
     <string name="settingsProjectsFolderSave">저장</string>
     <string name="settingsProjectsFolderUseDefault">기본값 사용</string>
+    <string name="settingsProjectsGithubAccount">GitHub 계정</string>
+    <string name="settingsProjectsGithubAccountActive">활성 계정</string>
+    <string name="settingsProjectsGithubAccountDescription">이 프로젝트의 변경 사항, 다운로드, git에 사용하는 로그인된 GitHub 계정입니다. 기본적으로 GitHub 로그인에서 활성 상태인 계정을 사용합니다.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s(로그인 안 됨)</string>
     <string name="settingsProjectsGroupNameDescription">프로젝트는 작업 키 %1$s와 기록을 그대로 유지해요. 각 저장소는 자기 이름을 유지해요.</string>
     <string name="settingsProjectsIntro">여기서 프로젝트를 추가하거나 일등항해사에게 부탁하고, 프로젝트를 열어 작동 방식을 바꾸세요. 각 행에는 새 프로젝트와 다르게 설정된 것만 표시돼요. 새 프로젝트는 프로젝트가 있는 곳에 끌어오기 요청으로 올라가고, 병합 전에 선장님의 말을 기다리고, 기본 주의 수준을 쓰며, 자동으로 고른 컴퓨터에서 실행돼요.</string>
     <string name="settingsProjectsLabel">프로젝트</string>

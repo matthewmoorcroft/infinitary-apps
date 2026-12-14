@@ -578,6 +578,9 @@ function RepositorySettings({
     <>
       {!personal && <FileSettingsWaiting repo={repo} />}
       {!personal && <WorkingBranchField repo={repo} onPatch={onPatch} />}
+      {!personal && repo.host?.kind === "github" && (
+        <GithubAccountField repo={repo} onPatch={onPatch} />
+      )}
       <PolicyRow
         // The personal workspace is a workspace kind, not a posture, so
         // its first row is not a Delivery at all - naming it one is the
@@ -1183,6 +1186,69 @@ function WorkingBranchField({
         </p>
       )}
     </>
+  );
+}
+
+/** The select's value for the account GitHub CLI has active: no login saved. */
+const ACTIVE_ACCOUNT = "";
+
+/**
+ * GitHub account (docs/forge.md, "An account for each project"): which of
+ * GitHub CLI's signed-in accounts the project's API calls, downloads and git
+ * use. Offered only where GitHub CLI holds the sign-in and signs in two or
+ * more accounts, or where the project already names one; the default follows
+ * whichever account GitHub CLI has active.
+ */
+function GithubAccountField({
+  repo,
+  onPatch,
+}: {
+  repo: RepoView;
+  onPatch: (changes: RepoPolicyPatch) => void;
+}) {
+  const host = repo.host?.name;
+  const [accounts, setAccounts] = useState<readonly string[]>([]);
+  useEffect(() => {
+    let live = true;
+    const read = (view: Awaited<ReturnType<typeof window.infinitary.forges.list>>) => {
+      const found = view.signIns.find((row) => row.host === host && row.way === "cli");
+      if (live) setAccounts(found?.accounts?.map((account) => account.login) ?? []);
+    };
+    void window.infinitary.forges.list().then(read);
+    const off = window.infinitary.forges.onChange(read);
+    return () => {
+      live = false;
+      off();
+    };
+  }, [host]);
+  const saved = repo.githubLogin ?? ACTIVE_ACCOUNT;
+  if (accounts.length < 2 && !saved) return null;
+  const choices = saved && !accounts.includes(saved) ? [...accounts, saved] : accounts;
+  return (
+    <PolicyRow
+      title={m.settingsProjectsGithubAccount()}
+      description={m.settingsProjectsGithubAccountDescription()}
+      wrapsBesideControl
+      control={
+        <select
+          aria-label={m.settingsProjectsGithubAccount()}
+          value={saved}
+          onChange={(event) =>
+            onPatch({
+              githubLogin: event.target.value === ACTIVE_ACCOUNT ? null : event.target.value,
+            })
+          }
+          style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+        >
+          <option value={ACTIVE_ACCOUNT}>{m.settingsProjectsGithubAccountActive()}</option>
+          {choices.map((login) => (
+            <option key={login} value={login}>
+              {accounts.includes(login) ? login : m.settingsProjectsGithubAccountMissing({ login })}
+            </option>
+          ))}
+        </select>
+      }
+    />
   );
 }
 

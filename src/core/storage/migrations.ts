@@ -1705,4 +1705,9 @@ export const MIGRATIONS: readonly Migration[] = [
   addQuietLookFacts,
   // A finished task's time, kept; its own comment says what and how to undo it.
   addTaskTimeTotals,
+  // The GitHub CLI account a project uses (docs/saved-data-compatibility.md).
+  // Null on every existing project, which keeps following GitHub CLI's active
+  // account. RepoRegistry is the only writer; no published view reads it.
+  // Dropping the column reverses it.
+  (db) => addColumn(db, "repos", "github_login", "TEXT"),
 ];

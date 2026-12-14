@@ -32,6 +32,7 @@ import {
   forgeSignInFlowSchema,
   forgesViewSchema,
 } from "../forges";
+import { githubLoginSchema } from "../githubLogin";
 import {
   integrationActionNameSchema,
   integrationAddHowSchema,
@@ -454,6 +455,8 @@ export const signInChannels = {
       commitIdentitySchema.nullable(),
       z.string().length(64),
       DEVICE,
+      // One GitHub CLI account's identity instead of the host's.
+      githubLoginSchema.optional(),
     ]),
     response: forgesViewSchema,
   },

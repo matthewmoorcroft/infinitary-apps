@@ -5150,6 +5150,7 @@ settingsFontOwn	font
 settingsFontReading		
 settingsFontReadingDescription		
 settingsFontSameAsApp		
+settingsForgeAccountCommitIdentitySummary	identity,login	
 settingsForgeBrowserGitlabAdd		
 settingsForgeBrowserGitlabApplicationId		
 settingsForgeBrowserGitlabConfidential		
@@ -5807,6 +5808,10 @@ settingsProjectsFolderLine
 settingsProjectsFolderPickerFailed		
 settingsProjectsFolderSave		
 settingsProjectsFolderUseDefault		
+settingsProjectsGithubAccount		
+settingsProjectsGithubAccountActive		
+settingsProjectsGithubAccountDescription		
+settingsProjectsGithubAccountMissing	login	
 settingsProjectsGroupNameDescription	key	
 settingsProjectsIntro		
 settingsProjectsLabel		

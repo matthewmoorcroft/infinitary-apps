@@ -5949,6 +5949,7 @@
     <string name="settingsFontReading">Fuente de lectura</string>
     <string name="settingsFontReadingDescription">Lo que la tripulación escribe en las tarjetas.</string>
     <string name="settingsFontSameAsApp">La misma que la fuente de la app</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Identidad de los commits de %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Añadir nueva aplicación</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID de aplicación</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidencial</string>
@@ -6662,6 +6663,10 @@
     <string name="settingsProjectsFolderPickerFailed">No se pudo abrir el selector de carpetas. Vuelve a intentarlo.</string>
     <string name="settingsProjectsFolderSave">Guardar</string>
     <string name="settingsProjectsFolderUseDefault">Usar la predeterminada</string>
+    <string name="settingsProjectsGithubAccount">Cuenta de GitHub</string>
+    <string name="settingsProjectsGithubAccountActive">Cuenta activa</string>
+    <string name="settingsProjectsGithubAccountDescription">La cuenta de GitHub con sesión iniciada que este proyecto usa para sus cambios, descargas y git. De forma predeterminada usa la cuenta activa en tu inicio de sesión de GitHub.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (sin sesión iniciada)</string>
     <string name="settingsProjectsGroupNameDescription">Tu proyecto mantiene su clave %1$s y su historial. Cada repositorio mantiene su propio nombre.</string>
     <string name="settingsProjectsIntro">Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.</string>
     <string name="settingsProjectsLabel">Proyectos</string>

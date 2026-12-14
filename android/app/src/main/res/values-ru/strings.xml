@@ -6148,6 +6148,7 @@
     <string name="settingsFontReading">Шрифт для чтения</string>
     <string name="settingsFontReadingDescription">То, что экипаж пишет в карточках.</string>
     <string name="settingsFontSameAsApp">Как шрифт приложения</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Автор коммитов для %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Добавить новое приложение</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID приложения</string>
     <string name="settingsForgeBrowserGitlabConfidential">Конфиденциально</string>
@@ -6875,6 +6876,10 @@
     <string name="settingsProjectsFolderPickerFailed">Не удалось открыть окно выбора папки. Попробуйте снова.</string>
     <string name="settingsProjectsFolderSave">Сохранить</string>
     <string name="settingsProjectsFolderUseDefault">Использовать по умолчанию</string>
+    <string name="settingsProjectsGithubAccount">Аккаунт GitHub</string>
+    <string name="settingsProjectsGithubAccountActive">Активный аккаунт</string>
+    <string name="settingsProjectsGithubAccountDescription">Аккаунт GitHub, в который выполнен вход и который проект использует для изменений, загрузок и git. По умолчанию используется аккаунт, активный в вашем входе в GitHub.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (вход не выполнен)</string>
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
     <string name="settingsProjectsIntro">Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.</string>
     <string name="settingsProjectsLabel">Проекты</string>

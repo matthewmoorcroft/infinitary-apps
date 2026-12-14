@@ -114,6 +114,18 @@
   padding: 4px 0 0;
 }
 
+/* One GitHub CLI account under a sign-in: its health, then its commit identity where it has one. */
+[data-forge-accounts] > [data-forge-account] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 var(--space-4) 12px;
+}
+
+[data-forge-account] > .fm-forges-aside {
+  padding-inline: 0;
+}
+
 /* GitHub CLI's one line under a GitHub sign-in: quieter than the code above it. */
 .fm-forges-cli {
   display: flex;

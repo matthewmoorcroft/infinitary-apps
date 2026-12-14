@@ -1057,7 +1057,11 @@ describe("a sign-in through GitHub CLI", () => {
   function cliHarness(
     options: {
       whoAmI?: (token: string) => Promise<ForgeWhoAmI>;
-      answer?: () => GitHubCliToken;
+      answer?: (login?: string) => GitHubCliToken;
+      /** The accounts GitHub CLI lists, the active one first. */
+      accounts?: readonly string[];
+      /** The logins the projects name. */
+      projectLogins?: readonly string[];
       found?: () => string | undefined;
       onFound?: GitHubCli["onFound"];
     } = {},
@@ -1066,10 +1070,11 @@ describe("a sign-in through GitHub CLI", () => {
     const asked: string[] = [];
     const cli: GitHubCli = {
       find: options.found ?? (() => PROGRAM),
-      token: async (program, host) => {
-        asked.push(`${program} ${host}`);
-        return options.answer?.() ?? { token: CLI_TOKEN };
+      token: async (program, host, login) => {
+        asked.push(`${program} ${host}${login ? ` as ${login}` : ""}`);
+        return options.answer?.(login) ?? { token: CLI_TOKEN };
       },
+      ...(options.accounts ? { accounts: async () => [...(options.accounts ?? [])] } : {}),
       ...(options.onFound ? { onFound: options.onFound } : {}),
     };
     const sent: string[] = [];
@@ -1111,6 +1116,7 @@ describe("a sign-in through GitHub CLI", () => {
         push: (view) => pushed.push(view),
         onHealthChange: (change) => changes.push(change),
         cli,
+        ...(options.projectLogins ? { projectLogins: () => options.projectLogins ?? [] } : {}),
         now: () => clock,
       });
     return {
@@ -1318,6 +1324,151 @@ describe("a sign-in through GitHub CLI", () => {
     expect(await signIns.token("github.com")).toBeUndefined();
   });
 
+  // An account for each project (docs/forge.md, "An account for each project").
+  describe("an account for each project", () => {
+    const PROJECT = "acme-labs/slidewright";
+    const accountToken = (login?: string): GitHubCliToken =>
+      login === "gone"
+        ? { problem: "none", reason: "no sign-in for gone" }
+        : { token: login ? `gho_${login}` : CLI_TOKEN };
+
+    it("asks GitHub CLI as the login a project names, apart from the host's own token", async () => {
+      const h = cliHarness({ answer: accountToken });
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      expect(await signIns.token("github.com", "biz")).toBe("gho_biz");
+      expect(await signIns.token("github.com")).toBe(CLI_TOKEN);
+      expect(await signIns.token("github.com", "biz")).toBe("gho_biz");
+      expect(h.asked.filter((line) => line.endsWith(" as biz"))).toHaveLength(1);
+    });
+
+    it("gives no token for an account GitHub CLI no longer holds", async () => {
+      const h = cliHarness({ answer: accountToken });
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      expect(await signIns.token("github.com", "gone")).toBeUndefined();
+    });
+
+    it("writes each project's login for the git helper, lower case, and only for GitHub CLI hosts", async () => {
+      const h = cliHarness();
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      signIns.syncProjectLogins([
+        { host: "github.com", path: "Acme-Labs/Slidewright", login: "biz" },
+      ]);
+      const file = join(h.root, "github.com", "project-logins");
+      expect(readFileSync(file, "utf8")).toBe(`${PROJECT} biz\n`);
+      expect(statSync(file).mode & 0o777).toBe(0o600);
+      signIns.syncProjectLogins([]);
+      expect(existsSync(file)).toBe(false);
+    });
+
+    it("keeps a computer's one-by-one lines through its own sign-in, replaces a project's line and drops it when none is named", async () => {
+      const h = cliHarness();
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      h.store.keepProjectLogin("github.com", PROJECT, "biz");
+      h.store.keepProjectLogin("github.com", "octo/meter", "personal");
+      h.store.keepProjectLogin("github.com", PROJECT, "other");
+      await signIns.signInWithCli("github.com");
+      expect(readFileSync(join(h.root, "github.com", "project-logins"), "utf8")).toBe(
+        `${PROJECT} other\nocto/meter personal\n`,
+      );
+      h.store.keepProjectLogin("github.com", PROJECT, undefined);
+      expect(readFileSync(join(h.root, "github.com", "project-logins"), "utf8")).toBe(
+        "octo/meter personal\n",
+      );
+    });
+
+    it("refuses a login that is not a GitHub login, so nothing odd reaches the git helper's shell", async () => {
+      const h = cliHarness();
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      h.store.keepProjectLogin("github.com", PROJECT, "biz; rm -rf /");
+      expect(existsSync(join(h.root, "github.com", "project-logins"))).toBe(false);
+    });
+
+    it("reads each account's health, and raises a card only for an account a project names", async () => {
+      const h = cliHarness({
+        accounts: ["octo", "biz", "idle"],
+        projectLogins: ["biz"],
+        answer: (login) => ({ token: login ? `gho_${login}` : CLI_TOKEN }),
+        whoAmI: async (token) =>
+          token === "gho_biz" || token === "gho_idle"
+            ? { state: "rejected", status: 401 }
+            : { state: "ok", login: "octo", status: 200 },
+      });
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      await signIns.checkHealth();
+      const accounts = signIns.view().signIns.find((row) => row.host === "github.com")?.accounts;
+      expect(accounts?.map((account) => [account.login, account.state])).toEqual([
+        ["octo", "ok"],
+        ["biz", "needs_reauth"],
+        ["idle", "needs_reauth"],
+      ]);
+      expect(accounts?.[0]?.active).toBe(true);
+      expect(h.changes.filter((change) => change.login)).toEqual([
+        {
+          host: "github.com",
+          login: "biz",
+          name: expect.any(String),
+          from: "unknown",
+          to: "needs_reauth",
+        },
+      ]);
+    });
+
+    it("keeps each account's commit identity apart from the host's and from the other accounts", async () => {
+      const h = cliHarness({ accounts: ["octo", "biz"] });
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      await signIns.checkHealth();
+      const revision = signIns
+        .view()
+        .signIns[0]?.accounts?.find((a) => a.login === "biz")?.identityRevision;
+      expect(revision).toBeDefined();
+      signIns.setAccountCommitIdentity(
+        "github.com",
+        "biz",
+        { name: "Mona Business", email: "mona@work.example" },
+        revision ?? "",
+      );
+      expect(signIns.commitIdentity("github.com")).toBeNull();
+      h.store.keepProjectLogin("github.com", PROJECT, "biz");
+      expect(signIns.commitIdentityFor("github.com", PROJECT)).toEqual({
+        name: "Mona Business",
+        email: "mona@work.example",
+      });
+      expect(signIns.commitIdentityFor("github.com", "octo/meter")).toBeNull();
+    });
+
+    it("commits as the sign-in's own identity for its own account and as Git's settings for another account with none", async () => {
+      const h = cliHarness({ accounts: ["octo", "biz"] });
+      const signIns = h.service();
+      await signIns.signInWithCli("github.com");
+      await signIns.checkHealth();
+      const own = signIns.view().signIns[0]?.identityRevision;
+      expect(own).toBeDefined();
+      signIns.setCommitIdentity(
+        "github.com",
+        { name: "Mona Octo", email: "mona@home.example" },
+        own ?? "",
+      );
+      h.store.keepProjectLogin("github.com", PROJECT, "biz");
+      h.store.keepProjectLogin("github.com", "octo/meter", "octo");
+      expect(signIns.commitIdentityFor("github.com", PROJECT)).toBeNull();
+      expect(signIns.commitIdentityFor("github.com", "octo/meter")).toEqual({
+        name: "Mona Octo",
+        email: "mona@home.example",
+      });
+      expect(signIns.commitIdentityFor("github.com", "octo/other")).toEqual({
+        name: "Mona Octo",
+        email: "mona@home.example",
+      });
+    });
+  });
+
   describe("over a real program", () => {
     /** A stand-in GitHub CLI: answers `auth token --hostname github.com`, and nothing else. */
     function program(): string {
@@ -1341,6 +1492,68 @@ describe("a sign-in through GitHub CLI", () => {
       expect(await readGitHubCliToken(join(gh, "..", "nothing"), "github.com", env)).toMatchObject({
         problem: "missing",
       });
+    });
+
+    /** A stand-in GitHub CLI that answers `auth token --hostname H --user U` with a token named for U. */
+    function accountsProgram(): string {
+      const dir = scratchDir("infinitary-gh-accounts-");
+      const path = join(dir, "gh");
+      writeFileSync(
+        path,
+        `#!/bin/sh
+if [ "$1 $2 $3" != "auth token --hostname" ]; then exit 2; fi
+if [ "$5" = "--user" ]; then
+  case "$6" in
+    biz) echo gho_biz; exit 0;;
+    *) echo "no oauth token found for github.com account $6" >&2; exit 1;;
+  esac
+fi
+echo ${CLI_TOKEN}
+`,
+        { mode: 0o755 },
+      );
+      return path;
+    }
+
+    it("reads the token of the login it is asked for, and refuses one that is not a login", async () => {
+      const gh = accountsProgram();
+      const env = { PATH: process.env.PATH };
+      expect(await readGitHubCliToken(gh, "github.com", env, "biz")).toEqual({ token: "gho_biz" });
+      expect(await readGitHubCliToken(gh, "github.com", env)).toEqual({ token: CLI_TOKEN });
+      expect(await readGitHubCliToken(gh, "github.com", env, "nobody")).toMatchObject({
+        problem: "none",
+      });
+      expect(await readGitHubCliToken(gh, "github.com", env, "biz --hostname x")).toMatchObject({
+        problem: "none",
+      });
+    });
+
+    it("answers git with the token of the account a project names, and the active one for the rest", () => {
+      const gh = accountsProgram();
+      const { root, store } = harness(scripted({}));
+      store.write("github.com", {
+        token: "",
+        scopes: [],
+        login: "octo",
+        createdAt: 1,
+        way: "cli",
+        program: gh,
+      });
+      store.writeProjectLogins("github.com", [{ path: "acme-labs/slidewright", login: "biz" }]);
+      const askpass = join(__dirname, "../../../resources/git-askpass");
+      const ask = (prompt: string) =>
+        spawnSync(askpass, [prompt], {
+          encoding: "utf8",
+          env: { PATH: process.env.PATH, INFINITARY_GIT_SIGNIN_DIR: root },
+        });
+      const named = ask(
+        "Password for 'https://x-access-token@github.com/Acme-Labs/slidewright.git': ",
+      );
+      expect([named.status, named.stdout]).toEqual([0, "gho_biz\n"]);
+      const other = ask("Password for 'https://x-access-token@github.com/octo/meter.git': ");
+      expect([other.status, other.stdout]).toEqual([0, `${CLI_TOKEN}\n`]);
+      const bare = ask("Password for 'https://x-access-token@github.com': ");
+      expect([bare.status, bare.stdout]).toEqual([0, `${CLI_TOKEN}\n`]);
     });
 
     it("lets the app's git helper answer git with GitHub CLI's token for a sign-in through it", () => {

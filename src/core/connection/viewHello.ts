@@ -24,6 +24,7 @@ import {
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
   PHONE_TAILSCALE,
+  PROJECT_GITHUB_LOGIN,
   REMOTE_ALLOW_LIST,
   SETTINGS_CURRENT,
   SIDE_BY_SIDE_VIEWS,
@@ -104,6 +105,7 @@ export function unnumberedFor(hello: ViewHello, name: FoldedInto16): Unnumbered 
 export function unreadLook(hello: ViewHello): string[] {
   return [
     ...(listsChange(hello.changes, FORGE_COMMIT_IDENTITY) ? [] : ["commitIdentity"]),
+    ...(listsChange(hello.changes, PROJECT_GITHUB_LOGIN) ? [] : ["accounts"]),
     ...(viewHas(hello, "language-choice") ? [] : ["language"]),
     ...(viewHas(hello, "font-choice") ? [] : ["fonts"]),
     ...(listsChange(hello.changes, AMBIENT_MUSIC) ? [] : ["ambientMusic", "ambientVolume"]),

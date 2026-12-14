@@ -92,6 +92,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | forget (a computer, on the phone) | Esquecer | Pairs with "Sair" for Leave. |
 | Full access | Acesso total | a Crew actions mode |
 | gate | crivo | What work passes before it merges: "passar por um crivo"; never "verificações", which are the checks. |
+| GitHub account (a project's setting) / Active account | Conta do GitHub / Conta ativa | |
 | Got it / Done | Entendi / Concluído | |
 | Group Policy (Windows) | Política de Grupo | Windows' own Brazilian word. |
 | harness (what the first mate and crew run in) | harness | Kept in English, as Brazilian developer writing about agents keeps it; masculine ("o harness"). |

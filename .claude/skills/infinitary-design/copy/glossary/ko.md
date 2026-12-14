@@ -95,6 +95,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | forget (a computer, on the phone) | 지우기 | As iOS forgets a network; kept apart from 제거 and 나가기. |
 | Full access | 전체 권한 | a Crew actions mode |
 | gate | 관문 | What work passes before it merges; kept apart from 검사 |
+| GitHub account (a project's setting) / Active account | GitHub 계정 / 활성 계정 | |
 | Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |
 | harness (what the first mate and crew run in) | 하네스 | The administrator guide's word, as Claude Code and Codex docs say it in Korean. |
 | header (a request header) | 헤더 | Only in the custom API form and the usage reporting form, where the person types header names |

@@ -5949,6 +5949,7 @@
     <string name="settingsFontReading">Police de lecture</string>
     <string name="settingsFontReadingDescription">Ce que l’équipage écrit sur les cartes.</string>
     <string name="settingsFontSameAsApp">Comme la police de l’app</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Identité des commits pour %2$s : %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Ajouter une nouvelle application</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID de l’application</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidentiel</string>
@@ -6662,6 +6663,10 @@
     <string name="settingsProjectsFolderPickerFailed">Impossible d’ouvrir le sélecteur de dossier. Veuillez réessayer.</string>
     <string name="settingsProjectsFolderSave">Enregistrer</string>
     <string name="settingsProjectsFolderUseDefault">Utiliser le dossier par défaut</string>
+    <string name="settingsProjectsGithubAccount">Compte GitHub</string>
+    <string name="settingsProjectsGithubAccountActive">Compte actif</string>
+    <string name="settingsProjectsGithubAccountDescription">Le compte GitHub connecté que ce projet utilise pour ses changements, ses téléchargements et git. Par défaut, il utilise le compte actif dans votre connexion GitHub.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (non connecté)</string>
     <string name="settingsProjectsGroupNameDescription">Votre projet garde sa clé %1$s et son historique. Chaque dépôt garde son propre nom.</string>
     <string name="settingsProjectsIntro">Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.</string>
     <string name="settingsProjectsLabel">Projets</string>

@@ -102,6 +102,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | forget (a computer, on the phone) | 登録を解除 | Kept apart from 削除 (Remove) and 離脱 (Leave). |
 | Full access | フルアクセス | a Crew actions mode |
 | gate | 関門 | The checks work passes before it merges; ゲート would read as a physical gate. |
+| GitHub account (a project's setting) / Active account | GitHub アカウント / アクティブなアカウント | |
 | Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
 | harness (what the first mate and crew run in) | ハーネス | The administrator guide's word, as Claude Code and Codex docs say it in Japanese. |
 | header (an extra request header) | ヘッダー | Long-vowel mark. |

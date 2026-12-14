@@ -96,11 +96,11 @@ function setup(signedIn: boolean, port: number) {
   return { home, globalConfig };
 }
 
-function lsRemote(port: number, globalConfig: string, home: string) {
+function lsRemote(port: number, globalConfig: string, home: string, repository = "o/r.git") {
   return new Promise<{ code: number | null; stderr: string }>((resolve) => {
     const child = execFile(
       "git",
-      ["ls-remote", `https://127.0.0.1:${port}/o/r.git`],
+      ["ls-remote", `https://127.0.0.1:${port}/${repository}`],
       {
         cwd: home,
         env: hostEnv({
@@ -166,6 +166,36 @@ describe.each(gits)("$name under the app", ({ bundled }) => {
     expect(result.code).not.toBe(0);
     expect(host.auths).toContain("oauth2:glpat_server_key");
     expect(host.auths.join("\n")).not.toContain("not-the-app");
+  });
+
+  // An account for each project (docs/forge.md, "An account for each project"): the
+  // project's path reaches the helper only because git is told `credential.useHttpPath`.
+  it("answers as the GitHub CLI account a project names, for that project's path alone", async () => {
+    const host = await challengingHost();
+    const { home, globalConfig } = setup(false, host.port);
+    const gh = join(home, "gh");
+    writeFileSync(
+      gh,
+      '#!/bin/sh\nif [ "$5" = "--user" ]; then echo "gho_as_$6"; else echo gho_active; fi\n',
+      { mode: 0o755 },
+    );
+    const store = new ForgeSignInStore(join(home, "forges"));
+    store.write("127.0.0.1", {
+      token: "",
+      scopes: [],
+      login: "o",
+      createdAt: 1,
+      way: "cli",
+      program: gh,
+    });
+    store.writeProjectLogins("127.0.0.1", [{ path: "o/named", login: "biz" }]);
+    await lsRemote(host.port, globalConfig, home, "O/Named.git");
+    expect(host.auths).toContain("x-access-token:gho_as_biz");
+    expect(host.auths).not.toContain("x-access-token:gho_active");
+    host.auths.length = 0;
+    await lsRemote(host.port, globalConfig, home, "o/other.git");
+    expect(host.auths).toContain("x-access-token:gho_active");
+    expect(host.auths).not.toContain("x-access-token:gho_as_biz");
   });
 
   it("gives a host with no sign-in here nothing, and fails without waiting on a prompt", async () => {

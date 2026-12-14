@@ -4952,6 +4952,7 @@
 "settingsFontReading" = "Fuente de lectura";
 "settingsFontReadingDescription" = "Lo que la tripulación escribe en las tarjetas.";
 "settingsFontSameAsApp" = "La misma que la fuente de la app";
+"settingsForgeAccountCommitIdentitySummary" = "Identidad de los commits de %2$@: %1$@";
 "settingsForgeBrowserGitlabAdd" = "Añadir nueva aplicación";
 "settingsForgeBrowserGitlabApplicationId" = "ID de aplicación";
 "settingsForgeBrowserGitlabConfidential" = "Confidencial";
@@ -5595,6 +5596,10 @@
 "settingsProjectsFolderPickerFailed" = "No se pudo abrir el selector de carpetas. Vuelve a intentarlo.";
 "settingsProjectsFolderSave" = "Guardar";
 "settingsProjectsFolderUseDefault" = "Usar la predeterminada";
+"settingsProjectsGithubAccount" = "Cuenta de GitHub";
+"settingsProjectsGithubAccountActive" = "Cuenta activa";
+"settingsProjectsGithubAccountDescription" = "La cuenta de GitHub con sesión iniciada que este proyecto usa para sus cambios, descargas y git. De forma predeterminada usa la cuenta activa en tu inicio de sesión de GitHub.";
+"settingsProjectsGithubAccountMissing" = "%1$@ (sin sesión iniciada)";
 "settingsProjectsGroupNameDescription" = "Tu proyecto mantiene su clave %1$@ y su historial. Cada repositorio mantiene su propio nombre.";
 "settingsProjectsIntro" = "Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.";
 "settingsProjectsLabel" = "Proyectos";

@@ -71,6 +71,23 @@ export const connectionIdentityViewSchema = z.union([
 ]);
 export type CommitIdentity = z.infer<typeof commitIdentitySchema>;
 
+/**
+ * One account a GitHub CLI sign-in can act as: its login, its own health
+ * and its own commit identity. A project names one of these by login
+ * (`docs/forge.md`, "An account for each project").
+ */
+export const forgeAccountViewSchema = z
+  .object({
+    login: z.string().min(1).max(100),
+    state: forgeSignInStateSchema,
+    /** GitHub CLI's active account, the one a project that names none uses. */
+    active: z.boolean().optional(),
+    commitIdentity: connectionIdentityViewSchema.optional(),
+    identityRevision: z.string().length(64).optional(),
+  })
+  .strict();
+export type ForgeAccountView = z.infer<typeof forgeAccountViewSchema>;
+
 export const forgeSignInViewSchema = z
   .object({
     /** The host name the sign-in is for, lower case ("github.com"). */
@@ -91,6 +108,8 @@ export const forgeSignInViewSchema = z
     server: forgeServerViewSchema.optional(),
     /** The sign-in is GitHub CLI's, asked each time it is needed; absent for the app's own. */
     way: z.enum(["cli"]).optional(),
+    /** Every account GitHub CLI holds on this host, each with its own health; only for a GitHub CLI sign-in that could list them. */
+    accounts: z.array(forgeAccountViewSchema).max(50).optional(),
   })
   .strict();
 export type ForgeSignInView = z.infer<typeof forgeSignInViewSchema>;
@@ -469,10 +488,13 @@ export function notSignedInText(name: string, host: string): string {
 
 /**
  * The one host card for a sign-in where projects live: a singleton per host
- * on each computer, the home's own when `deviceId` is absent.
+ * on each computer, the home's own when `deviceId` is absent. A GitHub CLI
+ * account other than the host's own sign-in has a card of its own (`login`).
  */
-export function forgeSignInCardId(host: string, deviceId?: string): string {
-  return ["card-forge", host, deviceId].filter((part) => part !== undefined).join("-");
+export function forgeSignInCardId(host: string, deviceId?: string, login?: string): string {
+  return ["card-forge", host, deviceId, login === undefined ? undefined : `as-${login}`]
+    .filter((part) => part !== undefined)
+    .join("-");
 }
 
 /**

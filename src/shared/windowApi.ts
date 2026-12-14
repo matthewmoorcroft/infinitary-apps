@@ -1413,6 +1413,8 @@ export type FirstmateApi = {
       identity: CommitIdentity | null,
       revision: string,
       deviceId?: string,
+      /** One GitHub CLI account's identity instead of the host's. */
+      login?: string,
     ) => Promise<ForgesView>;
     signOut: (host: string, deviceId?: string) => Promise<ForgesView>;
     /** The person's open proposed changes there, newest first (the `forge.changes` read). */

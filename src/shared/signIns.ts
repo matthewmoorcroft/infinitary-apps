@@ -31,6 +31,7 @@ import {
   commitIdentitySchema,
   connectionIdentityViewSchema,
   FORGE_HOST_NAME,
+  forgeAccountViewSchema,
   forgeBrowserSignInSchema,
   forgeCliSignInResultSchema,
   forgeKeySignInResultSchema,
@@ -38,6 +39,7 @@ import {
   forgeServerViewSchema,
   forgeSignInStateSchema,
 } from "./forges";
+import { githubLoginSchema } from "./githubLogin";
 import * as m from "./i18n/messages.generated.ts";
 import { listedIds } from "./modelListing";
 import { reasoningCapabilitiesSchema } from "./modelSlots";
@@ -100,6 +102,8 @@ export const computerForgesSchema = z.object({
       state: forgeSignInStateSchema,
       commitIdentity: connectionIdentityViewSchema.optional(),
       identityRevision: z.string().length(64).optional(),
+      /** The GitHub CLI accounts it holds there, each with its health and commit identity. */
+      accounts: z.array(forgeAccountViewSchema).max(50).optional(),
       /** When the sign-in was made there. */
       since: z.number().int().nonnegative(),
       /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -401,7 +405,13 @@ export const signInOrders = {
   },
   "inf:sign-ins:commit-identity": {
     effect: "change",
-    request: z.tuple([forgeHostSchema, commitIdentitySchema.nullable(), z.string().length(64)]),
+    request: z.tuple([
+      forgeHostSchema,
+      commitIdentitySchema.nullable(),
+      z.string().length(64),
+      /** One GitHub CLI account's identity instead of the host's (`project-github-login.md`). */
+      githubLoginSchema.optional(),
+    ]),
     response: okSchema,
   },
   /** Signs that computer out where a project lives: its sign-in there is deleted. */

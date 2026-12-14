@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { HERE } from "@shared/deviceNames";
+import { forgeOf } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
@@ -327,6 +328,15 @@ export async function startConversations(options: {
     signedInTo: (host) =>
       new ForgeSignInStore(computerForgesDir(options.dataDir)).hosts().includes(host),
     knownHosts: () => computerKnownHosts(options.dataDir),
+    keepProjectLogin: (origin, login) => {
+      const { host, owner, name } = forgeOf(origin);
+      if (host && owner && name)
+        new ForgeSignInStore(computerForgesDir(options.dataDir)).keepProjectLogin(
+          host,
+          `${owner}/${name}`,
+          login,
+        );
+    },
   });
   copies.sweep();
   const tasks = options.tasks;
@@ -392,7 +402,9 @@ export async function startConversations(options: {
     tasks,
     copies,
     commitName: (cwd, taskId) =>
-      sessionCommitName(cwd, { taskId }, (host) => forgeStore.commitIdentity(host)),
+      sessionCommitName(cwd, { taskId }, (host, path) =>
+        forgeStore.projectCommitIdentity(host, path),
+      ),
     secretRunsDir,
     personal: new PersonalCopy(join(options.dataDir, "personal")),
     ...(options.source ? { source: options.source } : {}),

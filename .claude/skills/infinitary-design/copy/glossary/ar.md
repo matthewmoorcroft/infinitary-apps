@@ -101,6 +101,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | form (a dialog to fill in) | استمارة | Never "نموذج", which names a model. |
 | Full access | وصول كامل | a Crew actions mode |
 | gate (the checks work passes before it merges) | بوابة | As in "بوابة الجودة", the usual Arabic for a quality gate. |
+| GitHub account (a project's setting) / Active account | حساب GitHub / الحساب النشط | |
 | Got it (a note's button) | «فهمت» | |
 | graph | المخطط | |
 | Group Policy (Windows) | نهج المجموعة | Windows' own Arabic word; an organization's own policy stays سياسة. |

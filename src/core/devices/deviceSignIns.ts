@@ -75,6 +75,8 @@ const USE_SAVED_RESET = contractChange("use-saved-reset");
 const AUTO_SAVED_RESETS = contractChange("auto-saved-resets");
 /** A computer that renames, pauses and prefers its own accounts and reads its allowance on request. */
 const COMPUTER_ACCOUNT_SETTINGS = contractChange("computer-account-settings");
+/** A computer takes one GitHub CLI account's commit identity (`project-github-login.md`). */
+const PROJECT_GITHUB_LOGIN = contractChange("project-github-login");
 /** A computer that holds and resumes its own account's refusal on the home's order (`computer-account-refusal.md`). */
 const COMPUTER_ACCOUNT_REFUSAL = contractChange("computer-account-refusal");
 
@@ -1107,14 +1109,20 @@ export class DeviceSignIns {
     host: string,
     identity: CommitIdentity | null,
     revision: string,
+    login?: string,
   ): Promise<void> {
     this.computer(deviceId);
     if (!listsChange(this.options.work.version(deviceId)?.changes, FORGE_COMMIT_IDENTITY))
       throw new Error(`${this.who(deviceId)} needs an update before it can set a commit identity.`);
+    if (login && !listsChange(this.options.work.version(deviceId)?.changes, PROJECT_GITHUB_LOGIN))
+      throw new Error(
+        `${this.who(deviceId)} needs an update before it can set an account's commit identity.`,
+      );
     await this.options.work.ask(deviceId, "inf:sign-ins:commit-identity", [
       host,
       identity,
       revision,
+      ...(login ? [login] : []),
     ]);
     await this.refresh(deviceId);
   }

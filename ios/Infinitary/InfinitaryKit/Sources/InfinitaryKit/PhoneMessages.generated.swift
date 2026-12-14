@@ -5156,6 +5156,7 @@ public enum PhoneMessages {
     public static func `settingsFontReading`() -> String { PhoneWords.format("settingsFontReading", []) }
     public static func `settingsFontReadingDescription`() -> String { PhoneWords.format("settingsFontReadingDescription", []) }
     public static func `settingsFontSameAsApp`() -> String { PhoneWords.format("settingsFontSameAsApp", []) }
+    public static func `settingsForgeAccountCommitIdentitySummary`(`identity`: String, `login`: String) -> String { PhoneWords.format("settingsForgeAccountCommitIdentitySummary", [`identity`, `login`]) }
     public static func `settingsForgeBrowserGitlabAdd`() -> String { PhoneWords.format("settingsForgeBrowserGitlabAdd", []) }
     public static func `settingsForgeBrowserGitlabApplicationId`() -> String { PhoneWords.format("settingsForgeBrowserGitlabApplicationId", []) }
     public static func `settingsForgeBrowserGitlabConfidential`() -> String { PhoneWords.format("settingsForgeBrowserGitlabConfidential", []) }
@@ -5813,6 +5814,10 @@ public enum PhoneMessages {
     public static func `settingsProjectsFolderPickerFailed`() -> String { PhoneWords.format("settingsProjectsFolderPickerFailed", []) }
     public static func `settingsProjectsFolderSave`() -> String { PhoneWords.format("settingsProjectsFolderSave", []) }
     public static func `settingsProjectsFolderUseDefault`() -> String { PhoneWords.format("settingsProjectsFolderUseDefault", []) }
+    public static func `settingsProjectsGithubAccount`() -> String { PhoneWords.format("settingsProjectsGithubAccount", []) }
+    public static func `settingsProjectsGithubAccountActive`() -> String { PhoneWords.format("settingsProjectsGithubAccountActive", []) }
+    public static func `settingsProjectsGithubAccountDescription`() -> String { PhoneWords.format("settingsProjectsGithubAccountDescription", []) }
+    public static func `settingsProjectsGithubAccountMissing`(`login`: String) -> String { PhoneWords.format("settingsProjectsGithubAccountMissing", [`login`]) }
     public static func `settingsProjectsGroupNameDescription`(`key`: String) -> String { PhoneWords.format("settingsProjectsGroupNameDescription", [`key`]) }
     public static func `settingsProjectsIntro`() -> String { PhoneWords.format("settingsProjectsIntro", []) }
     public static func `settingsProjectsLabel`() -> String { PhoneWords.format("settingsProjectsLabel", []) }
@@ -12533,6 +12538,7 @@ extension PhoneWords {
         "settingsFontReading": [],
         "settingsFontReadingDescription": [],
         "settingsFontSameAsApp": [],
+        "settingsForgeAccountCommitIdentitySummary": ["identity", "login"],
         "settingsForgeBrowserGitlabAdd": [],
         "settingsForgeBrowserGitlabApplicationId": [],
         "settingsForgeBrowserGitlabConfidential": [],
@@ -13190,6 +13196,10 @@ extension PhoneWords {
         "settingsProjectsFolderPickerFailed": [],
         "settingsProjectsFolderSave": [],
         "settingsProjectsFolderUseDefault": [],
+        "settingsProjectsGithubAccount": [],
+        "settingsProjectsGithubAccountActive": [],
+        "settingsProjectsGithubAccountDescription": [],
+        "settingsProjectsGithubAccountMissing": ["login"],
         "settingsProjectsGroupNameDescription": ["key"],
         "settingsProjectsIntro": [],
         "settingsProjectsLabel": [],

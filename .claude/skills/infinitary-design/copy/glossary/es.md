@@ -91,6 +91,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | font (Settings → Appearance) | fuente | |
 | Full access | Acceso total | a Crew actions mode |
 | gate | control | The checks work passes before it merges: "Aquí nada pasa por un control." |
+| GitHub account (a project's setting) / Active account | Cuenta de GitHub / Cuenta activa | |
 | Group Policy (Windows) | directiva de grupo | Windows' own Spanish word. |
 | harness (the program the crew runs in, which enforces its rules) | entorno de ejecución | "Infinitary es su propio entorno de ejecución". |
 | header (a request's) | encabezado | |

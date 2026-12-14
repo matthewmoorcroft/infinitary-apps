@@ -4952,6 +4952,7 @@
 "settingsFontReading" = "Шрифт для чтения";
 "settingsFontReadingDescription" = "То, что экипаж пишет в карточках.";
 "settingsFontSameAsApp" = "Как шрифт приложения";
+"settingsForgeAccountCommitIdentitySummary" = "Автор коммитов для %2$@: %1$@";
 "settingsForgeBrowserGitlabAdd" = "Добавить новое приложение";
 "settingsForgeBrowserGitlabApplicationId" = "ID приложения";
 "settingsForgeBrowserGitlabConfidential" = "Конфиденциально";
@@ -5595,6 +5596,10 @@
 "settingsProjectsFolderPickerFailed" = "Не удалось открыть окно выбора папки. Попробуйте снова.";
 "settingsProjectsFolderSave" = "Сохранить";
 "settingsProjectsFolderUseDefault" = "Использовать по умолчанию";
+"settingsProjectsGithubAccount" = "Аккаунт GitHub";
+"settingsProjectsGithubAccountActive" = "Активный аккаунт";
+"settingsProjectsGithubAccountDescription" = "Аккаунт GitHub, в который выполнен вход и который проект использует для изменений, загрузок и git. По умолчанию используется аккаунт, активный в вашем входе в GitHub.";
+"settingsProjectsGithubAccountMissing" = "%1$@ (вход не выполнен)";
 "settingsProjectsGroupNameDescription" = "Ваш проект сохраняет префикс задач %1$@ и свою историю. Каждый репозиторий сохраняет своё имя.";
 "settingsProjectsIntro" = "Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.";
 "settingsProjectsLabel" = "Проекты";

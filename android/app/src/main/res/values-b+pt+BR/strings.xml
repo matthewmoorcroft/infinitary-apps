@@ -5949,6 +5949,7 @@
     <string name="settingsFontReading">Fonte de leitura</string>
     <string name="settingsFontReadingDescription">O que a tripulação escreve nos cartões.</string>
     <string name="settingsFontSameAsApp">A mesma do app</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Identidade dos commits de %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Adicionar nova aplicação</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID do aplicativo</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidencial</string>
@@ -6662,6 +6663,10 @@
     <string name="settingsProjectsFolderPickerFailed">Não foi possível abrir o seletor de pastas. Tente de novo.</string>
     <string name="settingsProjectsFolderSave">Salvar</string>
     <string name="settingsProjectsFolderUseDefault">Usar a padrão</string>
+    <string name="settingsProjectsGithubAccount">Conta do GitHub</string>
+    <string name="settingsProjectsGithubAccountActive">Conta ativa</string>
+    <string name="settingsProjectsGithubAccountDescription">A conta do GitHub conectada que este projeto usa para suas alterações, downloads e git. Por padrão, usa a conta ativa no seu login do GitHub.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (sem login)</string>
     <string name="settingsProjectsGroupNameDescription">Seu projeto mantém a chave %1$s e o histórico. Cada repositório mantém o próprio nome.</string>
     <string name="settingsProjectsIntro">Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.</string>
     <string name="settingsProjectsLabel">Projetos</string>

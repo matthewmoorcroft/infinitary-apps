@@ -20853,6 +20853,16 @@ ${events}` : prompt;
     updatedAt: string().optional()
   });
   const contributorDisclosureSchema = string().trim().max(300);
+  const GITHUB_LOGIN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
+  const githubLoginSchema = string().trim().regex(GITHUB_LOGIN, {
+    // i18n-exempt: a tool answer served to the first mate
+    message: "Not a GitHub login."
+  });
+  ({
+    origin: string().min(1).max(4096),
+    pushOrigin: string().min(1).max(4096).optional(),
+    githubLogin: githubLoginSchema.optional()
+  });
   const appFollowStepSchema = _enum(["getting", "waiting", "restarting", "cannot", "failed"]);
   const appFollowReasonSchema = _enum([
     "package-manager",
@@ -22684,6 +22694,14 @@ ${events}` : prompt;
     literal("unreadable"),
     _null()
   ]);
+  const forgeAccountViewSchema = object({
+    login: string().min(1).max(100),
+    state: forgeSignInStateSchema,
+    /** GitHub CLI's active account, the one a project that names none uses. */
+    active: boolean().optional(),
+    commitIdentity: connectionIdentityViewSchema.optional(),
+    identityRevision: string().length(64).optional()
+  }).strict();
   const forgeSignInViewSchema = object({
     /** The host name the sign-in is for, lower case ("github.com"). */
     host: string().min(1).max(253),
@@ -22702,7 +22720,9 @@ ${events}` : prompt;
     applicationId: string().max(256).optional(),
     server: forgeServerViewSchema.optional(),
     /** The sign-in is GitHub CLI's, asked each time it is needed; absent for the app's own. */
-    way: _enum(["cli"]).optional()
+    way: _enum(["cli"]).optional(),
+    /** Every account GitHub CLI holds on this host, each with its own health; only for a GitHub CLI sign-in that could list them. */
+    accounts: array(forgeAccountViewSchema).max(50).optional()
   }).strict();
   const forgeHostViewSchema = object({
     host: string().min(1).max(253),
@@ -22836,6 +22856,8 @@ ${events}` : prompt;
         state: forgeSignInStateSchema,
         commitIdentity: connectionIdentityViewSchema.optional(),
         identityRevision: string().length(64).optional(),
+        /** The GitHub CLI accounts it holds there, each with its health and commit identity. */
+        accounts: array(forgeAccountViewSchema).max(50).optional(),
         /** When the sign-in was made there. */
         since: number().int().nonnegative(),
         /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -23062,7 +23084,13 @@ ${events}` : prompt;
       request: tuple([forgeBrowserSignInSchema.extend({ signInId: signInIdSchema })])
     },
     "inf:sign-ins:commit-identity": {
-      request: tuple([forgeHostSchema, commitIdentitySchema.nullable(), string().length(64)])
+      request: tuple([
+        forgeHostSchema,
+        commitIdentitySchema.nullable(),
+        string().length(64),
+        /** One GitHub CLI account's identity instead of the host's (`project-github-login.md`). */
+        githubLoginSchema.optional()
+      ])
     },
     /** Signs that computer out where a project lives: its sign-in there is deleted. */
     "inf:sign-ins:forge-out": {
@@ -23694,10 +23722,17 @@ ${events}` : prompt;
      * is brought up to date with, and is offered onto. Null clears it, and
      * an empty setting keeps the host's default branch.
      */
-    workingBranch: workingBranchSchema.nullable().optional()
+    workingBranch: workingBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' GitHub account (docs/forge.md, "An account for
+     * each project"): the login of the GitHub CLI account this project's
+     * GitHub requests and git use. Null clears it, and an unset project
+     * follows GitHub CLI's active account.
+     */
+    githubLogin: githubLoginSchema.nullable().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, githubLogin, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -23792,6 +23827,12 @@ ${events}` : prompt;
      * offered onto; absent, the host's default branch.
      */
     workingBranch: workingBranchSchema.optional(),
+    /**
+     * The GitHub CLI account this project's GitHub requests and git use; absent,
+     * GitHub CLI's active account, as before (docs/forge.md, "An account for
+     * each project"). An older home leaves it out.
+     */
+    githubLogin: githubLoginSchema.optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an

@@ -17,6 +17,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { AccountIdentities } from "./AccountIdentities";
 import { CommitIdentity } from "./CommitIdentity";
 import { SignInNeedsUpdate } from "./DeviceSignIns";
 import { deviceSignInWaitLine } from "./DeviceSignInWait";
@@ -302,6 +303,7 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
                       deviceId={row.deviceId}
                     />
                   )}
+                  {row.signIn && <AccountIdentities signIn={row.signIn} deviceId={row.deviceId} />}
                   {!flows && <SignInNeedsUpdate />}
                   {step && flow && (
                     <SignInStep

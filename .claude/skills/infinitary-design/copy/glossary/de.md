@@ -102,6 +102,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | forget (a computer, on the phone) | vergessen | Pairs with "Verlassen" for Leave. |
 | Full access | Voller Zugriff | a Crew actions mode |
 | gate (what work passes before it merges) | Kontrolle | Kept apart from "Überprüfungen" and "Review". |
+| GitHub account (a project's setting) / Active account | GitHub-Konto / Aktives Konto | |
 | Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
 | harness (the program the crew runs in, which enforces its rules) | Laufumgebung | Feminine; "Infinitary ist seine eigene Laufumgebung". |
 | header (a request header) | Header | Masculine, plural "Header"; only in the custom API form and the usage reporting form. |

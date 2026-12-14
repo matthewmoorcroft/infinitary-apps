@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
-import { GITHUB_COM, kindOfHost } from "@shared/forge";
+import { forgeOf, GITHUB_COM, kindOfHost } from "@shared/forge";
 import { type ChangeRequestKind, changeRequestHostAt, changeRequestKind } from "@shared/forgeKinds";
 import {
   type ForgeChangeRow,
@@ -115,6 +115,28 @@ export function startHomeForges(options: {
   let integrationsChanged: () => void = () => {};
   const projectsOnForge = (forgeHost: string) =>
     repos.list().filter((repo) => repo.host?.name === forgeHost).length;
+  const projectsNamingLogins = () =>
+    repos.list().flatMap((repo) => {
+      const where = forgeOf(repo.origin);
+      const forks = repo.contribution?.fork?.fullName;
+      return repo.githubLogin &&
+        repo.host?.kind === "github" &&
+        repo.host.name &&
+        where.owner &&
+        where.name
+        ? [
+            { host: repo.host.name, path: `${where.owner}/${where.name}`, login: repo.githubLogin },
+            ...(forks ? [{ host: repo.host.name, path: forks, login: repo.githubLogin }] : []),
+          ]
+        : [];
+    });
+  const loginsNamedOn = (forgeHost: string) => [
+    ...new Set(
+      projectsNamingLogins()
+        .filter((project) => project.host === forgeHost)
+        .map((project) => project.login),
+    ),
+  ];
   const forgeSignIns = new ForgeSignIns({
     store: new ForgeSignInStore(paths.forgesDir),
     providers: forgeSignInProviders({ ...forgeEndpoints, githubFetch: githubReads }),
@@ -138,17 +160,24 @@ export function startHomeForges(options: {
     onRenewed: (forgeHost) => onForgeRenewed(forgeHost),
     // A GitHub host may sign in through the person's own GitHub CLI instead (docs/forge.md).
     cli: githubCliFor(forgeEndpoints),
+    projectLogins: (forgeHost) => loginsNamedOn(forgeHost),
     log: (message) => console.info(message),
   });
   // A host known by a sign-in on file, or a `.ghe.com` host by its name,
   // whose projects an earlier run stamped plain Git hosts.
   repos.stampKnownHosts(forgeSignIns.knownHosts());
+  // The git helper reads which GitHub CLI account each project names from
+  // a file the sign-ins keep, rewritten whenever a project is added,
+  // changed or removed.
+  forgeSignIns.syncProjectLogins(projectsNamingLogins());
+  repos.onChanged(() => forgeSignIns.syncProjectLogins(projectsNamingLogins()));
   const githubForge = (location: ForgeLocation) => {
     const forgeHost = location.host ?? GITHUB_COM;
     return new GitHubForge(location, {
       fetch: githubReads,
       namingRule,
-      token: () => forgeSignIns.token(forgeHost),
+      // A project that names a GitHub CLI account acts as it (docs/forge.md, "An account for each project").
+      token: () => forgeSignIns.token(forgeHost, location.login),
       apiBaseUrl: githubApiBaseFor(forgeHost, forgeEndpoints),
       onSignInRejected: () => forgeSignIns.rejected(forgeHost),
     });
@@ -240,7 +269,7 @@ export function startHomeForges(options: {
           ];
         }),
       }),
-    signInOn: (forgeHost: string) => forgeSignIns.signInOn(forgeHost),
+    signInOn: (forgeHost: string, login?: string) => forgeSignIns.signInOn(forgeHost, login),
   };
   // The `forge.changes` panel read: every host with a sign-in, read with it
   // - github.com, each GitHub Enterprise host, gitlab.com, each GitLab
@@ -294,19 +323,55 @@ export function startHomeForges(options: {
     if (hosts.length === 0) return { signedIn: false, reachable: true, changes: [] };
     let reachable = true;
     const rows: ForgeChangeRow[] = [];
+    const seen = new Set<string>();
     for (const { host: forgeHost, kind } of hosts) {
       const read = openChanges[kind];
-      const token = await forgeSignIns.token(forgeHost);
-      if (!token) continue;
-      try {
-        rows.push(...(await read(forgeHost, token)));
-      } catch {
-        reachable = false;
+      // A GitHub CLI sign-in reads once as its own account and once as each
+      // other account a project names, so a project on another account shows
+      // its pull requests too; a pull request both can see shows once.
+      const logins =
+        kind === "github" && forgeSignIns.wayOf(forgeHost) === "cli"
+          ? [undefined, ...loginsNamedOn(forgeHost)]
+          : [undefined];
+      for (const login of logins) {
+        const token = await forgeSignIns.token(forgeHost, login);
+        if (!token) continue;
+        try {
+          for (const row of await read(forgeHost, token)) {
+            if (seen.has(row.url)) continue;
+            seen.add(row.url);
+            rows.push(row);
+          }
+        } catch {
+          reachable = false;
+        }
       }
     }
     rows.sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
     return { signedIn: true, reachable, changes: rows };
   };
+  // A new project's account: the first GitHub CLI account that can read its
+  // address, chosen before the clone so the clone itself runs as it. One
+  // account, another sign-in or another host chooses nothing.
+  repos.chooseGithubLoginWith(async (origin) => {
+    const where = forgeOf(origin, forgeSignIns.knownHosts());
+    if (where.kind !== "github" || !where.host || !where.owner || !where.name) return undefined;
+    const logins = await forgeSignIns.accountsOf(where.host);
+    if (logins.length < 2) return undefined;
+    for (const login of logins) {
+      try {
+        await githubForge({ kind: "github", host: where.host, dir: "", login }).api?.call(
+          "GET",
+          `/repos/${where.owner}/${where.name}`,
+        );
+      } catch {
+        continue;
+      }
+      forgeSignIns.noteProjectLogin(where.host, `${where.owner}/${where.name}`, login);
+      return login;
+    }
+    return undefined;
+  });
   // Git that never prompts, and answers GitHub only with that sign-in:
   // every child the core starts carries the app's helper (hostEnv.ts). The
   // hosts are read at each spawn, so a GitHub Enterprise sign-in made since
@@ -351,11 +416,15 @@ export function startHomeForges(options: {
         },
         now: Date.now,
       });
-      const waitingChangesOn = (forgeHost: string): number => {
+      const waitingChangesOn = (forgeHost: string, login?: string): number => {
         const onHost = new Set(
           repos
             .list()
-            .filter((repo) => repo.host?.name === forgeHost)
+            .filter(
+              (repo) =>
+                repo.host?.name === forgeHost &&
+                (login === undefined || repo.githubLogin === login),
+            )
             .map((repo) => repo.id),
         );
         return tasks
@@ -368,8 +437,10 @@ export function startHomeForges(options: {
               (task.delivery?.changeLabel !== undefined || task.delivery?.prNumber !== undefined),
           ).length;
       };
-      const onSignInReady = (forgeHost: string, forgeName?: string) => {
-        supervisor.cards.hostCards.clearAuthDecisionCard(forgeSignInCardId(forgeHost));
+      const onSignInReady = (forgeHost: string, forgeName?: string, login?: string) => {
+        supervisor.cards.hostCards.clearAuthDecisionCard(
+          forgeSignInCardId(forgeHost, undefined, login),
+        );
         void supervisor.resumeForgeSignInTasks(forgeHost);
         void (async () => {
           const resumedSetups = (await resumeProjectSetups?.(forgeHost)) ?? 0;
@@ -385,20 +456,23 @@ export function startHomeForges(options: {
       // cannot be reached, when a project lives there, or when a sign-in
       // succeeds. Nothing at all while nothing is signed in.
       onForgeHealth = (change) => {
-        const cardId = forgeSignInCardId(change.host);
+        const cardId = forgeSignInCardId(change.host, undefined, change.login);
+        // One GitHub CLI account of several: its own card names it, and counts only its projects.
+        const subject = change.login ? `${change.name} (${change.login})` : change.name;
         if (change.to === "needs_reauth") {
           supervisor.cards.hostCards.addForgeSignInCard(
             cardId,
             change.host,
-            change.name,
-            waitingChangesOn(change.host),
+            subject,
+            waitingChangesOn(change.host, change.login),
             { cli: forgeSignIns.wayOf(change.host) === "cli" },
           );
         } else if (change.to === "ok") {
-          onSignInReady(change.host, change.name);
+          onSignInReady(change.host, subject, change.login);
         } else if (change.to === "none") {
           supervisor.cards.hostCards.clearAuthDecisionCard(cardId);
         }
+        if (change.login) return;
         if (change.host === GITHUB_COM && change.to === "ok") void starRead.read();
         const note = forgeHealthNoteLine(change, projectsOnForge(change.host));
         if (note) broadcastEvent({ type: "firstmate_note", ...note });
