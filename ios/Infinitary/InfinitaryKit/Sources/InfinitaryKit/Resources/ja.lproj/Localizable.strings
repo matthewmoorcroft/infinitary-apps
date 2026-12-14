@@ -4952,7 +4952,7 @@
 "settingsFontReading" = "読むためのフォント";
 "settingsFontReadingDescription" = "乗組員がカードに書く文章です。";
 "settingsFontSameAsApp" = "アプリのフォントと同じ";
-"settingsForgeAccountCommitsAs" = "コミットの名義（%1$@）";
+"settingsForgeAccountCommitIdentitySummary" = "%2$@ のコミットの作成者情報：%1$@";
 "settingsForgeBrowserGitlabAdd" = "新しいアプリケーションを追加";
 "settingsForgeBrowserGitlabApplicationId" = "アプリケーションID";
 "settingsForgeBrowserGitlabConfidential" = "機密";

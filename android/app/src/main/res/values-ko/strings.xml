@@ -5551,7 +5551,7 @@
     <string name="settingsFontReading">읽기 글꼴</string>
     <string name="settingsFontReadingDescription">선원들이 카드에 쓰는 글이에요.</string>
     <string name="settingsFontSameAsApp">앱 글꼴과 같게</string>
-    <string name="settingsForgeAccountCommitsAs">커밋 작성자(%1$s)</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">%2$s의 커밋 작성자 정보: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">새 애플리케이션 추가</string>
     <string name="settingsForgeBrowserGitlabApplicationId">애플리케이션 ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">기밀</string>

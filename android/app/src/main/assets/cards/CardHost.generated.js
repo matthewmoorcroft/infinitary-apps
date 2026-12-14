@@ -137162,37 +137162,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Same as the app font`;
   }
-  function settingsForgeAccountCommitsAs(input2) {
+  function settingsForgeAccountCommitIdentitySummary(input2) {
+    const identity = input2.identity;
     const login = input2.login;
     switch (currentLanguage()) {
       case "ar":
-        return `الالتزامات باسم (${login})`;
+        return `هوية الالتزام لـ ${login}: ${identity}`;
       case "de":
-        return `Commits als (${login})`;
+        return `Commit-Identität für ${login}: ${identity}`;
       case "es":
-        return `Confirmaciones como (${login})`;
+        return `Identidad de los commits de ${login}: ${identity}`;
       case "fr":
-        return `Commits en tant que (${login})`;
+        return `Identité des commits pour ${login} : ${identity}`;
       case "ja":
-        return `コミットの名義（${login}）`;
+        return `${login} のコミットの作成者情報：${identity}`;
       case "ko":
-        return `커밋 작성자(${login})`;
+        return `${login}의 커밋 작성자 정보: ${identity}`;
       case "pt-BR":
-        return `Commits como (${login})`;
+        return `Identidade dos commits de ${login}: ${identity}`;
       case "ru":
-        return `Коммиты от имени (${login})`;
+        return `Автор коммитов для ${login}: ${identity}`;
       case "vi":
-        return `Commit với tên (${login})`;
+        return `Danh tính commit của ${login}: ${identity}`;
       case "zh-Hans":
-        return `提交身份（${login}）`;
+        return `${login} 的提交身份：${identity}`;
       case "zh-Hant":
-        return `提交身分（${login}）`;
+        return `${login} 的提交身分：${identity}`;
       case "en-XA":
-        return `[Çöɱɱîţš áš (${login}) ~~~~~]`;
+        return `[Çöɱɱîţ îðéñţîţý ƒöŕ ${login}: ${identity} ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Commits as (‬${login}‮)‬`;
+        return `‮Commit identity for ‬${login}‮: ‬${identity}`;
     }
-    return `Commits as (${login})`;
+    return `Commit identity for ${login}: ${identity}`;
   }
   function settingsForgeBrowserGitlabAdd() {
     switch (currentLanguage()) {
@@ -213864,7 +213865,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsFontReading,
     settingsFontReadingDescription,
     settingsFontSameAsApp,
-    settingsForgeAccountCommitsAs,
+    settingsForgeAccountCommitIdentitySummary,
     settingsForgeBrowserGitlabAdd,
     settingsForgeBrowserGitlabApplicationId,
     settingsForgeBrowserGitlabConfidential,
@@ -219913,7 +219914,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsFontReading": [],
     "settingsFontReadingDescription": [],
     "settingsFontSameAsApp": [],
-    "settingsForgeAccountCommitsAs": ["login"],
+    "settingsForgeAccountCommitIdentitySummary": ["identity", "login"],
     "settingsForgeBrowserGitlabAdd": [],
     "settingsForgeBrowserGitlabApplicationId": [],
     "settingsForgeBrowserGitlabConfidential": [],
@@ -238401,6 +238402,11 @@ ${startersHtml()}`;
   const githubLoginSchema = string().trim().regex(GITHUB_LOGIN, {
     // i18n-exempt: a tool answer served to the first mate
     message: "Not a GitHub login."
+  });
+  ({
+    origin: string().min(1).max(4096),
+    pushOrigin: string().min(1).max(4096).optional(),
+    githubLogin: githubLoginSchema.optional()
   });
   const bytes$1 = number().int().nonnegative();
   const growth = number().int().positive();

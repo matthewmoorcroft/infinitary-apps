@@ -5551,7 +5551,7 @@
     <string name="settingsFontReading">Phông chữ đọc</string>
     <string name="settingsFontReadingDescription">Nội dung thủy thủ đoàn viết trên các thẻ.</string>
     <string name="settingsFontSameAsApp">Giống phông chữ ứng dụng</string>
-    <string name="settingsForgeAccountCommitsAs">Commit với tên (%1$s)</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Danh tính commit của %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Thêm ứng dụng mới</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID ứng dụng</string>
     <string name="settingsForgeBrowserGitlabConfidential">Bảo mật</string>

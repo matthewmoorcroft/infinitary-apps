@@ -4952,7 +4952,7 @@
 "settingsFontReading" = "Police de lecture";
 "settingsFontReadingDescription" = "Ce que l’équipage écrit sur les cartes.";
 "settingsFontSameAsApp" = "Comme la police de l’app";
-"settingsForgeAccountCommitsAs" = "Commits en tant que (%1$@)";
+"settingsForgeAccountCommitIdentitySummary" = "Identité des commits pour %2$@ : %1$@";
 "settingsForgeBrowserGitlabAdd" = "Ajouter une nouvelle application";
 "settingsForgeBrowserGitlabApplicationId" = "ID de l’application";
 "settingsForgeBrowserGitlabConfidential" = "Confidentiel";

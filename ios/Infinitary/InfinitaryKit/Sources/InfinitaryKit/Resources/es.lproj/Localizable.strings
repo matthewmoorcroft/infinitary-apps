@@ -4952,7 +4952,7 @@
 "settingsFontReading" = "Fuente de lectura";
 "settingsFontReadingDescription" = "Lo que la tripulación escribe en las tarjetas.";
 "settingsFontSameAsApp" = "La misma que la fuente de la app";
-"settingsForgeAccountCommitsAs" = "Confirmaciones como (%1$@)";
+"settingsForgeAccountCommitIdentitySummary" = "Identidad de los commits de %2$@: %1$@";
 "settingsForgeBrowserGitlabAdd" = "Añadir nueva aplicación";
 "settingsForgeBrowserGitlabApplicationId" = "ID de aplicación";
 "settingsForgeBrowserGitlabConfidential" = "Confidencial";

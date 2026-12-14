@@ -4214,7 +4214,7 @@
   {"said":{"m":"settingsFontReading"},"words":"Reading font"},
   {"said":{"m":"settingsFontReadingDescription"},"words":"What the crew writes on cards."},
   {"said":{"m":"settingsFontSameAsApp"},"words":"Same as the app font"},
-  {"said":{"m":"settingsForgeAccountCommitsAs","a":{"login":"‹login›"}},"words":"Commits as (‹login›)"},
+  {"said":{"m":"settingsForgeAccountCommitIdentitySummary","a":{"identity":"‹identity›","login":"‹login›"}},"words":"Commit identity for ‹login›: ‹identity›"},
   {"said":{"m":"settingsForgeBrowserGitlabAdd"},"words":"Add new application"},
   {"said":{"m":"settingsForgeBrowserGitlabApplicationId"},"words":"Application ID"},
   {"said":{"m":"settingsForgeBrowserGitlabConfidential"},"words":"Confidential"},

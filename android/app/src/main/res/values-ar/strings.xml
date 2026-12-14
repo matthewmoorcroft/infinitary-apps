@@ -6546,7 +6546,7 @@
     <string name="settingsFontReading">خط القراءة</string>
     <string name="settingsFontReadingDescription">ما يكتبه الطاقم على البطاقات.</string>
     <string name="settingsFontSameAsApp">مثل خط التطبيق</string>
-    <string name="settingsForgeAccountCommitsAs">الالتزامات باسم (%1$s)</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">هوية الالتزام لـ %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">إضافة تطبيق جديد</string>
     <string name="settingsForgeBrowserGitlabApplicationId">معرّف التطبيق</string>
     <string name="settingsForgeBrowserGitlabConfidential">سري</string>

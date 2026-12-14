@@ -5949,7 +5949,7 @@
     <string name="settingsFontReading">Fuente de lectura</string>
     <string name="settingsFontReadingDescription">Lo que la tripulación escribe en las tarjetas.</string>
     <string name="settingsFontSameAsApp">La misma que la fuente de la app</string>
-    <string name="settingsForgeAccountCommitsAs">Confirmaciones como (%1$s)</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Identidad de los commits de %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Añadir nueva aplicación</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID de aplicación</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidencial</string>

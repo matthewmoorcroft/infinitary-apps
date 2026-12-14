@@ -5156,7 +5156,7 @@ object PhoneMessages {
     fun `settingsFontReading`(): String = PhoneWords.format("settingsFontReading", listOf())
     fun `settingsFontReadingDescription`(): String = PhoneWords.format("settingsFontReadingDescription", listOf())
     fun `settingsFontSameAsApp`(): String = PhoneWords.format("settingsFontSameAsApp", listOf())
-    fun `settingsForgeAccountCommitsAs`(`login`: String): String = PhoneWords.format("settingsForgeAccountCommitsAs", listOf(`login`))
+    fun `settingsForgeAccountCommitIdentitySummary`(`identity`: String, `login`: String): String = PhoneWords.format("settingsForgeAccountCommitIdentitySummary", listOf(`identity`, `login`))
     fun `settingsForgeBrowserGitlabAdd`(): String = PhoneWords.format("settingsForgeBrowserGitlabAdd", listOf())
     fun `settingsForgeBrowserGitlabApplicationId`(): String = PhoneWords.format("settingsForgeBrowserGitlabApplicationId", listOf())
     fun `settingsForgeBrowserGitlabConfidential`(): String = PhoneWords.format("settingsForgeBrowserGitlabConfidential", listOf())

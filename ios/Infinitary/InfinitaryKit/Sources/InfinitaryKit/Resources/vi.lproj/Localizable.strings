@@ -4952,7 +4952,7 @@
 "settingsFontReading" = "Phông chữ đọc";
 "settingsFontReadingDescription" = "Nội dung thủy thủ đoàn viết trên các thẻ.";
 "settingsFontSameAsApp" = "Giống phông chữ ứng dụng";
-"settingsForgeAccountCommitsAs" = "Commit với tên (%1$@)";
+"settingsForgeAccountCommitIdentitySummary" = "Danh tính commit của %2$@: %1$@";
 "settingsForgeBrowserGitlabAdd" = "Thêm ứng dụng mới";
 "settingsForgeBrowserGitlabApplicationId" = "ID ứng dụng";
 "settingsForgeBrowserGitlabConfidential" = "Bảo mật";

@@ -4952,7 +4952,7 @@
 "settingsFontReading" = "읽기 글꼴";
 "settingsFontReadingDescription" = "선원들이 카드에 쓰는 글이에요.";
 "settingsFontSameAsApp" = "앱 글꼴과 같게";
-"settingsForgeAccountCommitsAs" = "커밋 작성자(%1$@)";
+"settingsForgeAccountCommitIdentitySummary" = "%2$@의 커밋 작성자 정보: %1$@";
 "settingsForgeBrowserGitlabAdd" = "새 애플리케이션 추가";
 "settingsForgeBrowserGitlabApplicationId" = "애플리케이션 ID";
 "settingsForgeBrowserGitlabConfidential" = "기밀";

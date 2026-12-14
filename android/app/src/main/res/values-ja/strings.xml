@@ -5551,7 +5551,7 @@
     <string name="settingsFontReading">読むためのフォント</string>
     <string name="settingsFontReadingDescription">乗組員がカードに書く文章です。</string>
     <string name="settingsFontSameAsApp">アプリのフォントと同じ</string>
-    <string name="settingsForgeAccountCommitsAs">コミットの名義（%1$s）</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">%2$s のコミットの作成者情報：%1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">新しいアプリケーションを追加</string>
     <string name="settingsForgeBrowserGitlabApplicationId">アプリケーションID</string>
     <string name="settingsForgeBrowserGitlabConfidential">機密</string>

@@ -6148,7 +6148,7 @@
     <string name="settingsFontReading">Шрифт для чтения</string>
     <string name="settingsFontReadingDescription">То, что экипаж пишет в карточках.</string>
     <string name="settingsFontSameAsApp">Как шрифт приложения</string>
-    <string name="settingsForgeAccountCommitsAs">Коммиты от имени (%1$s)</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Автор коммитов для %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Добавить новое приложение</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID приложения</string>
     <string name="settingsForgeBrowserGitlabConfidential">Конфиденциально</string>

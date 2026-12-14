@@ -4952,7 +4952,7 @@
 "settingsFontReading" = "Шрифт для чтения";
 "settingsFontReadingDescription" = "То, что экипаж пишет в карточках.";
 "settingsFontSameAsApp" = "Как шрифт приложения";
-"settingsForgeAccountCommitsAs" = "Коммиты от имени (%1$@)";
+"settingsForgeAccountCommitIdentitySummary" = "Автор коммитов для %2$@: %1$@";
 "settingsForgeBrowserGitlabAdd" = "Добавить новое приложение";
 "settingsForgeBrowserGitlabApplicationId" = "ID приложения";
 "settingsForgeBrowserGitlabConfidential" = "Конфиденциально";

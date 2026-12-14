@@ -5949,7 +5949,7 @@
     <string name="settingsFontReading">Police de lecture</string>
     <string name="settingsFontReadingDescription">Ce que l’équipage écrit sur les cartes.</string>
     <string name="settingsFontSameAsApp">Comme la police de l’app</string>
-    <string name="settingsForgeAccountCommitsAs">Commits en tant que (%1$s)</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Identité des commits pour %2$s : %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Ajouter une nouvelle application</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID de l’application</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidentiel</string>

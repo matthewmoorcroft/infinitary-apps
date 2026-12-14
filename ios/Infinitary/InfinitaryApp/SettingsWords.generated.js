@@ -20858,6 +20858,11 @@ ${events}` : prompt;
     // i18n-exempt: a tool answer served to the first mate
     message: "Not a GitHub login."
   });
+  ({
+    origin: string().min(1).max(4096),
+    pushOrigin: string().min(1).max(4096).optional(),
+    githubLogin: githubLoginSchema.optional()
+  });
   const appFollowStepSchema = _enum(["getting", "waiting", "restarting", "cannot", "failed"]);
   const appFollowReasonSchema = _enum([
     "package-manager",

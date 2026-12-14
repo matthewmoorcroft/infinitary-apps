@@ -5156,7 +5156,7 @@ public enum PhoneMessages {
     public static func `settingsFontReading`() -> String { PhoneWords.format("settingsFontReading", []) }
     public static func `settingsFontReadingDescription`() -> String { PhoneWords.format("settingsFontReadingDescription", []) }
     public static func `settingsFontSameAsApp`() -> String { PhoneWords.format("settingsFontSameAsApp", []) }
-    public static func `settingsForgeAccountCommitsAs`(`login`: String) -> String { PhoneWords.format("settingsForgeAccountCommitsAs", [`login`]) }
+    public static func `settingsForgeAccountCommitIdentitySummary`(`identity`: String, `login`: String) -> String { PhoneWords.format("settingsForgeAccountCommitIdentitySummary", [`identity`, `login`]) }
     public static func `settingsForgeBrowserGitlabAdd`() -> String { PhoneWords.format("settingsForgeBrowserGitlabAdd", []) }
     public static func `settingsForgeBrowserGitlabApplicationId`() -> String { PhoneWords.format("settingsForgeBrowserGitlabApplicationId", []) }
     public static func `settingsForgeBrowserGitlabConfidential`() -> String { PhoneWords.format("settingsForgeBrowserGitlabConfidential", []) }
@@ -12517,7 +12517,7 @@ extension PhoneWords {
         "settingsFontReading": [],
         "settingsFontReadingDescription": [],
         "settingsFontSameAsApp": [],
-        "settingsForgeAccountCommitsAs": ["login"],
+        "settingsForgeAccountCommitIdentitySummary": ["identity", "login"],
         "settingsForgeBrowserGitlabAdd": [],
         "settingsForgeBrowserGitlabApplicationId": [],
         "settingsForgeBrowserGitlabConfidential": [],

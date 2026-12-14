@@ -4952,7 +4952,7 @@
 "settingsFontReading" = "خط القراءة";
 "settingsFontReadingDescription" = "ما يكتبه الطاقم على البطاقات.";
 "settingsFontSameAsApp" = "مثل خط التطبيق";
-"settingsForgeAccountCommitsAs" = "الالتزامات باسم (%1$@)";
+"settingsForgeAccountCommitIdentitySummary" = "هوية الالتزام لـ %2$@: %1$@";
 "settingsForgeBrowserGitlabAdd" = "إضافة تطبيق جديد";
 "settingsForgeBrowserGitlabApplicationId" = "معرّف التطبيق";
 "settingsForgeBrowserGitlabConfidential" = "سري";

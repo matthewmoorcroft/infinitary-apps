@@ -5750,7 +5750,7 @@
     <string name="settingsFontReading">Reading font</string>
     <string name="settingsFontReadingDescription">What the crew writes on cards.</string>
     <string name="settingsFontSameAsApp">Same as the app font</string>
-    <string name="settingsForgeAccountCommitsAs">Commits as (%1$s)</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">Commit identity for %2$s: %1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">Add new application</string>
     <string name="settingsForgeBrowserGitlabApplicationId">Application ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidential</string>

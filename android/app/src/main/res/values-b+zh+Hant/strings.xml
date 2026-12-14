@@ -5551,7 +5551,7 @@
     <string name="settingsFontReading">閱讀字體</string>
     <string name="settingsFontReadingDescription">船員在卡片上寫的內容。</string>
     <string name="settingsFontSameAsApp">與應用程式字體相同</string>
-    <string name="settingsForgeAccountCommitsAs">提交身分（%1$s）</string>
+    <string name="settingsForgeAccountCommitIdentitySummary">%2$s 的提交身分：%1$s</string>
     <string name="settingsForgeBrowserGitlabAdd">新增應用程式</string>
     <string name="settingsForgeBrowserGitlabApplicationId">應用程式 ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">機密</string>
