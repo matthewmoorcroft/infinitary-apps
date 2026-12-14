@@ -1539,9 +1539,7 @@ echo ${CLI_TOKEN}
         way: "cli",
         program: gh,
       });
-      store.writeProjectLogins("github.com", [
-        { path: "acme-labs/slidewright", login: "biz" },
-      ]);
+      store.writeProjectLogins("github.com", [{ path: "acme-labs/slidewright", login: "biz" }]);
       const askpass = join(__dirname, "../../../resources/git-askpass");
       const ask = (prompt: string) =>
         spawnSync(askpass, [prompt], {
