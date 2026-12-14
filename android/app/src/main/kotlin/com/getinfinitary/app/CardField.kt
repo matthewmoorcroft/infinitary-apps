@@ -163,12 +163,13 @@ internal fun CardField(
     room: Dp = Dp.Infinity,
     above: (@Composable () -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val palette = LocalPalette.current
     val open = refusal == null
     var focused by remember { mutableStateOf(false) }
     val hides = focused && WindowInsets.isImeVisible
-    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
         above?.invoke()
         if (photos.isNotEmpty()) {
             PhotoChips(photos, "reply-photo-chip", onRemovePhoto)

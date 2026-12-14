@@ -945,7 +945,10 @@ private fun CardPage(
         val bodyKey = listOf(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation)
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
         else if (stopped) CardStopped(saved = reading["of"].numeric != null, enabled = !busy) { reading = null; retries += 1 }
-        else if (CardBody.supported) Box(Modifier.onPlaced { bodyTop[0] = it.positionInParent().y }.fillMaxWidth().bringIntoViewRequester(noteInView)) { key(bodyKey) { AndroidView(
+        // The key wraps the Box holding the body and the note editor, so a body drawn again replaces the whole Box in the
+        // column. A Box that stayed while its keyed body left it crashed Compose's next placement ("LayoutNode should be
+        // attached to an owner") as a card drew its body again.
+        else if (CardBody.supported) key(bodyKey) { Box(Modifier.onPlaced { bodyTop[0] = it.positionInParent().y }.fillMaxWidth().bringIntoViewRequester(noteInView)) { AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4)
                 .onSizeChanged { bodyWidth = it.width / density }.testTag("card-body")
                 .onGloballyPositioned { placed -> placedIn(placed)?.let { bodyAt = it.top } }
@@ -1007,7 +1010,7 @@ private fun CardPage(
                 if (keeper?.park(card.id, bodyKey, body, wanted = keeps) != true) { body.detach?.invoke(); body.close() }
                 bodyFocused(null)
             },
-        ) }
+        )
             // The note editor sits inside the card under the part it notes, as wide as the card's field (INF-3746).
             notes.pick?.let { pick ->
                 NoteEditor(
@@ -1019,7 +1022,7 @@ private fun CardPage(
                     onFocus = { notes.typing = it },
                 )
             }
-        }
+        } }
         if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
         // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
         PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
@@ -1050,7 +1053,7 @@ private fun CardPage(
             Text(it, style = PhoneFonts.callout, color = palette.warning,
                 modifier = Modifier.padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-error"))
         }
-        if (!card.isPast && (ask == null || chatting)) Box(Modifier.fillMaxWidth().bringIntoViewRequester(fieldInView)) {
+        if (!card.isPast && (ask == null || chatting)) {
             CardField(
                 reply, refusal, photos,
                 canSend = PhoneCard.canSendReply(reply.trim(), !field.isEmpty) && !addingPhotos,
@@ -1075,6 +1078,7 @@ private fun CardPage(
                         }
                     }
                 },
+                modifier = Modifier.bringIntoViewRequester(fieldInView),
             )
             if (ask != null) LaunchedEffect(Unit) { chatFocus.requestFocus() }
         }
