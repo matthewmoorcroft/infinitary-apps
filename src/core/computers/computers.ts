@@ -158,6 +158,7 @@ export type ComputerForgesSide = {
     host: string,
     identity: CommitIdentity | null,
     revision: string,
+    login?: string,
   ) => Promise<void> | void;
   signOut: (host: string) => Promise<void> | void;
 };

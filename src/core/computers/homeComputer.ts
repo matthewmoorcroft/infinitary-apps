@@ -60,7 +60,12 @@ export type HomeForges = {
   signInWithKey: (input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
   signInWithCli: (address: string) => Promise<ForgeCliSignInResult>;
   cancel: () => void;
-  setCommitIdentity: (host: string, identity: CommitIdentity | null, revision: string) => void;
+  setCommitIdentity: (
+    host: string,
+    identity: CommitIdentity | null,
+    revision: string,
+    login?: string,
+  ) => void;
   signOut: (host: string) => void;
 };
 
@@ -142,8 +147,8 @@ export function homeComputer(options: HomeComputerOptions): Computer {
         signInKey: (input) => options.forges.signInWithKey(input),
         signInCli: (address) => options.forges.signInWithCli(address),
         cancel: () => options.forges.cancel(),
-        setCommitIdentity: (host, identity, revision) =>
-          options.forges.setCommitIdentity(host, identity, revision),
+        setCommitIdentity: (host, identity, revision, login) =>
+          options.forges.setCommitIdentity(host, identity, revision, login),
         signOut: (host) => options.forges.signOut(host),
       },
     },

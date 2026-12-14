@@ -96,6 +96,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | forget (a computer, on the phone) | 忘記 | As Apple's 忘記此網路; Leave stays 退出. |
 | Full access | 完整存取 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把關 | As in 不經過把關; 閘門 and 關卡 are avoided. |
+| GitHub account (a project's setting) / Active account | GitHub 帳號 / 目前使用中的帳號 | |
 | Group Policy (Windows) | 群組原則 | Microsoft's own Taiwan name. |
 | harness (what the first mate and crew run in) | 執行環境 | Infinitary itself, as against the programs it runs models through. |
 | header (an extra request header) | 標頭 | Microsoft Taiwan's word. |

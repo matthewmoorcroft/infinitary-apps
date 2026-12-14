@@ -322,6 +322,36 @@ It is a third way inside the one sign-in store, so everything above `ForgeSignIn
 - **On a computer that runs work**: its own GitHub row offers the same line, and that computer asks its own GitHub CLI ("A computer's own sign-in" below).
 - **Not yet**: the row does not say which of the app's three scopes GitHub CLI's sign-in lacks; and the app cannot tell a blocked organization from a missing repository.
 
+## An account for each project
+
+GitHub CLI can hold several accounts on one host, such as a work account and a personal one, and only one is active.
+A GitHub project can name which of them it uses (`repos.github_login`, Settings → Projects → GitHub account, `RepoView.githubLogin`); empty keeps today's behavior, GitHub CLI's active account.
+Only a GitHub CLI sign-in chooses: a sign-in made in the browser, with a key or on another host kind answers for the one person it holds, and the row is not offered.
+The row appears when GitHub CLI holds two or more accounts for the project's host, or the project already names one.
+
+- **One path for every token.**
+  `ForgeSignIns.token(host, login?)` runs `gh auth token --hostname <host> --user <login>`, kept a minute per host and login, and dropped on a refused request.
+  The forge a project's location builds (`ForgeLocation.login`, from `forgeLocationOf`) passes its login, so the API calls, downloads, attachments, release uploads, the gateway's `github_read` and `github_write`, and the workflow tools all use it.
+  The open-changes panel reads once for each account a project names, besides the active one, and joins the rows.
+  An account GitHub CLI no longer holds is `needs_reauth` for that account alone, naming it.
+- **Git.**
+  `credential.useHttpPath` is set for every forge host (`gitHelperResetParameters`), so git's prompt carries the repository's path.
+  `resources/git-askpass` finds `owner/repo` in it and looks the project up in `<host>/project-logins`, a plain file of `owner/repo login` lines the home writes (`ForgeSignInStore.writeProjectLogins`) whenever a project's login changes; a hit asks `gh auth token --hostname <host> --user <login>`, a miss asks as before.
+  The script checks the login's characters again, since it runs in a shell.
+  A project added while several accounts are signed in is read as each account in turn, and the first that can read it is saved (`RepoRegistry.chooseGithubLoginWith`).
+- **Commit identity.**
+  Each account has its own Commits as row (`<host>/accounts/<login>/commit-identity.json`), kept apart from the host's so signing in again keeps it.
+  A session commits as its project's account when that account has one, else as the host's (`ForgeSignInStore.projectCommitIdentity`).
+- **Health.**
+  After a host's own health read, each account GitHub CLI lists is read as its own (`ForgeSignIns.readAccounts`), shown as its own row once there are two.
+  Only an account a project names raises a sign-in card or a note, and its card names it (`card-forge-<host>-as-<login>`), counting only that account's projects.
+- **A computer that runs work.**
+  `inf:working-copy:prepare` and `inf:working-copy:move-in` carry the project's `githubLogin` to a computer that lists `project-github-login`; it keeps the line beside its own GitHub CLI sign-in (`ForgeSignInStore.keepProjectLogin`), so its clones, fetches and pushes ask its own GitHub CLI for that account, which must be signed in there.
+  An older computer never receives it and acts as its own active account, as before.
+  Its sign-in rows and Commits as rows per account come back whole with its forges (`accounts`), and `inf:sign-ins:commit-identity` takes the account as its last element.
+- **Not offered.**
+  A second browser sign-in, so a project chooses only among GitHub CLI's accounts, and the agents' `forge-commit-identity` action, which sets a host's identity only.
+
 ## GitLab sign-in and projects
 
 GitLab offers browser sign-in and a key alternative on gitlab.com and on the person's own server.

@@ -101,6 +101,8 @@ export type PlacedCopiesOptions = {
    * task is named, else the project's working branch; a local copy there starts on it.
    */
   workingBranch?: (repoId: string, taskId?: string) => string | null | undefined;
+  /** The GitHub CLI account a project names, which a computer's own GitHub CLI acts as for it. */
+  githubLogin?: (repoId: string) => string | null | undefined;
   /** Every project's id, to find the one a leftover working copy there was cloned from. */
   projects: () => readonly string[];
   /** A paired computer's name, as Devices lists it. */
@@ -140,6 +142,8 @@ const HAVE_MAX = 64;
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
 /** A placed start uses the project's working branch (`working-branch-prepare.md`). */
 const WORKING_BRANCH_PREPARE = contractChange("working-branch-prepare");
+/** A placed start names the project's GitHub CLI account (`project-github-login.md`). */
+const PROJECT_GITHUB_LOGIN = contractChange("project-github-login");
 /** A working copy there moves the task's branch mark to a rebuilt branch (`working-copy-adopt-branch.md`). */
 const WORKING_COPY_ADOPT_BRANCH = contractChange("working-copy-adopt-branch");
 /** A review handoff reads the commits and paths since the reviewer's last read there (`review-since-read.md`). */
@@ -220,6 +224,7 @@ export class PlacedCopies {
     // computer from before names were sent makes `fm/task-<id>`, and the
     // answer's branch is saved (docs/architecture.md, "A task's branch").
     const branch = this.options.tasks.get(taskId)?.branch || named || undefined;
+    const login = project && repoId ? this.loginFor(deviceId, repoId) : undefined;
     const from = repoId && !base ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined;
     if (from && !this.takesWorkingBranch(deviceId))
       throw new ComputerBehindError(
@@ -240,6 +245,7 @@ export class PlacedCopies {
                 project: {
                   origin: project.origin,
                   ...(project.pushOrigin ? { pushOrigin: project.pushOrigin } : {}),
+                  ...(login ? { githubLogin: login } : {}),
                 },
               }
             : {}),
@@ -345,6 +351,19 @@ export class PlacedCopies {
 
   private followsProjectAddress(deviceId: string): boolean {
     return listsChange(this.options.devices.version(deviceId)?.changes, FOLLOWS_PROJECT_ADDRESS);
+  }
+
+  /**
+   * The project's account, for a computer that lists the change. An older one
+   * never receives it and acts as its own GitHub CLI's active account, as it
+   * did before a project could name one.
+   */
+  private loginFor(deviceId: string, repoId: string): string | undefined {
+    const login = this.options.githubLogin?.(repoId);
+    return login &&
+      listsChange(this.options.devices.version(deviceId)?.changes, PROJECT_GITHUB_LOGIN)
+      ? login
+      : undefined;
   }
 
   private takesWorkingBranch(deviceId: string): boolean {
@@ -1221,6 +1240,7 @@ export class PlacedCopies {
           `${this.options.deviceName(deviceId)} must be updated before it can push contributions through your fork.`,
         );
       const seed = input.repoId ? undefined : await this.seed(deviceId, taskId);
+      const login = origin && input.repoId ? this.loginFor(deviceId, input.repoId) : undefined;
       const base = {
         task: taskId,
         ...(origin
@@ -1228,6 +1248,7 @@ export class PlacedCopies {
               project: {
                 origin,
                 ...(prepared?.pushOrigin ? { pushOrigin: prepared.pushOrigin } : {}),
+                ...(login ? { githubLogin: login } : {}),
               },
             }
           : input.repoId

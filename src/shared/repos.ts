@@ -7,6 +7,7 @@ import { decisionCardsSchema } from "./decisionCards";
 import { HERE, PLACE_SAID } from "./deviceNames";
 import { type ForgeKind, hasChangeRequests } from "./forge";
 import { changeRequestHost, serverFactsAt } from "./forgeKinds";
+import { githubLoginSchema } from "./githubLogin";
 import { englishOf, type Said, type SaidPart, said } from "./i18n/said";
 import { placementRequirementsSchema } from "./placement";
 import { repoFileSettingsSchema } from "./projectFiles";
@@ -383,12 +384,19 @@ export const repoPolicyPatchSchema = z
      * an empty setting keeps the host's default branch.
      */
     workingBranch: workingBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' GitHub account (docs/forge.md, "An account for
+     * each project"): the login of the GitHub CLI account this project's
+     * GitHub requests and git use. Null clears it, and an unset project
+     * follows GitHub CLI's active account.
+     */
+    githubLogin: githubLoginSchema.nullable().optional(),
   })
   .strict()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     // i18n-exempt: a tool answer served to the first mate
     message:
-      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, or several",
+      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, githubLogin, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -547,6 +555,12 @@ export const repoViewSchema = z.object({
    * offered onto; absent, the host's default branch.
    */
   workingBranch: workingBranchSchema.optional(),
+  /**
+   * The GitHub CLI account this project's GitHub requests and git use; absent,
+   * GitHub CLI's active account, as before (docs/forge.md, "An account for
+   * each project"). An older home leaves it out.
+   */
+  githubLogin: githubLoginSchema.optional(),
   /**
    * Whether a runbook that is on at the home offers batched pull requests,
    * so the project may newly choose them (`deliveryChoices`); absent from an

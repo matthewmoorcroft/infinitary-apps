@@ -69,6 +69,10 @@ In **Settings → Integrations**, open **Commit identity** on a GitHub or GitLab
 Choose **Use Git’s settings** to keep the default.
 This changes neither your sign-in nor past commits.
 
+If GitHub CLI holds more than one account, such as a work account and a personal one, open a project in **Settings → Projects** and choose its **GitHub account**.
+That project's changes, downloads and git then use that account, and **Commits as** shows a row for each account.
+**Active account**, the default, follows whichever account GitHub CLI has active.
+
 ## Several repositories in one project
 
 A project starts with one repository and can hold more.

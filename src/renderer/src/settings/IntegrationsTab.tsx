@@ -43,6 +43,7 @@ import {
   type ViewMac,
 } from "../devices/viewWords";
 import { integrationEventLabel } from "./automationParts";
+import { AccountIdentities } from "./AccountIdentities";
 import { CommitIdentity } from "./CommitIdentity";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -663,6 +664,7 @@ export function IntegrationsTab() {
                   connection={forge}
                 />
               )}
+              {forge && <AccountIdentities signIn={forge} />}
               {integration.held && (
                 <p className="fm-integrations-renamed" data-integration-held={integration.id}>
                   {m.integrationsMcpHeldDetail()}

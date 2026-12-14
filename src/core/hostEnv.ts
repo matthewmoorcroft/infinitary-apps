@@ -196,7 +196,9 @@ function settingsSearchPath(
  *   Enterprise host), so neither the Mac's keychain helper nor another
  *   program's sign-in ever answers for them under the app (the owner's
  *   "ignore the existing gh sign-in"). Every other host keeps the person's
- *   own helpers; an SSH origin is the person's own agent, untouched. The
+ *   own helpers; an SSH origin is the person's own agent, untouched. Those
+ *   hosts also ask for the repository's path (`credential.useHttpPath`), so
+ *   the helper can answer as the GitHub CLI account a project names. The
  *   hosts are read at each spawn, so a sign-in made since counts.
  *
  * Unset until the composition root names the helper (a unit test's child
@@ -214,11 +216,20 @@ export function configureGitSignIn(config: GitSignInEnv | undefined): void {
   gitSignIn = config;
 }
 
-/** The `GIT_CONFIG_PARAMETERS` entries that empty the credential helpers for the app's hosts. */
+/**
+ * The `GIT_CONFIG_PARAMETERS` entries for the app's hosts: the credential
+ * helpers emptied, and the repository's path kept in what git asks, so the
+ * app's git helper can tell which project is asking and answer with that
+ * project's own GitHub account (`resources/git-askpass`). Without
+ * `useHttpPath` git asks only who the host is.
+ */
 export function gitHelperResetParameters(): string[] {
   const hosts =
     typeof gitSignIn?.hosts === "function" ? gitSignIn.hosts() : (gitSignIn?.hosts ?? []);
-  return hosts.map((host) => `'credential.https://${host}.helper='`);
+  return hosts.flatMap((host) => [
+    `'credential.https://${host}.helper='`,
+    `'credential.https://${host}.useHttpPath=true'`,
+  ]);
 }
 
 /** The git half of every child's environment (see `configureGitSignIn`). */

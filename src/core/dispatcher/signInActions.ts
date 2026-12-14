@@ -111,8 +111,8 @@ export function signInActionHandlers(
       await at(deviceId).forges.cancel();
       return services.forges.view();
     },
-    "inf:forges:commit-identity": async (host, identity, revision, deviceId) => {
-      await at(deviceId).forges.setCommitIdentity(host, identity, revision);
+    "inf:forges:commit-identity": async (host, identity, revision, deviceId, login) => {
+      await at(deviceId).forges.setCommitIdentity(host, identity, revision, login);
       return services.forges.view();
     },
     "inf:forges:sign-out": async (host, deviceId) => {

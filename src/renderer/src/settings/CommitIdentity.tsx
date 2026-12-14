@@ -6,9 +6,12 @@ import { Button, Input } from "../design";
 export function CommitIdentity({
   connection,
   deviceId,
+  login,
 }: {
   connection: Pick<ForgeSignInView, "host" | "commitIdentity" | "identityRevision">;
   deviceId?: string;
+  /** One GitHub CLI account's identity instead of the host's. */
+  login?: string;
 }) {
   const id = useId();
   const saved = connection.commitIdentity;
@@ -24,7 +27,13 @@ export function CommitIdentity({
     setBusy(true);
     setError(false);
     try {
-      await window.infinitary.forges.setCommitIdentity(connection.host, value, revision, deviceId);
+      await window.infinitary.forges.setCommitIdentity(
+        connection.host,
+        value,
+        revision,
+        deviceId,
+        login,
+      );
       setName(value?.name ?? "");
       setEmail(value?.email ?? "");
     } catch {
@@ -34,8 +43,13 @@ export function CommitIdentity({
     }
   };
   return (
-    <details className="fm-connect-aside fm-forges-aside" data-commit-identity={connection.host}>
+    <details
+      className="fm-connect-aside fm-forges-aside"
+      data-commit-identity={connection.host}
+      data-commit-identity-account={login}
+    >
       <summary data-commit-identity-summary="">
+        {login && `${m.settingsForgeAccountCommitsAs({ login })}: `}
         {m.settingsForgeCommitIdentitySummary({
           identity:
             saved === "unreadable"

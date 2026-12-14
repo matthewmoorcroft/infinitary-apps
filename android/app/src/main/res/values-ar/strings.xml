@@ -6546,6 +6546,7 @@
     <string name="settingsFontReading">خط القراءة</string>
     <string name="settingsFontReadingDescription">ما يكتبه الطاقم على البطاقات.</string>
     <string name="settingsFontSameAsApp">مثل خط التطبيق</string>
+    <string name="settingsForgeAccountCommitsAs">الالتزامات باسم (%1$s)</string>
     <string name="settingsForgeBrowserGitlabAdd">إضافة تطبيق جديد</string>
     <string name="settingsForgeBrowserGitlabApplicationId">معرّف التطبيق</string>
     <string name="settingsForgeBrowserGitlabConfidential">سري</string>
@@ -7301,6 +7302,10 @@
     <string name="settingsProjectsFolderPickerFailed">تعذّر فتح منتقي المجلدات. يُرجى المحاولة مجددًا.</string>
     <string name="settingsProjectsFolderSave">حفظ</string>
     <string name="settingsProjectsFolderUseDefault">استخدام الافتراضي</string>
+    <string name="settingsProjectsGithubAccount">حساب GitHub</string>
+    <string name="settingsProjectsGithubAccountActive">الحساب النشط</string>
+    <string name="settingsProjectsGithubAccountDescription">حساب GitHub المسجَّل دخوله الذي يستخدمه هذا المشروع لتغييراته وتنزيلاته وgit. افتراضيًا يستخدم الحساب النشط في تسجيل دخولك إلى GitHub.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (غير مسجَّل الدخول)</string>
     <string name="settingsProjectsGroupNameDescription">يحتفظ مشروعك برمزه %1$s وسجله. ويحتفظ كل مستودع باسمه.</string>
     <string name="settingsProjectsIntro">أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.</string>
     <string name="settingsProjectsLabel">المشاريع</string>

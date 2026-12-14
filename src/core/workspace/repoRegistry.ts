@@ -21,6 +21,7 @@ import {
 import { decisionCardsOf } from "@shared/decisionCards";
 import { type ForgeKind, forgeOf, type KnownForgeHost } from "@shared/forge";
 import { changeRequestHost } from "@shared/forgeKinds";
+import { githubLoginSchema } from "@shared/githubLogin";
 import * as m from "@shared/i18n/messages.generated";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
@@ -162,6 +163,7 @@ type Row = {
   file_settings_json?: string | null;
   review_gate_json?: string | null;
   working_branch?: string | null;
+  github_login?: string | null;
 };
 
 /** Where a new repository goes: a task key of its own, or the existing project it joins by key. */
@@ -171,7 +173,7 @@ type Into = { key?: string | undefined; project?: string | undefined };
 const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
 const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch, github_login";
 
 function fromRow(
   row: Row,
@@ -213,6 +215,9 @@ function fromRow(
     ...(row.review_gate_json ? reviewGateOf(row.review_gate_json) : {}),
     decisionCards: decisionCardsOf(row.decision_cards),
     ...(row.working_branch ? { workingBranch: row.working_branch } : {}),
+    ...(row.github_login && githubLoginSchema.safeParse(row.github_login).success
+      ? { githubLogin: row.github_login }
+      : {}),
   };
 }
 
@@ -363,6 +368,8 @@ export class RepoRegistry {
   private readonly projects: ProjectStore;
   private readonly costLimits: CostLimitStore;
   /** Who hears a project's Runs on change (`onRunsOn`). */
+  private readonly changeListeners = new Set<() => void>();
+  private chooseGithubLogin: ((origin: string) => Promise<string | undefined>) | undefined;
   private readonly runsOnListeners = new Set<(repo: RepoView) => void>();
   private readonly addressListeners = new Set<(former: RepoView, origin: string | null) => void>();
   /** Who hears a project's line of approved changes or its open batch change (`onBatch`). */
@@ -952,6 +959,11 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
             .run(changes.workingBranch, id);
+        if (changes.githubLogin !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET github_login = ? WHERE id = ?")
+            .run(changes.githubLogin, id);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);
@@ -966,6 +978,7 @@ export class RepoRegistry {
     const next = this.get(id) as RepoView;
     if (next.runsOn !== repo.runsOn)
       for (const listener of [...this.runsOnListeners]) listener(next);
+    this.notifyChanged();
     return next;
   }
 
@@ -1278,6 +1291,7 @@ export class RepoRegistry {
       if (left.length === 1 && left[0]) this.projects.renameForRepo(left[0].id, left[0].name);
     });
     drop();
+    this.notifyChanged();
   }
 
   /**
@@ -1349,6 +1363,7 @@ export class RepoRegistry {
     if (existing) return { repo: fromRow(existing), created: false };
     const place = this.placeOf(into);
     const parent = this.newProjectParent();
+    const githubLogin = await this.chooseGithubLogin?.(origin);
     const left = await this.leftFolder(name ?? nameFromOrigin(origin), parent, origin);
     if (left) {
       const index = join(this.fleetRoot, left.name);
@@ -1360,6 +1375,7 @@ export class RepoRegistry {
         setupKind: "clone",
         origin: left.origin,
         delivery: "direct-pr",
+        ...(githubLogin ? { githubLogin } : {}),
         ...place,
       });
       return {
@@ -1381,6 +1397,7 @@ export class RepoRegistry {
       setupKind: "clone",
       origin,
       delivery: "direct-pr",
+      ...(githubLogin ? { githubLogin } : {}),
       ...place,
     });
     return { repo, created: true, ...(createdInitialCommit ? { createdInitialCommit } : {}) };
@@ -1547,7 +1564,9 @@ export class RepoRegistry {
   /** `insert`, once the SSH config's host for the origin's alias is read. */
   private async insertReading(spec: Parameters<RepoRegistry["insert"]>[0]): Promise<RepoView> {
     await this.options.readSshHosts?.([spec.origin]);
-    return this.insert(spec);
+    const githubLogin =
+      spec.githubLogin ?? (spec.origin ? await this.chooseGithubLogin?.(spec.origin) : undefined);
+    return this.insert({ ...spec, ...(githubLogin ? { githubLogin } : {}) });
   }
 
   private insert(spec: {
@@ -1561,14 +1580,47 @@ export class RepoRegistry {
     projectKey?: string | undefined;
     /** The existing project it joins, by id, checked joinable. */
     project?: string | undefined;
+    /** The GitHub CLI account that reads it, when the person has several. */
+    githubLogin?: string | undefined;
   }): RepoView {
-    const repo = saveNewRepo(
+    const { githubLogin, ...row } = spec;
+    const saved = saveNewRepo(
       this.db,
-      { ...spec, id: randomUUID().slice(0, 8) },
+      { ...row, id: randomUUID().slice(0, 8) },
       this.options.knownHosts?.() ?? [],
     );
+    if (githubLogin && githubLoginSchema.safeParse(githubLogin).success)
+      this.db
+        // i18n-exempt: SQL, never shown
+        .prepare("UPDATE repos SET github_login = ? WHERE id = ?")
+        .run(githubLogin, saved.id);
+    const repo = githubLogin ? (this.get(saved.id) ?? saved) : saved;
     this.projection?.delete(repo.id);
+    this.notifyChanged();
     return repo;
+  }
+
+  /**
+   * Names how a new project's GitHub CLI account is chosen: the account that
+   * can read its address, answered before a project is cloned so the clone
+   * itself runs as that account (`docs/forge.md`, "An account for each
+   * project"). Undefined where the choice does not apply: one account,
+   * another sign-in or another host.
+   */
+  chooseGithubLoginWith(choose: (origin: string) => Promise<string | undefined>): void {
+    this.chooseGithubLogin = choose;
+  }
+
+  /** Hears every change to the list of projects or a project's settings, after it is written. */
+  onChanged(listener: () => void): () => void {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
+  private notifyChanged(): void {
+    for (const listener of [...this.changeListeners]) listener();
   }
 
   /** Seed history for worktrees without including or consuming the person's staged files. */

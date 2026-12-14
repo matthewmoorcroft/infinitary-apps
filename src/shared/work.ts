@@ -11,6 +11,7 @@ import {
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { githubLoginSchema } from "./githubLogin";
 import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
@@ -1360,6 +1361,8 @@ export const workOrders = {
         .object({
           origin: z.string().min(1).max(4096),
           pushOrigin: z.string().min(1).max(4096).optional(),
+          /** The GitHub CLI account the project names, for this computer's own GitHub CLI to act as (`project-github-login.md`). */
+          githubLogin: githubLoginSchema.optional(),
         })
         .optional(),
       /** Use another task's local repository at this commit, without cloning or fetching. */
@@ -1759,6 +1762,7 @@ export const workOrders = {
           z.object({
             origin: z.string().min(1).max(4096),
             pushOrigin: z.string().min(1).max(4096).optional(),
+            githubLogin: githubLoginSchema.optional(),
           }),
           z.object({
             local: z.string().min(1).max(64),

@@ -6037,6 +6037,10 @@
               "minLength": 1,
               "maxLength": 250
             },
+            "githubLogin": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+            },
             "batchesOffered": {
               "type": "boolean"
             },
@@ -8555,6 +8559,10 @@
                 "minLength": 1,
                 "maxLength": 250
               },
+              "githubLogin": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+              },
               "batchesOffered": {
                 "type": "boolean"
               },
@@ -9177,6 +9185,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 250
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "githubLogin": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
                   },
                   {
                     "type": "null"
@@ -11442,6 +11461,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 250
+          },
+          "githubLogin": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
           },
           "batchesOffered": {
             "type": "boolean"
@@ -13848,6 +13871,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 250
+          },
+          "githubLogin": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
           },
           "batchesOffered": {
             "type": "boolean"
@@ -26481,6 +26508,10 @@
             "minLength": 1,
             "maxLength": 250
           },
+          "githubLogin": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+          },
           "batchesOffered": {
             "type": "boolean"
           },
@@ -27329,6 +27360,73 @@
                                 "type": "string",
                                 "minLength": 64,
                                 "maxLength": 64
+                              },
+                              "accounts": {
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "login": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "state": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ok",
+                                        "needs_reauth",
+                                        "unavailable",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "active": {
+                                      "type": "boolean"
+                                    },
+                                    "commitIdentity": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "name": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200,
+                                              "pattern": "^[^<>\\p{Cc}]+$"
+                                            },
+                                            "email": {
+                                              "type": "string",
+                                              "maxLength": 254,
+                                              "format": "email",
+                                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                                            }
+                                          },
+                                          "required": [
+                                            "name",
+                                            "email"
+                                          ]
+                                        },
+                                        {
+                                          "type": "string",
+                                          "const": "unreadable"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "identityRevision": {
+                                      "type": "string",
+                                      "minLength": 64,
+                                      "maxLength": 64
+                                    }
+                                  },
+                                  "required": [
+                                    "login",
+                                    "state"
+                                  ]
+                                }
                               },
                               "since": {
                                 "type": "integer",
@@ -51372,6 +51470,73 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "accounts": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "login": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "ok",
+                          "needs_reauth",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "commitIdentity": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "pattern": "^[^<>\\p{Cc}]+$"
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 254,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "email"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "unreadable"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "identityRevision": {
+                        "type": "string",
+                        "minLength": 64,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "login",
+                      "state"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -52143,6 +52308,73 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "accounts": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "login": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "ok",
+                          "needs_reauth",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "commitIdentity": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "pattern": "^[^<>\\p{Cc}]+$"
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 254,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "email"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "unreadable"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "identityRevision": {
+                        "type": "string",
+                        "minLength": 64,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "login",
+                      "state"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -52361,11 +52593,15 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
           }
         ],
         "items": false,
         "minItems": 3,
-        "maxItems": 4
+        "maxItems": 5
       },
       "response": {
         "type": "object",
@@ -52483,6 +52719,73 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "accounts": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "login": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "ok",
+                          "needs_reauth",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "commitIdentity": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "pattern": "^[^<>\\p{Cc}]+$"
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 254,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "email"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "unreadable"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "identityRevision": {
+                        "type": "string",
+                        "minLength": 64,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "login",
+                      "state"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -52789,6 +53092,73 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "accounts": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "login": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "ok",
+                          "needs_reauth",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "commitIdentity": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "pattern": "^[^<>\\p{Cc}]+$"
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 254,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "email"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "unreadable"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "identityRevision": {
+                        "type": "string",
+                        "minLength": 64,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "login",
+                      "state"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -151817,6 +152187,75 @@
                           "minLength": 64,
                           "maxLength": 64
                         },
+                        "accounts": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "login": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "ok",
+                                  "needs_reauth",
+                                  "unavailable",
+                                  "unknown"
+                                ]
+                              },
+                              "active": {
+                                "type": "boolean"
+                              },
+                              "commitIdentity": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200,
+                                        "pattern": "^[^<>\\p{Cc}]+$"
+                                      },
+                                      "email": {
+                                        "type": "string",
+                                        "maxLength": 254,
+                                        "format": "email",
+                                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "email"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "unreadable"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "identityRevision": {
+                                "type": "string",
+                                "minLength": 64,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "login",
+                              "state"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
                         "since": {
                           "type": "integer",
                           "minimum": 0,
@@ -167979,6 +168418,73 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "accounts": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "login": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "ok",
+                          "needs_reauth",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "commitIdentity": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "pattern": "^[^<>\\p{Cc}]+$"
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 254,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "email"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "unreadable"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "identityRevision": {
+                        "type": "string",
+                        "minLength": 64,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "login",
+                      "state"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -172173,6 +172679,73 @@
                                 "minLength": 64,
                                 "maxLength": 64
                               },
+                              "accounts": {
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "login": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "state": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ok",
+                                        "needs_reauth",
+                                        "unavailable",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "active": {
+                                      "type": "boolean"
+                                    },
+                                    "commitIdentity": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "name": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200,
+                                              "pattern": "^[^<>\\p{Cc}]+$"
+                                            },
+                                            "email": {
+                                              "type": "string",
+                                              "maxLength": 254,
+                                              "format": "email",
+                                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                                            }
+                                          },
+                                          "required": [
+                                            "name",
+                                            "email"
+                                          ]
+                                        },
+                                        {
+                                          "type": "string",
+                                          "const": "unreadable"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "identityRevision": {
+                                      "type": "string",
+                                      "minLength": 64,
+                                      "maxLength": 64
+                                    }
+                                  },
+                                  "required": [
+                                    "login",
+                                    "state"
+                                  ]
+                                }
+                              },
                               "since": {
                                 "type": "integer",
                                 "minimum": 0,
@@ -174558,6 +175131,75 @@
                                 "type": "string",
                                 "minLength": 64,
                                 "maxLength": 64
+                              },
+                              "accounts": {
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "login": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "state": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ok",
+                                        "needs_reauth",
+                                        "unavailable",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "active": {
+                                      "type": "boolean"
+                                    },
+                                    "commitIdentity": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "name": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200,
+                                              "pattern": "^[^<>\\p{Cc}]+$"
+                                            },
+                                            "email": {
+                                              "type": "string",
+                                              "maxLength": 254,
+                                              "format": "email",
+                                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                                            }
+                                          },
+                                          "required": [
+                                            "name",
+                                            "email"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "string",
+                                          "const": "unreadable"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "identityRevision": {
+                                      "type": "string",
+                                      "minLength": 64,
+                                      "maxLength": 64
+                                    }
+                                  },
+                                  "required": [
+                                    "login",
+                                    "state"
+                                  ],
+                                  "additionalProperties": false
+                                }
                               },
                               "since": {
                                 "type": "integer",
@@ -178002,6 +178644,10 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 4096
+                    },
+                    "githubLogin": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
                     }
                   },
                   "required": [
@@ -179377,6 +180023,10 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 4096
+                        },
+                        "githubLogin": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
                         }
                       },
                       "required": [
@@ -180185,6 +180835,75 @@
                         "type": "string",
                         "minLength": 64,
                         "maxLength": 64
+                      },
+                      "accounts": {
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "login": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "ok",
+                                "needs_reauth",
+                                "unavailable",
+                                "unknown"
+                              ]
+                            },
+                            "active": {
+                              "type": "boolean"
+                            },
+                            "commitIdentity": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200,
+                                      "pattern": "^[^<>\\p{Cc}]+$"
+                                    },
+                                    "email": {
+                                      "type": "string",
+                                      "maxLength": 254,
+                                      "format": "email",
+                                      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "email"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "unreadable"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "identityRevision": {
+                              "type": "string",
+                              "minLength": 64,
+                              "maxLength": 64
+                            }
+                          },
+                          "required": [
+                            "login",
+                            "state"
+                          ],
+                          "additionalProperties": false
+                        }
                       },
                       "since": {
                         "type": "integer",
@@ -181470,11 +182189,15 @@
               "type": "string",
               "minLength": 64,
               "maxLength": 64
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
             }
           ],
           "items": false,
           "minItems": 3,
-          "maxItems": 3
+          "maxItems": 4
         },
         "response": {
           "type": "object",

@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "6c6452e7d2e1708f"
+    "fb79ce97bd9843eb"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -95,6 +95,10 @@ Bitbucket 프로젝트에서도 GitHub, GitLab처럼 선원들이 프로젝트�
 **설정 → 통합**에서 GitHub 또는 GitLab 연결의 **커밋 작성자 정보**를 열어 새 작업 커밋에 사용할 이름과 이메일을 설정하세요.
 기본값을 유지하려면 **Git 설정 사용**을 선택하세요.
 로그인이나 이전 커밋은 변경되지 않습니다.
+
+GitHub CLI에 업무용과 개인용처럼 계정이 둘 이상 있다면 **설정 → 프로젝트**에서 프로젝트를 열고 **GitHub 계정**을 고르세요.
+그러면 그 프로젝트의 변경 사항, 다운로드, git이 그 계정을 사용하고, **커밋 작성자**에는 계정마다 한 줄이 표시돼요.
+기본값인 **활성 계정**은 GitHub CLI에서 활성 상태인 계정을 따라가요.
 
 ## 한 프로젝트의 여러 저장소 {#several-repositories-in-one-project}
 

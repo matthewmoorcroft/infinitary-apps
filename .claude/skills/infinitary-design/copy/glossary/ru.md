@@ -112,6 +112,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Full access | Полный доступ | a Crew actions mode |
 | gate (what work passes before it merges) | контроль | Kept apart from "проверки" and "ревью". |
 | General (Settings section) | Основные | As macOS Russian names its General settings. |
+| GitHub account (a project's setting) / Active account | Аккаунт GitHub / Активный аккаунт | |
 | Group Policy (Windows) | групповая политика | Windows' own Russian word. |
 | harness (the program the crew runs in, which enforces its rules) | среда выполнения | "Infinitary — собственная среда выполнения". |
 | header (a request header) | заголовок | Only in the custom API form and the usage reporting form. |

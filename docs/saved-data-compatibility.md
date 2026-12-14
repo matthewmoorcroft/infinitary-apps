@@ -451,6 +451,15 @@ A working branch a repository's own settings file sets lays over the column and 
 Dropping the column reverses it.
 An older build refuses the profile on its migration history ("Before services start").
 
+## A project's GitHub account
+
+`repos.github_login` stores the GitHub CLI account a GitHub project uses (`docs/forge.md`, "An account for each project").
+Null on every existing project, which follows GitHub CLI's active account.
+`RepoRegistry` is the only writer; `RepoView.githubLogin` reads it.
+Beside it, each GitHub CLI host's `forges/<host>/` folder gains `project-logins` (the lines the git helper reads) and `accounts/<login>/commit-identity.json`; `ForgeSignInStore` is their only writer, and a build that does not know them ignores both.
+Dropping the column and the two files reverses it.
+An older build refuses the profile on its migration history ("Before services start").
+
 ## A task's conversations
 
 `task_execution.conversations_json` keeps a task's conversations once its approved builder rested: the builder's and the newest repair's resume token, level and version, which one worked last and what the next open is for (`ConversationLane`, `docs/forge.md` "A repair of an approved change").

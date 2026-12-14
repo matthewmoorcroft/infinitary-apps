@@ -102,6 +102,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | forget (a computer, on the phone) | Quên | Pairs with "Rời khỏi" for Leave. |
 | Full access | Toàn quyền | a Crew actions mode |
 | gate (the checks work passes before it merges) | cổng kiểm duyệt | Kept apart from "các kiểm tra" (the checks). |
+| GitHub account (a project's setting) / Active account | Tài khoản GitHub / Tài khoản đang dùng | |
 | Group Policy (Windows) | Chính sách Nhóm | |
 | harness (the program the crew runs in, which enforces its rules) | môi trường chạy | "Infinitary là môi trường chạy của riêng nó". |
 | header (a request's) | tiêu đề (header) | |

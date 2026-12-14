@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "6c6452e7d2e1708f"
+    "fb79ce97bd9843eb"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -95,6 +95,10 @@ Bitbucket 项目也可以选择批量拉取请求，它的合并遵循它的主�
 在**设置 → 集成**中，打开 GitHub 或 GitLab 连接的**提交身份**，为新的任务提交设置姓名和电子邮箱。
 选择**使用 Git 设置**可保留默认行为。
 这不会更改登录信息或以前的提交。
+
+如果 GitHub CLI 里有不止一个账号，比如一个工作账号和一个个人账号，请在 **设置 → 项目** 中打开项目，选择它的 **GitHub 账号**。
+该项目的变更、下载和 git 之后都会使用这个账号，**提交身份** 会为每个账号显示一行。
+默认的 **当前活跃账号** 会跟随 GitHub CLI 中当前活跃的账号。
 
 ## 一个项目中的多个仓库 {#several-repositories-in-one-project}
 

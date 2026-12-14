@@ -48,6 +48,11 @@ export type ForgeLocation = {
   name?: string;
   /** The repository's working folder on this Mac: where git runs for it. */
   dir: string;
+  /**
+   * The GitHub CLI account the project's requests are made as; absent, the
+   * host's own sign-in (`docs/forge.md`, "An account for each project").
+   */
+  login?: string;
   /** A verified fork that supplies task branches while requests target this location. */
   source?: { id: number; fullName: string };
 };

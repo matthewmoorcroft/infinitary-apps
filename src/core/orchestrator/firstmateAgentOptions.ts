@@ -158,9 +158,11 @@ export type FirstmateAgentOptions = {
     /**
      * The app's sign-in for a host (PR 1.3): the context's `lives` fact.
      * Undefined where the host offers no sign-in, null where none is on file.
+     * `login` is the GitHub CLI account the project names, when it does.
      */
     signInOn: (
       host: string,
+      login?: string,
     ) => { name: string; login: string | null; state: ForgeSignInState } | null | undefined;
   };
   /**

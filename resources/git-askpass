@@ -14,13 +14,21 @@
 # program's path instead of a token: the helper asks that program for the
 # host's token (gh auth token --hostname <host>) each time git asks.
 #
+# A project may name the GitHub CLI account that owns it: the app writes
+# one "owner/repo login" line per such project to
+# $dir/<host>/project-logins, and git (told credential.useHttpPath) puts the
+# repository's path in the address it asks about, so the helper finds the
+# project's login and asks the program for that account's token
+# (--user <login>). A repository no line names gets the active account, as
+# before.
+#
 # The user name is the host's own: the file's "gitUser" where the sign-in
 # names one (a host on the person's own server), else GitHub's
 # x-access-token.
 #
 # Git asks twice, with the address in quotes:
-#   Username for 'https://github.com':
-#   Password for 'https://x-access-token@github.com':
+#   Username for 'https://github.com/owner/repo.git':
+#   Password for 'https://x-access-token@github.com/owner/repo.git':
 
 prompt=$1
 dir=${INFINITARY_GIT_SIGNIN_DIR:-${FM3000_GIT_SIGNIN_DIR:-}}
@@ -41,6 +49,21 @@ case $host in
   '' | .* | *..* | *[!a-z0-9.-]*) exit 1 ;;
 esac
 
+rest=${url#https://}
+case $rest in
+  */*) repopath=${rest#*/} ;;
+  *) repopath= ;;
+esac
+owner=${repopath%%/*}
+name=${repopath#*/}
+case $repopath in
+  */*) ;;
+  *) name= ;;
+esac
+name=${name%%/*}
+name=${name%%\?*}
+name=${name%.git}
+
 file=$dir/$host/sign-in.json
 [ -f "$file" ] || exit 1
 way=$(sed -n 's/.*"way":"\([^"\\]*\)".*/\1/p' "$file" | head -n 1)
@@ -52,7 +75,20 @@ if [ "$way" = cli ]; then
     *) exit 1 ;;
   esac
   [ -x "$program" ] || exit 1
-  token=$("$program" auth token --hostname "$host" 2>/dev/null | head -n 1)
+  login=
+  logins=$dir/$host/project-logins
+  if [ -n "$owner" ] && [ -n "$name" ] && [ -f "$logins" ]; then
+    key=$(printf '%s/%s' "$owner" "$name" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')
+    login=$(awk -v k="$key" '$1 == k { print $2; exit }' "$logins")
+    case $login in
+      *[!A-Za-z0-9_-]*) exit 1 ;;
+    esac
+  fi
+  if [ -n "$login" ]; then
+    token=$("$program" auth token --hostname "$host" --user "$login" 2>/dev/null | head -n 1)
+  else
+    token=$("$program" auth token --hostname "$host" 2>/dev/null | head -n 1)
+  fi
 else
   token=$(sed -n 's/.*"token":"\([^"\\]*\)".*/\1/p' "$file" | head -n 1)
 fi

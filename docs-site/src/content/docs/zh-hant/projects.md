@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "6c6452e7d2e1708f"
+    "fb79ce97bd9843eb"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -95,6 +95,10 @@ Bitbucket 專案也可以選擇批次 pull request，它的合併會遵循它在
 在**設定 → 整合**中，開啟 GitHub 或 GitLab 連線的**提交身分**，設定新任務提交所使用的姓名和電子郵件。
 選擇**使用 Git 設定**即可保留預設行為。
 這不會變更登入資訊或先前的提交。
+
+如果 GitHub CLI 裡有不只一個帳號，例如一個工作帳號和一個個人帳號，請在 **設定 → 專案** 中打開專案，選擇它的 **GitHub 帳號**。
+該專案的變更、下載和 git 之後都會使用這個帳號，**提交身分** 會為每個帳號顯示一行。
+預設的 **目前使用中的帳號** 會跟隨 GitHub CLI 中目前使用中的帳號。
 
 ## 一個專案裡的多個存放庫 {#several-repositories-in-one-project}
 

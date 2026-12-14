@@ -4952,6 +4952,7 @@
 "settingsFontReading" = "Leseschrift";
 "settingsFontReadingDescription" = "Was die Crew auf Karten schreibt.";
 "settingsFontSameAsApp" = "Wie die App-Schrift";
+"settingsForgeAccountCommitsAs" = "Commits als (%1$@)";
 "settingsForgeBrowserGitlabAdd" = "Neue Anwendung hinzufügen";
 "settingsForgeBrowserGitlabApplicationId" = "Anwendungs-ID";
 "settingsForgeBrowserGitlabConfidential" = "Vertraulich";
@@ -5595,6 +5596,10 @@
 "settingsProjectsFolderPickerFailed" = "Die Ordnerauswahl konnte nicht geöffnet werden. Bitte versuch es erneut.";
 "settingsProjectsFolderSave" = "Speichern";
 "settingsProjectsFolderUseDefault" = "Standard verwenden";
+"settingsProjectsGithubAccount" = "GitHub-Konto";
+"settingsProjectsGithubAccountActive" = "Aktives Konto";
+"settingsProjectsGithubAccountDescription" = "Das angemeldete GitHub-Konto, das dieses Projekt für seine Änderungen, Downloads und Git verwendet. Standardmäßig wird das Konto verwendet, das in deiner GitHub-Anmeldung aktiv ist.";
+"settingsProjectsGithubAccountMissing" = "%1$@ (nicht angemeldet)";
 "settingsProjectsGroupNameDescription" = "Dein Projekt behält sein Kürzel %1$@ und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.";
 "settingsProjectsIntro" = "Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.";
 "settingsProjectsLabel" = "Projekte";

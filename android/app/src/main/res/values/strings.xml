@@ -5750,6 +5750,7 @@
     <string name="settingsFontReading">Reading font</string>
     <string name="settingsFontReadingDescription">What the crew writes on cards.</string>
     <string name="settingsFontSameAsApp">Same as the app font</string>
+    <string name="settingsForgeAccountCommitsAs">Commits as (%1$s)</string>
     <string name="settingsForgeBrowserGitlabAdd">Add new application</string>
     <string name="settingsForgeBrowserGitlabApplicationId">Application ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidential</string>
@@ -6449,6 +6450,10 @@
     <string name="settingsProjectsFolderPickerFailed">Could not open the folder picker. Please try again.</string>
     <string name="settingsProjectsFolderSave">Save</string>
     <string name="settingsProjectsFolderUseDefault">Use default</string>
+    <string name="settingsProjectsGithubAccount">GitHub account</string>
+    <string name="settingsProjectsGithubAccountActive">Active account</string>
+    <string name="settingsProjectsGithubAccountDescription">The signed-in GitHub account this project uses for its changes, downloads and git. By default it uses whichever account is active in your GitHub sign-in.</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s (not signed in)</string>
     <string name="settingsProjectsGroupNameDescription">Your project keeps its key %1$s and its history. Each repository keeps its own name.</string>
     <string name="settingsProjectsIntro">Add a project here or ask your first mate, and open one to change how it works. A row says only what is set differently from a new project, which is offered as pull requests where it lives, waits for your word before merging, takes Default rigor and runs on a computer chosen automatically.</string>
     <string name="settingsProjectsLabel">Projects</string>

@@ -5551,6 +5551,7 @@
     <string name="settingsFontReading">阅读字体</string>
     <string name="settingsFontReadingDescription">船员在卡片上写的内容。</string>
     <string name="settingsFontSameAsApp">与应用字体相同</string>
+    <string name="settingsForgeAccountCommitsAs">提交身份（%1$s）</string>
     <string name="settingsForgeBrowserGitlabAdd">添加新应用</string>
     <string name="settingsForgeBrowserGitlabApplicationId">应用程序 ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">机密</string>
@@ -6236,6 +6237,10 @@
     <string name="settingsProjectsFolderPickerFailed">无法打开文件夹选择器。请重试。</string>
     <string name="settingsProjectsFolderSave">保存</string>
     <string name="settingsProjectsFolderUseDefault">使用默认</string>
+    <string name="settingsProjectsGithubAccount">GitHub 账号</string>
+    <string name="settingsProjectsGithubAccountActive">当前活跃账号</string>
+    <string name="settingsProjectsGithubAccountDescription">此项目的变更、下载和 git 所用的已登录 GitHub 账号。默认使用你的 GitHub 登录中当前活跃的账号。</string>
+    <string name="settingsProjectsGithubAccountMissing">%1$s（未登录）</string>
     <string name="settingsProjectsGroupNameDescription">你的项目会保留它的任务编号前缀 %1$s 和历史。每个仓库保留自己的名称。</string>
     <string name="settingsProjectsIntro">在这里添加项目或询问你的大副，打开一个项目即可更改它的工作方式。每一行只显示与新项目不同的设置；新项目默认在项目托管处以拉取请求提交、合并前等你确认、使用默认把关，并在自动选择的电脑上运行。</string>
     <string name="settingsProjectsLabel">项目</string>

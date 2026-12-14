@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "6c6452e7d2e1708f"
+    "fb79ce97bd9843eb"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -95,6 +95,10 @@ O trabalho que precisa dele espera até você fazer isso.
 Em **Configurações → Integrações**, abra **Identidade dos commits** em uma conexão do GitHub ou GitLab para definir o nome e o e-mail dos novos commits de tarefas.
 Escolha **Usar as configurações do Git** para manter o padrão.
 Isso não altera seu login nem os commits anteriores.
+
+Se o GitHub CLI tiver mais de uma conta, como uma de trabalho e uma pessoal, abra um projeto em **Ajustes → Projetos** e escolha a **Conta do GitHub** dele.
+As alterações, os downloads e o git desse projeto passam a usar essa conta, e **Commits como** mostra uma linha para cada conta.
+**Conta ativa**, o padrão, segue a conta que estiver ativa no GitHub CLI.
 
 ## Vários repositórios em um projeto {#several-repositories-in-one-project}
 
