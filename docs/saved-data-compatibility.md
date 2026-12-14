@@ -453,12 +453,15 @@ An older build refuses the profile on its migration history ("Before services st
 
 ## A project's GitHub account
 
-`repos.github_login` stores the GitHub CLI account a GitHub project uses (`docs/forge.md`, "An account for each project").
-Null on every existing project, which follows GitHub CLI's active account.
-`RepoRegistry` is the only writer; `RepoView.githubLogin` reads it.
+This change is carried on a fork that takes every upstream release by merge, so it adds no numbered migration: a migration's number is its place in the list, and a fork migration would take the number of the next upstream one, which the fork's data would then skip for good.
+The table `project_github_accounts` (`repo_id`, `login`) stores the GitHub CLI account a GitHub project uses (`docs/forge.md`, "An account for each project"); a project with no row follows GitHub CLI's active account.
+`RepoRegistry` creates the table when it is missing, is its only writer and deletes a project's row with the project; `RepoView.githubLogin` reads it, and no published view does.
 Beside it, each GitHub CLI host's `forges/<host>/` folder gains `project-logins` (the lines the git helper reads) and `accounts/<login>/commit-identity.json`; `ForgeSignInStore` is their only writer, and a build that does not know them ignores both.
-Dropping the column and the two files reverses it.
-An older build refuses the profile on its migration history ("Before services start").
+Dropping the table and the two files reverses it, and a build without the change opens the profile as it is.
+
+An earlier build of the fork added `repos.github_login` as migration 175, a number upstream's own 175 also uses.
+Before the saved-data check, the start finds that column, copies `firstmate.db` to `firstmate-before-project-account-move.db` beside it, moves each saved account into `project_github_accounts`, drops the column and deletes record 175 (`retireForkAccountMigration`), so upstream's 175 and every later migration run at their own numbers.
+Only that build added the column, so a database without it is left as it is, whatever it records.
 
 ## A task's conversations
 

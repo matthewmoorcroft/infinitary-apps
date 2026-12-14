@@ -325,7 +325,7 @@ It is a third way inside the one sign-in store, so everything above `ForgeSignIn
 ## An account for each project
 
 GitHub CLI can hold several accounts on one host, such as a work account and a personal one, and only one is active.
-A GitHub project can name which of them it uses (`repos.github_login`, Settings → Projects → GitHub account, `RepoView.githubLogin`); empty keeps today's behavior, GitHub CLI's active account.
+A GitHub project can name which of them it uses (`project_github_accounts`, Settings → Projects → GitHub account, `RepoView.githubLogin`); empty keeps today's behavior, GitHub CLI's active account.
 Only a GitHub CLI sign-in chooses: a sign-in made in the browser, with a key or on another host kind answers for the one person it holds, and the row is not offered.
 The row appears when GitHub CLI holds two or more accounts for the project's host, or the project already names one.
 
