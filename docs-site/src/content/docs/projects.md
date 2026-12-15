@@ -65,12 +65,12 @@ Your sign-in stays on this computer.
 If a sign-in stops working, a card asks you to sign in again.
 Work that needs it waits until you do.
 
-In **Settings → Integrations**, open **Commit identity** on a GitHub or GitLab connection to set the name and email for new task commits.
+In **Settings → Integrations**, press **Change** on **Commits as**, under a sign-in in a computer's group, to set the name and email for new task commits on that computer.
 Choose **Use Git’s settings** to keep the default.
 This changes neither your sign-in nor past commits.
 
 If GitHub CLI holds more than one account, such as a work account and a personal one, open a project in **Settings → Projects** and choose its **GitHub account**.
-That project's changes, downloads and git then use that account, and **Commit identity** shows a row for each account.
+That project's changes, downloads and git then use that account, and **Commits as** shows a row for each account.
 **Active account**, the default, follows whichever account GitHub CLI has active.
 A project added while several accounts are signed in starts on the first account that can read it.
 

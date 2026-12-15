@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "3d755a33080caa50"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -62,7 +62,7 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 
 ## الصور التي يصنعها طاقمك {#pictures-your-crew-makes}
 
-عندما يصنع فرد الطاقم صورة، يغادر طلبه والصور المرجعية التي يسمّيها إلى OpenAI عبر باقتك في Codex، وتعود الصورة.
+عندما يصنع فرد الطاقم صورة، يغادر طلبه والصور المرجعية التي يسمّيها إلى OpenAI عبر باقتك في Codex أو إلى xAI عبر اشتراكك في Grok، وتعود الصورة.
 لا يذهب معها أي شيء آخر من مشروعك.
 أوقف **إنشاء الصور** في الإعدادات ← **الذكاء** فلا يذهب شيء.
 راجع [إنشاء الصور](/ar/subscriptions-and-quota/#image-generation).
