@@ -1,5 +1,6 @@
 import { type AppDatabase, openInMemoryDatabase } from "@core/storage/db";
 import { KnowledgeStore } from "@core/storage/knowledgeStore";
+import { ensureProjectGithubAccounts } from "@core/storage/projectGithubAccounts";
 import { createUsageDays } from "@core/storage/usageDays";
 import { BOUNDED_TABLES, WALKS } from "./statementWalks";
 
@@ -34,6 +35,9 @@ export function planners(): Planner[] {
   // The usage ledger's daily totals are made by their first read, not a
   // migration (usageDays.ts), so the planner makes them to plan their reads.
   createUsageDays(record);
+  // A project's GitHub account table is made by the project registry, not a
+  // migration (projectGithubAccounts.ts), so the planner makes it to plan its reads.
+  ensureProjectGithubAccounts(record);
   cached = [plannerFor(record), plannerFor(knowledge.db)];
   return cached;
 }
