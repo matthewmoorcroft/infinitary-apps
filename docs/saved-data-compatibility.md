@@ -18,6 +18,7 @@ The migration history guard refuses a build that predates the new column before 
 ## Before services start
 
 `createServices` first calls `assertSavedDataCompatible` in `src/core/storage/db.ts`, before overflow initialization, shell probes, account vault warming, database writes, launch/crash counters, agents or derived views.
+One step runs before it: `retireForkAccountMigration` takes back this fork's earlier migration 175, after a full copy, so the guard reads the history upstream's migrations expect ("A project's GitHub account").
 `openDatabase` also guards its own writable boundary, protecting other callers.
 `createServices` opens through `openCheckedDatabase`, which skips that second guard: nothing writes the folder between its first check and the open, so a start reads the history once.
 
@@ -460,8 +461,8 @@ Beside it, each GitHub CLI host's `forges/<host>/` folder gains `project-logins`
 Dropping the table and the two files reverses it, and a build without the change opens the profile as it is.
 
 An earlier build of the fork added `repos.github_login` as migration 175, a number upstream's own 175 also uses.
-Before the saved-data check, the start finds that column, copies `firstmate.db` to `firstmate-before-project-account-move.db` beside it, moves each saved account into `project_github_accounts`, drops the column and deletes record 175 (`retireForkAccountMigration`), so upstream's 175 and every later migration run at their own numbers.
-Only that build added the column, so a database without it is left as it is, whatever it records.
+Before the saved-data check, the start finds that column with a history ending at 175, copies `firstmate.db` to `firstmate-before-project-account-move.db` beside it, moves each saved account into `project_github_accounts`, drops the column and deletes record 175 (`retireForkAccountMigration`), so upstream's 175 and every later migration run at their own numbers.
+That build knew no migration past 175, so any other database is left as it is, including one where a later upstream release adds a column of that name.
 
 ## A task's conversations
 

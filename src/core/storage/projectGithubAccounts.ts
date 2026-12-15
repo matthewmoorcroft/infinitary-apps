@@ -67,22 +67,30 @@ export const RETIREMENT_COPY = "firstmate-before-project-account-move.db";
  * 175, so the next numbered migration this build or a later one knows runs
  * at 175 as upstream wrote it.
  *
- * Only that build ever added `repos.github_login`, so the column is the sign
- * the record is the fork's: a database without it is left untouched,
- * whatever it records. It runs where the start holds the app's
- * single-instance lock, before any service opens the database.
+ * That build added `repos.github_login` and knew no migration past 175, so
+ * the column together with a history ending at 175 is the sign the record
+ * is the fork's. Any other database is left untouched, including one where
+ * a later upstream release adds a column of that name and records more than
+ * 175. It runs where the start holds the app's single-instance lock, before
+ * any service opens the database.
  */
 export function retireForkAccountMigration(userDataDir: string): boolean {
   const path = join(userDataDir, "firstmate.db");
   if (!existsSync(path)) return false;
   // Read through a private copy first, as the saved-data check does, so a
   // database this leaves alone gains no sidecar files either.
-  const retired = readDatabaseSnapshot(path, (db) =>
-    // i18n-exempt: SQL, never shown
-    (db.prepare("SELECT name FROM pragma_table_info('repos')").all() as { name: string }[]).some(
-      (column) => column.name === RETIRED_COLUMN,
-    ),
-  );
+  const retired = readDatabaseSnapshot(path, (db) => {
+    const columns = db
+      // i18n-exempt: SQL, never shown
+      .prepare("SELECT name FROM pragma_table_info('repos')")
+      .all() as { name: string }[];
+    if (!columns.some((column) => column.name === RETIRED_COLUMN)) return false;
+    const newest = db
+      // i18n-exempt: SQL, never shown
+      .prepare("SELECT max(version) AS version FROM schema_migrations")
+      .get() as { version: number | null };
+    return newest.version === RETIRED_FORK_MIGRATION;
+  });
   if (!retired) return false;
   const db = new Database(path, { fileMustExist: true });
   try {

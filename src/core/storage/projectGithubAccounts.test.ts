@@ -88,8 +88,7 @@ describe("a project's GitHub account kept outside the numbered migrations", () =
     const dir = tmpUserData();
     const db = openDatabase(dir, FORK_BASE);
     addProject(db, "r-upstream", "harbor");
-    // Two upstream migrations past the release, each recorded by the migrator:
-    // a task's short title and a plugin's registry.
+    // Two later upstream migrations, each recorded by the migrator.
     db.exec("ALTER TABLE tasks ADD COLUMN short_title TEXT");
     db.exec("ALTER TABLE plugins ADD COLUMN registry TEXT");
     db.prepare("INSERT INTO schema_migrations (version) VALUES (175), (176)").run();
@@ -104,5 +103,20 @@ describe("a project's GitHub account kept outside the numbered migrations", () =
     expect(appliedVersions(reopened)).toEqual([...ALL_VERSIONS.slice(0, FORK_BASE), 175, 176]);
     expect(columnNames(reopened, "tasks")).toContain("short_title");
     reopened.close();
+  });
+
+  it("on data where a later release added repos.github_login and records past 175, changes nothing", () => {
+    const dir = tmpUserData();
+    const db = openDatabase(dir, FORK_BASE);
+    addProject(db, "r-later", "harbor");
+    db.exec("ALTER TABLE repos ADD COLUMN github_login TEXT");
+    db.prepare("UPDATE repos SET github_login = 'grace-hopper' WHERE id = 'r-later'").run();
+    db.prepare("INSERT INTO schema_migrations (version) VALUES (175), (176)").run();
+    db.close();
+    const before = readFileSync(join(dir, "firstmate.db"));
+
+    expect(retireForkAccountMigration(dir)).toBe(false);
+    expect(readFileSync(join(dir, "firstmate.db")).equals(before)).toBe(true);
+    expect(existsSync(join(dir, RETIREMENT_COPY))).toBe(false);
   });
 });
