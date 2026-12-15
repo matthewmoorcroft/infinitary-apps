@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "d50fd15d5f451d1d"
+    "cfafd5b9572d3af7"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -92,12 +92,12 @@ Seu login fica neste computador.
 Se um login parar de funcionar, um cartão pede que você faça login de novo.
 O trabalho que precisa dele espera até você fazer isso.
 
-Em **Configurações → Integrações**, abra **Identidade dos commits** em uma conexão do GitHub ou GitLab para definir o nome e o e-mail dos novos commits de tarefas.
+Em **Configurações → Integrações**, pressione **Alterar** em **Commits como**, abaixo de um login no grupo de um computador, para definir o nome e o e-mail dos novos commits de tarefas nesse computador.
 Escolha **Usar as configurações do Git** para manter o padrão.
 Isso não altera seu login nem os commits anteriores.
 
 Se o GitHub CLI tiver mais de uma conta, como uma de trabalho e uma pessoal, abra um projeto em **Ajustes → Projetos** e escolha a **Conta do GitHub** dele.
-As alterações, os downloads e o git desse projeto passam a usar essa conta, e **Identidade dos commits** mostra uma linha para cada conta.
+As alterações, os downloads e o git desse projeto passam a usar essa conta, e **Commits como** mostra uma linha para cada conta.
 **Conta ativa**, o padrão, segue a conta que estiver ativa no GitHub CLI.
 Um projeto adicionado com várias contas conectadas começa com a primeira conta que consegue lê-lo.
 

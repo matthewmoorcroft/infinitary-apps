@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "d50fd15d5f451d1d"
+    "cfafd5b9572d3af7"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -92,12 +92,12 @@ Tu inicio de sesión se queda en esta computadora.
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.
 El trabajo que lo necesita espera hasta que lo hagas.
 
-En **Ajustes → Integraciones**, abre **Identidad de los commits** en una conexión de GitHub o GitLab para elegir el nombre y el correo de los nuevos commits de las tareas.
+En **Ajustes → Integraciones**, pulsa **Cambiar** en **Confirma como**, debajo de un inicio de sesión en el grupo de una computadora, para elegir el nombre y el correo de las nuevas confirmaciones de las tareas en esa computadora.
 Elige **Usar la configuración de Git** para mantener los valores predeterminados.
 Esto no cambia tu inicio de sesión ni los commits anteriores.
 
 Si GitHub CLI tiene más de una cuenta, por ejemplo una de trabajo y otra personal, abre un proyecto en **Configuración → Proyectos** y elige su **Cuenta de GitHub**.
-Los cambios, las descargas y git de ese proyecto usan entonces esa cuenta, y **Identidad de los commits** muestra una fila por cada cuenta.
+Los cambios, las descargas y git de ese proyecto usan entonces esa cuenta, y **Confirma como** muestra una fila por cada cuenta.
 **Cuenta activa**, la opción predeterminada, sigue la cuenta que GitHub CLI tenga activa.
 Un proyecto añadido con varias cuentas iniciadas empieza con la primera cuenta que pueda leerlo.
 
