@@ -43,8 +43,8 @@ it("INF-1117: upgrades existing projects with empty scope, saves it across reope
 });
 
 // docs/saved-data-compatibility.md, "A project's GitHub account": a profile that
-// has applied every migration of the release before keeps its projects and gains
-// the column, which is added as the newest migration so no applied number moves.
+// has applied every migration of the release before keeps its projects and can
+// name each one's account, with no column and no numbered migration of its own.
 it("adds a project's GitHub account to a profile that applied every earlier migration, keeping its rows", () => {
   const dir = tmpUserData();
   const earlier = openDatabase(dir, ALL_VERSIONS.length - 1);

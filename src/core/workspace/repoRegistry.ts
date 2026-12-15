@@ -65,6 +65,10 @@ import { folderLinkType } from "../platform";
 import { CostLimitStore } from "../storage/costLimitStore";
 import type { AppDatabase } from "../storage/db";
 import {
+  ensureProjectGithubAccounts,
+  writeProjectGithubAccount,
+} from "../storage/projectGithubAccounts";
+import {
   ensureRepoProject,
   joinableProject,
   type ProjectRecord,
@@ -173,7 +177,7 @@ type Into = { key?: string | undefined; project?: string | undefined };
 const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
 const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch, github_login";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch, (SELECT login FROM project_github_accounts WHERE repo_id = repos.id) AS github_login";
 
 function fromRow(
   row: Row,
@@ -416,6 +420,7 @@ export class RepoRegistry {
   ) {
     this.projects = new ProjectStore(db);
     this.costLimits = new CostLimitStore(db);
+    ensureProjectGithubAccounts(db);
   }
 
   projectsFolder(): ProjectsFolderView {
@@ -961,10 +966,7 @@ export class RepoRegistry {
             .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
             .run(changes.workingBranch, id);
         if (changes.githubLogin !== undefined)
-          this.db
-            // i18n-exempt: SQL, never shown
-            .prepare("UPDATE repos SET github_login = ? WHERE id = ?")
-            .run(changes.githubLogin, id);
+          writeProjectGithubAccount(this.db, id, changes.githubLogin);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);
@@ -1281,6 +1283,7 @@ export class RepoRegistry {
     const drop = this.db.transaction(() => {
       const project = this.projects.forRepo(id);
       this.db.prepare("DELETE FROM repos WHERE id = ?").run(id);
+      writeProjectGithubAccount(this.db, id, null);
       this.projection?.delete(id);
       if (!project) return;
       // The project archives once its last repository leaves, never deletes:
@@ -1591,10 +1594,7 @@ export class RepoRegistry {
       this.options.knownHosts?.() ?? [],
     );
     if (githubLogin && githubLoginSchema.safeParse(githubLogin).success)
-      this.db
-        // i18n-exempt: SQL, never shown
-        .prepare("UPDATE repos SET github_login = ? WHERE id = ?")
-        .run(githubLogin, saved.id);
+      writeProjectGithubAccount(this.db, saved.id, githubLogin);
     const repo = githubLogin ? (this.get(saved.id) ?? saved) : saved;
     this.projection?.delete(repo.id);
     this.notifyChanged();

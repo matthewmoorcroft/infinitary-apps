@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "project-github-account-without-migration",
+      "reason": "Keep each project's GitHub account in a table of its own instead of a numbered migration, and take back the earlier numbered migration once at start, so later releases' migrations run at their own numbers; what a person sees and sets is unchanged."
+    }
+  ]
+}

@@ -122,6 +122,7 @@ import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { JobStore } from "./storage/jobStore";
+import { retireForkAccountMigration } from "./storage/projectGithubAccounts";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
@@ -163,6 +164,9 @@ export async function createServices(
 ): Promise<CoreServices> {
   const startTimings = new StartTimings();
   const paths = appPathsFor(host.app.userDataDir);
+  // An earlier fork build's migration 175 is taken back first, so the check
+  // below reads the history upstream's migrations expect (projectGithubAccounts.ts).
+  retireForkAccountMigration(paths.userData);
   // Refuse before account warming, shell probes, counters or any service writes.
   assertSavedDataCompatible(paths.userData);
   startTimings.mark("saved-data-check");
