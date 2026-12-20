@@ -12,7 +12,7 @@ import { isGitHubLogin } from "./githubCli";
 
 /** A host's folder of per-account files, one folder per GitHub CLI login. */
 export const ACCOUNTS_DIR = "accounts";
-/** The project-to-login lines the git helper reads (`writeProjectLoginLines`). */
+/** The project-to-login lines the git endpoint's sign-in lookup reads (`writeProjectLoginLines`). */
 export const PROJECT_LOGINS_FILE = "project-logins";
 
 const PROJECT_PATH = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -73,9 +73,9 @@ export function writeAccountIdentity(
 
 /**
  * Which login each project on a host names, one line per project:
- * `owner/repo login`, lower case, in a file the git helper reads with a
- * line tool when git asks who is pushing (`resources/git-askpass`). The
- * file is rewritten whole, so a project that left or changed is gone.
+ * `owner/repo login`, lower case, in a file the git endpoint reads when git
+ * asks as that project's repository (`ForgeSignIns.gitSignIn`). The file is
+ * rewritten whole, so a project that left or changed is gone.
  */
 export function writeProjectLoginLines(
   root: string,
@@ -131,7 +131,7 @@ export function keepProjectLoginLine(
   ]);
 }
 
-/** The login a project names, as the file the git helper reads says; none without a line. */
+/** The login a project names, as the file says; none without a line. */
 export function projectLoginIn(dir: string, path: string): string | undefined {
   try {
     const wanted = path.toLowerCase();
