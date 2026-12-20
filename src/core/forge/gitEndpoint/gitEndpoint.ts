@@ -73,11 +73,7 @@ export type GitEndpointOptions = {
    * (case and a `.git` suffix as written), so a project that names one of
    * the GitHub CLI accounts on a host is served as that account.
    */
-  signInFor: (
-    owner: KeyOwner,
-    host: string,
-    repository?: string,
-  ) => Promise<GitSignIn | undefined>;
+  signInFor: (owner: KeyOwner, host: string, repository?: string) => Promise<GitSignIn | undefined>;
   /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
   ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
   /** The working branches of the app's projects in this repository, which only a merge moves. */
@@ -493,7 +489,12 @@ export class GitEndpoint {
           this.refuse(response, 403, body);
           return;
         }
-        await this.forward(host, signIn, target, request, response, { reply: "lfs", owner, body, repository: route.repository });
+        await this.forward(host, signIn, target, request, response, {
+          reply: "lfs",
+          owner,
+          body,
+          repository: route.repository,
+        });
         return;
       }
       case "lfs-locks":

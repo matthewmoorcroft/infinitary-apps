@@ -198562,6 +198562,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `GitHub アカウント`;
       case "ko":
         return `GitHub 계정`;
+      case "pl":
+        return `Konto GitHub`;
       case "pt-BR":
         return `Conta do GitHub`;
       case "ru":
@@ -198593,6 +198595,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `アクティブなアカウント`;
       case "ko":
         return `활성 계정`;
+      case "pl":
+        return `Aktywne konto`;
       case "pt-BR":
         return `Conta ativa`;
       case "ru":
@@ -198624,6 +198628,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このプロジェクトの変更、ダウンロード、git に使う、サインイン済みの GitHub アカウント。既定では、GitHub のサインインでアクティブなアカウントを使います。`;
       case "ko":
         return `이 프로젝트의 변경 사항, 다운로드, git에 사용하는 로그인된 GitHub 계정입니다. 기본적으로 GitHub 로그인에서 활성 상태인 계정을 사용합니다.`;
+      case "pl":
+        return `Zalogowane konto GitHub, którego ten projekt używa do zmian, pobrań i gita. Domyślnie używa konta, które jest aktywne w twoim logowaniu do GitHuba.`;
       case "pt-BR":
         return `A conta do GitHub conectada que este projeto usa para suas alterações, downloads e git. Por padrão, usa a conta ativa no seu login do GitHub.`;
       case "ru":
@@ -198656,6 +198662,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${login}（未サインイン）`;
       case "ko":
         return `${login}(로그인 안 됨)`;
+      case "pl":
+        return `${login} (niezalogowane)`;
       case "pt-BR":
         return `${login} (sem login)`;
       case "ru":
@@ -230650,6 +230658,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `自分の接続を通して`;
       case "ko":
         return `내 연결을 통해`;
+      case "pl":
+        return `Przez twoje połączenie`;
       case "pt-BR":
         return `Pela sua conexão`;
       case "ru":
@@ -231012,6 +231022,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `接続`;
       case "ko":
         return `연결`;
+      case "pl":
+        return `Połączenie`;
       case "pt-BR":
         return `Conexão`;
       case "ru":
@@ -231043,6 +231055,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `削除された接続`;
       case "ko":
         return `제거된 연결`;
+      case "pl":
+        return `Usunięte połączenie`;
       case "pt-BR":
         return `Conexão removida`;
       case "ru":
@@ -231074,6 +231088,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `乗組員の検索は、この接続自身のサインインで、そのホスト型ウェブ検索を通してこの接続のサーバーに送られます。Infinitary は追加する前にテスト検索を 1 回行います。`;
       case "ko":
         return `선원들의 검색은 이 연결 자체의 로그인으로, 그 호스팅 웹 검색을 통해 이 연결의 서버로 가요. Infinitary는 추가하기 전에 테스트 검색을 한 번 해요.`;
+      case "pl":
+        return `Wyszukiwania załogi trafiają na serwer tego połączenia z jego własnym logowaniem, przez jego hostowane wyszukiwanie w sieci. Infinitary wykonuje jedno wyszukiwanie testowe przed dodaniem.`;
       case "pt-BR":
         return `As pesquisas da tripulação vão para o servidor desta conexão com o login dela, pela pesquisa na web hospedada dela. O Infinitary faz uma pesquisa de teste antes de adicioná-la.`;
       case "ru":
@@ -231105,6 +231121,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `モデル`;
       case "ko":
         return `모델`;
+      case "pl":
+        return `Model`;
       case "pt-BR":
         return `Modelo`;
       case "ru":
@@ -231136,6 +231154,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `接続が Responses の API プロトコルを使わなくなったため、検索できません。`;
       case "ko":
         return `연결이 더 이상 Responses API 프로토콜을 쓰지 않아 검색할 수 없어요.`;
+      case "pl":
+        return `Jego połączenie nie używa już protokołu Responses API, więc nie może wyszukiwać.`;
       case "pt-BR":
         return `A conexão dele não usa mais o protocolo de API Responses, então ele não pode pesquisar.`;
       case "ru":
@@ -231167,6 +231187,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `接続が一時停止中のため、検索できません。もう一度検索するには接続を再開してください。`;
       case "ko":
         return `연결이 일시 정지되어 검색할 수 없어요. 다시 검색하려면 연결을 다시 시작하세요.`;
+      case "pl":
+        return `Jego połączenie jest wstrzymane, więc nie może wyszukiwać. Wznów połączenie, aby znów z niego wyszukiwać.`;
       case "pt-BR":
         return `A conexão dele está pausada, então ele não pode pesquisar. Retome a conexão para pesquisar com ela de novo.`;
       case "ru":
@@ -231198,6 +231220,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `接続が削除されたため、検索できません。このサービスを削除してから、別の接続を通してもう一度追加してください。`;
       case "ko":
         return `연결이 제거되어 검색할 수 없어요. 이 서비스를 제거한 다음 다른 연결을 통해 다시 추가하세요.`;
+      case "pl":
+        return `Jego połączenie zostało usunięte, więc nie może wyszukiwać. Usuń tę usługę, a potem dodaj ją ponownie przez inne połączenie.`;
       case "pt-BR":
         return `A conexão dele foi removida, então ele não pode pesquisar. Remova este serviço e adicione-o de novo por outra conexão.`;
       case "ru":
@@ -231230,6 +231254,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model} は接続でチェック済みではなくなったため、検索できません。もう一度チェックするか、別のモデルでサービスを追加し直してください。`;
       case "ko":
         return `${model}이(가) 연결에서 더 이상 확인된 상태가 아니라 검색할 수 없어요. 다시 확인하거나 다른 모델로 서비스를 다시 추가하세요.`;
+      case "pl":
+        return `Model ${model} nie jest już sprawdzony w jego połączeniu, więc nie może wyszukiwać. Sprawdź go ponownie albo dodaj usługę ponownie z innym modelem.`;
       case "pt-BR":
         return `${model} não está mais verificado na conexão dele, então ele não pode pesquisar. Verifique-o de novo ou adicione o serviço de novo com outro modelo.`;
       case "ru":
@@ -231262,6 +231288,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Infinitary は ${service} を通した検索をやめます。接続そのものは残ります。`;
       case "ko":
         return `Infinitary는 ${service}를 통해 검색하지 않아요. 연결 자체는 남아요.`;
+      case "pl":
+        return `Infinitary przestaje wyszukiwać przez ${service}. Samo połączenie zostaje.`;
       case "pt-BR":
         return `O Infinitary para de pesquisar pela ${service}. A conexão em si continua.`;
       case "ru":
@@ -231293,6 +231321,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `テスト検索を 1 回実行中…`;
       case "ko":
         return `테스트 검색을 한 번 하는 중…`;
+      case "pl":
+        return `Trwa jedno wyszukiwanie testowe…`;
       case "pt-BR":
         return `Fazendo uma pesquisa de teste…`;
       case "ru":
@@ -231325,6 +231355,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `あなたの接続、${model} で`;
       case "ko":
         return `내 연결, ${model} 사용`;
+      case "pl":
+        return `Twoje połączenie, z modelem ${model}`;
       case "pt-BR":
         return `Sua conexão, com ${model}`;
       case "ru":
@@ -231356,6 +231388,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `検索語はそのサーバーに送られます`;
       case "ko":
         return `검색어는 그 서버로 가요`;
+      case "pl":
+        return `Zapytania trafiają na jego serwer`;
       case "pt-BR":
         return `As consultas vão para o servidor dela`;
       case "ru":
@@ -231753,6 +231787,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `接続は今リクエストを制限しています。後でもう一度お試しください。`;
       case "ko":
         return `연결이 지금 요청을 제한하고 있어요. 나중에 다시 시도해 주세요.`;
+      case "pl":
+        return `Połączenie właśnie ogranicza liczbę żądań. Spróbuj ponownie później.`;
       case "pt-BR":
         return `A conexão está limitando as solicitações agora. Tente de novo mais tarde.`;
       case "ru":
@@ -231784,6 +231820,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `接続がそのサインインを拒否しました。キーまたはトークンコマンドを確認してください。`;
       case "ko":
         return `연결이 로그인을 거부했어요. 키나 토큰 명령을 확인하세요.`;
+      case "pl":
+        return `Połączenie odrzuciło swoje logowanie. Sprawdź jego klucz lub polecenie tokenu.`;
       case "pt-BR":
         return `A conexão recusou o login dela. Confira a chave ou o comando de token dela.`;
       case "ru":
@@ -231815,6 +231853,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `接続に届きませんでした。アドレスとネットワークを確認してから、もう一度お試しください。`;
       case "ko":
         return `연결에 닿지 못했어요. 주소와 네트워크를 확인한 다음 다시 시도해 주세요.`;
+      case "pl":
+        return `Nie udało się połączyć. Sprawdź jego adres i sieć, a potem spróbuj ponownie.`;
       case "pt-BR":
         return `Não foi possível alcançar a conexão. Confira o endereço dela e a rede, e tente de novo.`;
       case "ru":
@@ -231879,6 +231919,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `テスト検索はウェブを検索しませんでした。この接続またはモデルはホスト型ウェブ検索を提供していません。別のモデルを試してください。`;
       case "ko":
         return `테스트 검색이 웹을 검색하지 않았어요. 이 연결이나 모델은 호스팅 웹 검색을 제공하지 않아요. 다른 모델을 써 보세요.`;
+      case "pl":
+        return `Wyszukiwanie testowe nie przeszukało sieci: to połączenie lub ten model nie oferuje hostowanego wyszukiwania w sieci. Spróbuj innego modelu.`;
       case "pt-BR":
         return `A pesquisa de teste não pesquisou na web: esta conexão ou este modelo não oferece pesquisa na web hospedada. Tente outro modelo.`;
       case "ru":
@@ -231943,6 +231985,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `検索できるのは Responses の API プロトコルを使う接続だけです。`;
       case "ko":
         return `Responses API 프로토콜을 쓰는 연결만 검색할 수 있어요.`;
+      case "pl":
+        return `Wyszukiwać może tylko połączenie używające protokołu Responses API.`;
       case "pt-BR":
         return `Só uma conexão no protocolo de API Responses pode pesquisar.`;
       case "ru":
@@ -231974,6 +232018,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `その接続は一時停止中です。先に再開してください。`;
       case "ko":
         return `그 연결은 일시 정지됐어요. 먼저 다시 시작하세요.`;
+      case "pl":
+        return `To połączenie jest wstrzymane. Najpierw je wznów.`;
       case "pt-BR":
         return `Essa conexão está pausada. Retome-a primeiro.`;
       case "ru":
@@ -232005,6 +232051,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `その接続はもうありません。別の接続を選んでください。`;
       case "ko":
         return `그 연결은 없어졌어요. 다른 연결을 고르세요.`;
+      case "pl":
+        return `Tego połączenia już nie ma. Wybierz inne.`;
       case "pt-BR":
         return `Essa conexão não existe mais. Escolha outra.`;
       case "ru":
@@ -232069,6 +232117,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `そのモデルは接続でチェックされていません。先にチェックしてください。`;
       case "ko":
         return `그 모델은 연결에서 확인되지 않았어요. 먼저 확인하세요.`;
+      case "pl":
+        return `Ten model nie jest sprawdzony w swoim połączeniu. Najpierw go sprawdź.`;
       case "pt-BR":
         return `Esse modelo não está verificado na conexão dele. Verifique-o primeiro.`;
       case "ru":

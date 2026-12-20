@@ -1384,13 +1384,13 @@ describe("a sign-in through GitHub CLI", () => {
       const h = cliHarness();
       const signIns = h.service();
       await signIns.signInWithCli("github.com");
-      signIns.syncProjectLogins([
+      signIns.projectLogins.sync([
         { host: "github.com", path: "Acme-Labs/Slidewright", login: "biz" },
       ]);
       const file = join(h.root, "github.com", "project-logins");
       expect(readFileSync(file, "utf8")).toBe(`${PROJECT} biz\n`);
       expect(statSync(file).mode & 0o777).toBe(0o600);
-      signIns.syncProjectLogins([]);
+      signIns.projectLogins.sync([]);
       expect(existsSync(file)).toBe(false);
     });
 

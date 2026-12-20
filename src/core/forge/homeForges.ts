@@ -165,8 +165,8 @@ export function startHomeForges(options: {
   // The git endpoint reads which GitHub CLI account each project names from
   // a file the sign-ins keep, rewritten whenever a project is added,
   // changed or removed.
-  forgeSignIns.syncProjectLogins(projectsNamingLogins());
-  repos.onChanged(() => forgeSignIns.syncProjectLogins(projectsNamingLogins()));
+  forgeSignIns.projectLogins.sync(projectsNamingLogins());
+  repos.onChanged(() => forgeSignIns.projectLogins.sync(projectsNamingLogins()));
   const githubForge = (location: ForgeLocation) => {
     const forgeHost = location.host ?? GITHUB_COM;
     return new GitHubForge(location, {
@@ -359,7 +359,7 @@ export function startHomeForges(options: {
       } catch {
         continue;
       }
-      forgeSignIns.noteProjectLogin(where.host, `${where.owner}/${where.name}`, login);
+      forgeSignIns.projectLogins.note(where.host, `${where.owner}/${where.name}`, login);
       return login;
     }
     return undefined;

@@ -151,8 +151,7 @@ export function computerGitSource(options: {
   return {
     gitHosts: () => forgeGitHosts({ store, providers, servers }, { servers: false }),
     routedGitHosts: (hosts = []) => hosts.filter(signedIn),
-    gitSignIn: async (host, repository) =>
-      (await options.held()).git.gitSignIn(host, repository),
+    gitSignIn: async (host, repository) => (await options.held()).git.gitSignIn(host, repository),
     noteGit: (line) => {
       try {
         store.appendHealth(`${new Date().toISOString()} ${line}`);
