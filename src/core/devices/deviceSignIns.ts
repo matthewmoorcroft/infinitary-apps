@@ -528,12 +528,12 @@ export class DeviceSignIns {
   private offersServers(deviceId: string, kind: string): string {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     if (!this.takesForgeServers(deviceId))
       throw new Error(`Update Infinitary on ${who} to sign in to this host there.`);
     if (!this.said.get(deviceId)?.signIns?.forges?.servers?.some((server) => server.kind === kind))
       throw new Error(`${who} does not offer a sign-in to that kind of server.`);
-    if (!this.options.work.inReach(deviceId))
-      throw new Error(`${who} is out of reach, so nothing was sent.`);
     return who;
   }
 
@@ -549,6 +549,9 @@ export class DeviceSignIns {
   ): Promise<SignInOrderResponse<C>> {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    // An out-of-reach computer reports no version, so reach is checked before any change it must list.
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     const version = this.options.work.version(deviceId);
     if (!speaksCustomApi(version?.contract ?? ""))
       throw new Error(`Update Infinitary on ${who} first.`);
@@ -627,12 +630,12 @@ export class DeviceSignIns {
   async keepGoing(deviceId: string, accountId: string, on: boolean): Promise<{ ok: true }> {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     if (!this.takesKeepGoing(deviceId))
       throw new Error(`Update Infinitary on ${who} to keep going on credits there.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
-    if (!this.options.work.inReach(deviceId))
-      throw new Error(`${who} is out of reach, so nothing was sent.`);
     try {
       await this.options.work.ask(deviceId, "inf:sign-ins:keep-going", [{ accountId, on }]);
     } catch (error) {
@@ -656,12 +659,12 @@ export class DeviceSignIns {
   ): Promise<{ ok: true }> {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     if (!this.takesAllowanceReader(deviceId))
       throw new Error(`Update Infinitary on ${who} to read an allowance there.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
-    if (!this.options.work.inReach(deviceId))
-      throw new Error(`${who} is out of reach, so nothing was sent.`);
     try {
       await this.options.work.ask(deviceId, "inf:sign-ins:allowance-reader", [
         { accountId, command },
@@ -686,12 +689,12 @@ export class DeviceSignIns {
   ): Promise<{ ok: true }> {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     if (!this.takesUseOn(deviceId))
       throw new Error(`Update Infinitary on ${who} to limit its accounts to projects there.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
-    if (!this.options.work.inReach(deviceId))
-      throw new Error(`${who} is out of reach, so nothing was sent.`);
     const saved = savedUseOn(projects) ?? null;
     try {
       await this.options.work.ask(deviceId, "inf:sign-ins:use-on", [
@@ -718,6 +721,8 @@ export class DeviceSignIns {
   async checkAllowanceReader(deviceId: string, command: string): Promise<AllowanceReaderCheck> {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     if (!this.takesAllowanceReader(deviceId))
       throw new Error(`Update Infinitary on ${who} to read an allowance there.`);
     return this.send(deviceId, "inf:sign-ins:allowance-reader-check", [{ command }], who);
@@ -756,17 +761,17 @@ export class DeviceSignIns {
       )
         throw new Error(m.accountsSavedResetBusy({ account: accountWords(account) }));
     // A use that cannot start ends under the account's row, saying why.
-    if (!this.takesSavedReset(deviceId))
-      throw this.refusedUse(
-        deviceId,
-        account,
-        new Error(`Update Infinitary on ${who} to use a saved reset there.`),
-      );
     if (!this.options.work.inReach(deviceId))
       throw this.refusedUse(
         deviceId,
         account,
         new Error(`${who} is out of reach, so nothing was sent.`),
+      );
+    if (!this.takesSavedReset(deviceId))
+      throw this.refusedUse(
+        deviceId,
+        account,
+        new Error(`Update Infinitary on ${who} to use a saved reset there.`),
       );
     const signInId = randomBytes(16).toString("base64url");
     const ended = new Promise<Extract<SignInStep, { kind: "ended" }>>((resolve) =>
@@ -855,17 +860,17 @@ export class DeviceSignIns {
     if (!account)
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
     // A refusal, or a turn-off that failed, ends under the account's row, saying why.
-    if (!this.takesAutoSavedResets(deviceId))
-      throw this.refusedUse(
-        deviceId,
-        account,
-        new Error(`Update Infinitary on ${who} to use saved resets on their own there.`),
-      );
     if (!this.options.work.inReach(deviceId))
       throw this.refusedUse(
         deviceId,
         account,
         new Error(`${who} is out of reach, so nothing was sent.`),
+      );
+    if (!this.takesAutoSavedResets(deviceId))
+      throw this.refusedUse(
+        deviceId,
+        account,
+        new Error(`Update Infinitary on ${who} to use saved resets on their own there.`),
       );
     const signInId = randomBytes(16).toString("base64url");
     // Turning it off signs nothing in: that computer saves it and answers, with no flow under the row.
@@ -980,12 +985,12 @@ export class DeviceSignIns {
   async setRefusal(deviceId: string, accountId: string, refused: boolean): Promise<{ ok: true }> {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     if (!listsChange(this.options.work.version(deviceId)?.changes, COMPUTER_ACCOUNT_REFUSAL))
       throw new Error(`Update Infinitary on ${who} to hold its accounts from here.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
-    if (!this.options.work.inReach(deviceId))
-      throw new Error(`${who} is out of reach, so nothing was sent.`);
     try {
       await this.options.work.ask(
         deviceId,
@@ -1011,8 +1016,8 @@ export class DeviceSignIns {
   async allowNewProject(deviceId: string, accountId: string, projectId: string): Promise<void> {
     this.computer(deviceId);
     const who = this.who(deviceId);
-    if (!this.takesNewProjectChoices(deviceId)) throw new Error("Update Infinitary there first.");
     if (!this.options.work.inReach(deviceId)) throw new Error(`${who} is out of reach.`);
+    if (!this.takesNewProjectChoices(deviceId)) throw new Error("Update Infinitary there first.");
     try {
       await this.options.work.ask(deviceId, "inf:sign-ins:allow-new-project", [
         { accountId, projectId },
@@ -1046,13 +1051,13 @@ export class DeviceSignIns {
   ): Promise<{ ok: true }> {
     this.computer(deviceId);
     const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
     if (!this.takesAccountSettings(deviceId))
       throw new Error(`Update Infinitary on ${who} to change its accounts from here.`);
     const accounts = this.said.get(deviceId)?.signIns?.accounts ?? [];
     if (order.accountId !== null && !accounts.some((account) => account.id === order.accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
-    if (!this.options.work.inReach(deviceId))
-      throw new Error(`${who} is out of reach, so nothing was sent.`);
     try {
       if (order.kind === "rename")
         await this.options.work.ask(deviceId, "inf:sign-ins:rename", [

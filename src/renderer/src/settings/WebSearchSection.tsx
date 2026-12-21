@@ -25,6 +25,7 @@ import {
 } from "./settingRows";
 import { useFocusAfter } from "./UsageConnectionRow";
 import "./usageConnection.css";
+import { useHereAs } from "../devices/useFirstMatePlace";
 import { useDeviceSignIns } from "./useDeviceSignIns";
 import { useSettingSave } from "./useSettingSave";
 
@@ -382,6 +383,7 @@ function AddServiceForm({
   const [key, setKey] = useState("");
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const here = useHereAs();
   const add = () => {
     setSaving(true);
     setProblem(null);
@@ -389,7 +391,7 @@ function AddServiceForm({
       .addWebSearchService(service, key)
       .then((added) => {
         if (added.added) onAdded(added.view);
-        else setProblem(PROBLEM_WORDS[added.problem]());
+        else setProblem(here(PROBLEM_WORDS[added.problem]()));
       })
       .catch(() => setProblem(m.settingsWebSearchAddFailed()))
       .finally(() => setSaving(false));
