@@ -33,6 +33,7 @@ import { savedUseOn } from "../../shared/accountUseOn";
 import { oneAntigravityRow } from "../antigravity/oneAccount";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { accountWords } from "../codex/savedResets";
+import type { ComputerSignInsSide } from "../computers/computers";
 import { FORGE_COMMIT_IDENTITY } from "../connection/cardCompatibility";
 import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -75,8 +76,6 @@ const USE_SAVED_RESET = contractChange("use-saved-reset");
 const AUTO_SAVED_RESETS = contractChange("auto-saved-resets");
 /** A computer that renames, pauses and prefers its own accounts and reads its allowance on request. */
 const COMPUTER_ACCOUNT_SETTINGS = contractChange("computer-account-settings");
-/** A computer takes one GitHub CLI account's commit identity (`project-github-login.md`). */
-const PROJECT_GITHUB_LOGIN = contractChange("project-github-login");
 /** A computer that holds and resumes its own account's refusal on the home's order (`computer-account-refusal.md`). */
 const COMPUTER_ACCOUNT_REFUSAL = contractChange("computer-account-refusal");
 
@@ -145,12 +144,14 @@ export type DeviceSignInsOptions = {
 };
 
 export class DeviceSignIns {
-  private projection: Map<ComputerSignIns | null, ComputerSignIns | null> | undefined;
+  private projection:
+    | Record<"own" | "narrowed", Map<ComputerSignIns | null, ComputerSignIns | null>>
+    | undefined;
 
   /** A read of many task rows narrows each computer's answer once. */
   readProjection<T>(read: () => T): T {
     if (this.projection) return read();
-    this.projection = new Map();
+    this.projection = { own: new Map(), narrowed: new Map() };
     try {
       return read();
     } finally {
@@ -257,10 +258,39 @@ export class DeviceSignIns {
     return this.narrowed(this.said.get(deviceId)?.signIns ?? null);
   }
 
+  /**
+   * `lastSaid` without what its accounts serve, for a rule that reads the
+   * accounts alone: narrowing the model lists reads the kept models from
+   * settings, and the account rules look after every change to the task record.
+   */
+  lastSaidAccounts(deviceId: string): Omit<ComputerSignIns, "served"> | null {
+    return this.own(this.said.get(deviceId)?.signIns ?? null);
+  }
+
   /** When the home heard what `lastSaid` answers; undefined when that is nothing. */
   saidAt(deviceId: string): number | undefined {
     const said = this.said.get(deviceId);
     return said?.signIns ? said.asOf : undefined;
+  }
+
+  clients(deviceId: string): ComputerSignInsSide["clients"] {
+    return {
+      missing: async () => {
+        this.computer(deviceId);
+        return this.send(deviceId, "inf:sign-ins:missing-clients", [], this.who(deviceId));
+      },
+      install: async (client) => {
+        this.computer(deviceId);
+        const ready = await this.send(
+          deviceId,
+          "inf:sign-ins:install-client",
+          [client],
+          this.who(deviceId),
+        );
+        await this.refresh(deviceId);
+        return ready;
+      },
+    };
   }
 
   didNotAnswer(deviceId: string): boolean {
@@ -1114,20 +1144,14 @@ export class DeviceSignIns {
     host: string,
     identity: CommitIdentity | null,
     revision: string,
-    login?: string,
   ): Promise<void> {
     this.computer(deviceId);
     if (!listsChange(this.options.work.version(deviceId)?.changes, FORGE_COMMIT_IDENTITY))
       throw new Error(`${this.who(deviceId)} needs an update before it can set a commit identity.`);
-    if (login && !listsChange(this.options.work.version(deviceId)?.changes, PROJECT_GITHUB_LOGIN))
-      throw new Error(
-        `${this.who(deviceId)} needs an update before it can set an account's commit identity.`,
-      );
     await this.options.work.ask(deviceId, "inf:sign-ins:commit-identity", [
       host,
       identity,
       revision,
-      ...(login ? [login] : []),
     ]);
     await this.refresh(deviceId);
   }
@@ -1274,15 +1298,22 @@ export class DeviceSignIns {
 
   /** What a computer said, its lists narrowed behind this Mac's rules. */
   private narrowed(signIns: ComputerSignIns | null): ComputerSignIns | null {
-    if (this.projection?.has(signIns)) return this.projection.get(signIns) ?? null;
-    const narrowed = narrowServedThere(
-      oneAntigravityRow(
-        withoutComingSoon(this.options.laid ? this.options.laid(signIns) : signIns),
-      ),
-      this.options.protectedIds,
-    );
-    this.projection?.set(signIns, narrowed);
+    const kept = this.projection?.narrowed;
+    if (kept?.has(signIns)) return kept.get(signIns) ?? null;
+    const narrowed = narrowServedThere(this.own(signIns), this.options.protectedIds);
+    kept?.set(signIns, narrowed);
     return narrowed;
+  }
+
+  /** What a computer said as this Mac reads its accounts, its model lists not narrowed yet. */
+  private own(signIns: ComputerSignIns | null): ComputerSignIns | null {
+    const kept = this.projection?.own;
+    if (kept?.has(signIns)) return kept.get(signIns) ?? null;
+    const own = oneAntigravityRow(
+      withoutComingSoon(this.options.laid ? this.options.laid(signIns) : signIns),
+    );
+    kept?.set(signIns, own);
+    return own;
   }
 
   private contact(contact: WorkDeviceContact): void {
@@ -1469,7 +1500,8 @@ export class DeviceSignIns {
   }
 
   private push(): void {
-    this.projection?.clear();
+    this.projection?.own.clear();
+    this.projection?.narrowed.clear();
     this.options.emit("inf:devices:sign-ins", this.view());
   }
 

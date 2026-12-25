@@ -17,7 +17,6 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
-import { AccountIdentities } from "./AccountIdentities";
 import { DEVICE_SIGN_INS_WORDS } from "./accountRows";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
@@ -73,20 +72,24 @@ export function deviceForgeRows(devices: DeviceSignIns[]): DeviceForgeRow[] {
   return devices.flatMap((device) => {
     const forges = device.signIns?.forges;
     if (!forges) return [];
-    return forges.hosts.map((host) => ({
-      deviceId: device.deviceId,
-      host: host.host,
-      hostName: host.name,
-      place: signInPlace(device),
-      inReach: device.reach === "in-reach",
-      connecting: device.reach === "connecting",
-      ...(device.updating ? { updating: true as const } : {}),
-      ...(device.restarting ? { restarting: true as const } : {}),
-      signIn: forges.signIns.find((entry) => entry.host === host.host) ?? null,
-      githubCli:
-        forges.githubCli === true && (host.server?.kind ?? kindByName(host.host)) === "github",
-      ...(host.server ? { server: host.server } : {}),
-    }));
+    // One row per account a computer holds on a host, or one row saying it holds none.
+    return forges.hosts.flatMap((host) => {
+      const onHost = forges.signIns.filter((entry) => entry.host === host.host);
+      return (onHost.length > 0 ? onHost : [null]).map((signIn) => ({
+        deviceId: device.deviceId,
+        host: host.host,
+        hostName: host.name,
+        place: signInPlace(device),
+        inReach: device.reach === "in-reach",
+        connecting: device.reach === "connecting",
+        ...(device.updating ? { updating: true as const } : {}),
+        ...(device.restarting ? { restarting: true as const } : {}),
+        signIn,
+        githubCli:
+          forges.githubCli === true && (host.server?.kind ?? kindByName(host.host)) === "github",
+        ...(host.server ? { server: host.server } : {}),
+      }));
+    });
   });
 }
 
@@ -333,7 +336,7 @@ export function DeviceForgeRows() {
             foot={foot || undefined}
           >
             {own.map((row) => {
-              const key = `${row.deviceId}:${row.host}`;
+              const key = `${row.deviceId}:${row.signIn?.key ?? row.host}`;
               const flow = flows?.find(
                 (entry) => entry.target === "forge" && entry.providerId === row.host,
               );
@@ -348,7 +351,9 @@ export function DeviceForgeRows() {
                     signInOff={!flows ? REMOTE_SIGN_IN_UPDATE_NOTE : undefined}
                     onSignIn={() => signIn(row)}
                     onSignOut={() =>
-                      void window.infinitary.forges.signOut(row.host, row.deviceId).catch(() => {})
+                      void window.infinitary.forges
+                        .signOut(row.signIn?.key ?? row.host, row.deviceId)
+                        .catch(() => {})
                     }
                   />
                   {row.signIn && (
@@ -356,13 +361,6 @@ export function DeviceForgeRows() {
                       connection={row.signIn}
                       deviceId={row.deviceId}
                       hostName={row.hostName}
-                      where={worded.where}
-                    />
-                  )}
-                  {row.signIn && (
-                    <AccountIdentities
-                      signIn={row.signIn}
-                      deviceId={row.deviceId}
                       where={worded.where}
                     />
                   )}

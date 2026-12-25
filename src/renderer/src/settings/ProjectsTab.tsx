@@ -57,8 +57,6 @@ function applyPatch(repo: RepoView, patch: RepoPolicyPatch): RepoView {
     rigor: patch.rigor === undefined ? repo.rigor : patch.rigor,
     workingBranch:
       patch.workingBranch === undefined ? repo.workingBranch : (patch.workingBranch ?? undefined),
-    githubLogin:
-      patch.githubLogin === undefined ? repo.githubLogin : (patch.githubLogin ?? undefined),
     decisionCards: patch.decisionCards ?? repo.decisionCards,
   };
 }
@@ -354,7 +352,7 @@ export function ProjectsTab() {
   };
 
   const computersFor = (repo: RepoView) =>
-    computers?.length || (repo.kind === "project" && repo.origin) ? (computers ?? []) : null;
+    computers?.length || repo.kind === "project" ? (computers ?? []) : null;
 
   if (shown) {
     const actions: ProjectPageActions = {

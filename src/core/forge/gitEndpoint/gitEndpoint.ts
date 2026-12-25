@@ -57,7 +57,8 @@ import { type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
  * reply leaves holding the sign-in, and no log line or error names it.
  */
 
-export type GitSignIn = { user: string; token: string };
+/** A sign-in the endpoint sends with; `key` names it (`@shared/forgeAccounts`) when one of several on its host. */
+export type GitSignIn = { user: string; token: string; key?: string };
 
 export type GitEndpointOptions = {
   /** The app's own folder for the keys; emptied at open and close. */
@@ -69,11 +70,13 @@ export type GitEndpointOptions = {
   /**
    * The one function that says which sign-in serves this key's owner on
    * this host; never "the host's only sign-in" (INF-14553 gives a task one
-   * of several). `repository` is the path the request names, as git sends it
-   * (case and a `.git` suffix as written), so a project that names one of
-   * the GitHub CLI accounts on a host is served as that account.
+   * of several).
    */
-  signInFor: (owner: KeyOwner, host: string, repository?: string) => Promise<GitSignIn | undefined>;
+  /**
+   * The sign-in that serves this owner's request for this repository
+   * (`signInServing`): its project's account alone, or none.
+   */
+  signInFor: (owner: KeyOwner, host: string, repository: string) => Promise<GitSignIn | undefined>;
   /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
   ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
   /** The working branches of the app's projects in this repository, which only a merge moves. */
@@ -83,8 +86,8 @@ export type GitEndpointOptions = {
   ) => readonly string[] | Promise<readonly string[]>;
   /** A refusal or failure, for the code-host health log; never holds the sign-in. */
   log: (line: string) => void;
-  /** The host turned the sign-in away. */
-  onRejected?: (host: string) => void;
+  /** The host turned the sign-in away: its key, else the host's own sign-in. */
+  onRejected?: (key: string) => void;
   /** Where a host's requests go: `https://<host>` unless a test names its own. */
   upstream?: (host: string) => { origin: string; ca?: string };
 };
@@ -233,7 +236,7 @@ export class GitEndpoint {
   private readonly keys: GitKeys;
   private readonly links = new Map<
     string,
-    IssuedLink & { owner: KeyOwner; host: string; repository?: string; expires: number }
+    IssuedLink & { owner: KeyOwner; host: string; repository: string; expires: number }
   >();
   private readonly heads = new Map<
     string,
@@ -464,8 +467,13 @@ export class GitEndpoint {
       request.resume();
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(`git endpoint: no sign-in serves ${host} now`);
+      // A refused sign-in, as git reads one, so the task waits for the
+      // account its project uses (`forgeAuthRequired`); never another one.
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 503, `Infinitary has no sign-in to ${host} that serves this task.`);
+      this.refuse(response, 401, `Infinitary has no sign-in to ${host} that serves this project.`, {
+        // i18n-exempt: an HTTP header value
+        "www-authenticate": 'Basic realm="Infinitary"',
+      });
       return;
     }
     const target = `/${match[2]}${url.search}`;
@@ -492,8 +500,8 @@ export class GitEndpoint {
         await this.forward(host, signIn, target, request, response, {
           reply: "lfs",
           owner,
-          body,
           repository: route.repository,
+          body,
         });
         return;
       }
@@ -623,11 +631,11 @@ export class GitEndpoint {
     return out;
   }
 
-  private rejectedBy(host: string, reply: IncomingMessage): void {
+  private rejectedBy(host: string, reply: IncomingMessage, signIn: GitSignIn): void {
     if (reply.statusCode === 401) {
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(`git endpoint: ${host} turned the sign-in away`);
-      this.options.onRejected?.(host);
+      this.options.onRejected?.(signIn.key ?? host);
     }
   }
 
@@ -640,8 +648,9 @@ export class GitEndpoint {
     how: {
       reply?: "advertisement" | "lfs";
       owner?: KeyOwner;
-      body?: Buffer;
+      /** The repository an issued link's later request is served for, with `owner`. */
       repository?: string;
+      body?: Buffer;
     },
   ): Promise<void> {
     const forms = signInForms(signIn.user, signIn.token);
@@ -654,7 +663,7 @@ export class GitEndpoint {
     if (how.body) outgoing.end(how.body);
     else await pipeline(request, outgoing);
     const answer = await reply;
-    this.rejectedBy(host, answer);
+    this.rejectedBy(host, answer, signIn);
     const headers = this.replyHeaders(host, answer, forms);
     if (typeof headers === "string") {
       answer.resume();
@@ -708,7 +717,7 @@ export class GitEndpoint {
           ),
           // The links name the host as the endpoint reaches it, which a test's stand-in replaces.
           new URL(this.upstreamOf(host).origin).host,
-          (link) => this.issue(link, how.owner as KeyOwner, host, how.repository),
+          (link) => this.issue(link, how.owner as KeyOwner, host, how.repository ?? ""),
           { Authorization: request.headers.authorization ?? "" },
         );
         text = JSON.stringify(reply);
@@ -745,7 +754,7 @@ export class GitEndpoint {
     await pipeline(answer, response);
   }
 
-  private issue(link: IssuedLink, owner: KeyOwner, host: string, repository?: string): string {
+  private issue(link: IssuedLink, owner: KeyOwner, host: string, repository: string): string {
     const now = Date.now();
     for (const [id, kept] of this.links) if (kept.expires <= now) this.links.delete(id);
     const id = randomBytes(16).toString("hex");
@@ -984,7 +993,7 @@ export class GitEndpoint {
     })();
     sent.catch(() => outgoing.destroy());
     const answer = await reply;
-    this.rejectedBy(host, answer);
+    this.rejectedBy(host, answer, signIn);
     const headers = this.replyHeaders(host, answer, forms);
     if (typeof headers === "string") {
       answer.resume();

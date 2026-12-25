@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { hostOfAddress, type KnownForgeHost } from "@shared/forge";
+import { firstAccountOn, signInServingProject } from "@shared/forgeAccounts";
 import {
   type CommitIdentity,
   type ForgeBrowserSignIn,
@@ -96,12 +97,7 @@ export type HeldForges = {
   signInWithCli: (host: string) => Promise<ForgeCliSignInResult>;
   /** Stops the flow running here, if any; its end goes to its `step` as cancelled. */
   cancel: () => void;
-  setCommitIdentity: (
-    host: string,
-    identity: CommitIdentity | null,
-    revision: string,
-    login?: string,
-  ) => void;
+  setCommitIdentity: (host: string, identity: CommitIdentity | null, revision: string) => void;
   /** Forgets a host's sign-in here: its folder is deleted. */
   signOut: (host: string) => void;
   /** Reads every sign-in's health now, renewing one that is ending. */
@@ -144,14 +140,14 @@ export function computerGitSource(options: {
   const store = new ForgeSignInStore(computerForgesDir(options.dataDir));
   const providers = forgeSignInProviders({ packaged: options.packaged });
   const servers = forgeSignInServers({ packaged: options.packaged });
-  const signedIn = (host: string) => {
-    const record = store.read(host);
-    return record !== undefined && record !== "unreadable";
-  };
+  const held = (host: string) => store.accounts(host);
+  const signedIn = (host: string) => held(host).some((account) => store.readable(account.key));
   return {
     gitHosts: () => forgeGitHosts({ store, providers, servers }, { servers: false }),
     routedGitHosts: (hosts = []) => hosts.filter(signedIn),
-    gitSignIn: async (host, repository) => (await options.held()).git.gitSignIn(host, repository),
+    gitSignIn: async (key) => (await options.held()).git.gitSignIn(key),
+    keyServing: (project) => signInServingProject(project, held(project.host)),
+    keyOn: (host) => firstAccountOn(host, held(host)),
     noteGit: (line) => {
       try {
         store.appendHealth(`${new Date().toISOString()} ${line}`);
@@ -293,10 +289,8 @@ export function startComputerForges(options: ComputerForgesOptions): HeldForges 
     // address; the service refuses one that is not GitHub's.
     signInWithCli: (host) => signIns.signInWithCli(`https://${host}`),
     cancel: () => signIns.cancel(),
-    setCommitIdentity: (host, identity, revision, login) =>
-      login
-        ? signIns.setAccountCommitIdentity(host, login, identity, revision)
-        : signIns.setCommitIdentity(host, identity, revision),
+    setCommitIdentity: (host, identity, revision) =>
+      signIns.setCommitIdentity(host, identity, revision),
     signOut: (host) => {
       if (!signIns.nameOf(host)) throw new Error(`This computer offers no sign-in to ${host}.`);
       signIns.signOut(host);

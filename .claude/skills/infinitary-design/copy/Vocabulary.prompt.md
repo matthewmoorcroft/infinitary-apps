@@ -66,7 +66,6 @@ The right column is the whole list of allowed forms; pick the one the sentence n
 | P0, P1, P2, P3, priority 0 to 3, critical, blocker, for a task's priority | urgent, high, normal, low: the record's "Priority" cell names urgent, high or low, and the priority mark's spoken label and rest say the same word (`components/core/TaskPriorityMark.prompt.md`). Normal shows only as a Tasks group's header under By priority. P0 to P3 only in text the models read |
 | autonomy | "Merges on its own" / "Asks first"; the switch is "Ask before merging" |
 | automatic choice, auto-answer, auto-approve, for a crewmate's card the app answers | the project's setting is "Decision cards", with the values "Ask me", "Recommend defaults" and "Decide automatically"; a card it answered reads "Decided automatically", never "you chose" |
-| login, handle, profile, account switch, for a project's GitHub account | the project's setting is "GitHub account", with the value "Active account" for GitHub's own active choice; each choice is the account's name; never "login" or "profile" |
 | retrieval, lookup, quick explanation, for an answer sorted to read only what the app reads now | a quick answer: the card's chip "Quick answer", and "Look deeper" for the research built on it (`components/cards/ResponseCard.prompt.md`, "The Quick answer mark") |
 | settle (as a verb about a task) | merge it, discard it, stop it - discard and drop are plain words and stay |
 | escalation, escalate, stronger model | "a stronger model", "try a stronger model" |

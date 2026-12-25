@@ -57,6 +57,8 @@ const HELPER = join(__dirname, "../../../../resources/git-credential-infinitary"
 const BASIC = `Basic ${Buffer.from(`${PERSON}:${SIGN_IN}`).toString("base64")}`;
 const TASK = "task-1";
 const OWNED = "inf/task-branch";
+/** The host's number for an account a project records and no sign-in holds. */
+const SIGNED_OUT = "7310442";
 
 /** Each git on this computer, by the folder that holds it ("" for the search path's). */
 const GITS: { name: string; dir: string }[] = (() => {
@@ -145,8 +147,6 @@ let route: GitRouteHandle;
 let work: string;
 let template: string;
 const logs: string[] = [];
-/** The repository path each sign-in lookup was asked for, as the request named it. */
-const repositories: string[] = [];
 let owned: string[] = [OWNED];
 
 function git(args: string[], cwd: string, env: NodeJS.ProcessEnv) {
@@ -296,8 +296,42 @@ function advertisement(reply: Buffer): { lines: string[]; features: string[] } {
 }
 
 /**
+ * A fetch reply as git reads it: its packets, with each run of side-band
+ * packets on one band joined into one. Upload-pack sends the pack in
+ * packets as it reads them from pack-objects, so two runs on a busy machine
+ * can split the same pack differently; git joins them again either way.
+ */
+function unframed(reply: Buffer): string[] {
+  const parts: { kind: string; data: Buffer[] }[] = [];
+  let at = 0;
+  while (at < reply.length) {
+    const length = Number.parseInt(reply.subarray(at, at + 4).toString("latin1"), 16);
+    if (!Number.isInteger(length) || (length > 2 && length < 4)) {
+      parts.push({ kind: "raw", data: [reply.subarray(at)] });
+      break;
+    }
+    if (length < 4) {
+      parts.push({ kind: `${length}`.padStart(4, "0"), data: [] });
+      at += 4;
+      continue;
+    }
+    const payload = reply.subarray(at + 4, at + length);
+    const first = payload[0] ?? 0;
+    const last = parts.at(-1);
+    if (first >= 1 && first <= 3 && last?.kind === `band ${first}`)
+      last.data.push(payload.subarray(1));
+    else if (first >= 1 && first <= 3)
+      parts.push({ kind: `band ${first}`, data: [payload.subarray(1)] });
+    else parts.push({ kind: "line", data: [payload] });
+    at += length;
+  }
+  return parts.map((part) => `${part.kind} ${Buffer.concat(part.data).toString("base64")}`);
+}
+
+/**
  * The same bytes both ways, apart from the four edits: the host saw the
- * same requests (and the sign-in, both times), and git saw the same replies.
+ * same requests (and the sign-in, both times), and git saw the same replies,
+ * a fetch's pack byte for byte as the host sent it in that run.
  */
 function expectSameBytes({ direct, endpoint }: { direct: Run; endpoint: Run }) {
   const hostSaw = endpoint.host.filter((exchange) => !endpointsOwnRead(exchange));
@@ -324,6 +358,13 @@ function expectSameBytes({ direct, endpoint }: { direct: Run; endpoint: Run }) {
       const straight = advertisement(twin.reply);
       expect(routed.lines).toEqual(straight.lines);
       expect(routed.features.every((word) => straight.features.includes(word))).toBe(true);
+    } else if (exchange.url.endsWith("/git-upload-pack")) {
+      const sent = hostSaw[index] as Exchange;
+      expect(sent.url).toBe(exchange.url.replace(`/forge/${HOST}`, ""));
+      expect(exchange.reply.equals(sent.reply), `${exchange.url}: reply as the host sent it`).toBe(
+        true,
+      );
+      expect(unframed(exchange.reply), `${exchange.url}: reply`).toEqual(unframed(twin.reply));
     } else expect(exchange.reply.equals(twin.reply), `${exchange.url}: reply`).toBe(true);
     expect(exchange.reply.includes(SIGN_IN)).toBe(false);
   }
@@ -339,13 +380,14 @@ beforeAll(async () => {
     helper: HELPER,
     packaged: true,
     signIns: {
-      gitSignIn: async (asked, repository) => {
-        if (repository !== undefined) repositories.push(repository);
-        return asked === HOST ? { user: PERSON, token: SIGN_IN } : undefined;
-      },
+      gitSignIn: async (asked) => (asked === HOST ? { user: PERSON, token: SIGN_IN } : undefined),
       routedGitHosts: () => [HOST],
       noteGit: (line) => logs.push(line),
       rejected: () => {},
+      // One sign-in on each host, kept under the host's own name; the
+      // account SIGNED_OUT names is held by none.
+      keyServing: ({ host: on, account }) => (account === SIGNED_OUT ? undefined : on),
+      keyOn: (on) => on,
     },
     resetHosts: () => [HOST],
     upstream: () => ({ origin: host.origin }),
@@ -353,6 +395,8 @@ beforeAll(async () => {
   route.attach({
     ownedBranches: () => owned,
     workingBranches: () => ["release"],
+    accountFor: (_owner, _host, repository) =>
+      repository.startsWith("o/held") ? { account: SIGNED_OUT } : {},
   });
 
   // The starting state every run copies: a host repository with main,
@@ -512,20 +556,6 @@ const PUSHES: { name: string; args: string[] }[] = [
   { name: "delete its own branch", args: ["push", "origin", "--delete", OWNED] },
 ];
 
-// An account for each project (docs/forge.md, "An account for each project"): the
-// sign-in is chosen by the repository the request names, so a project on another
-// GitHub CLI account is served as that account.
-describe("the repository a request names reaches the sign-in lookup", () => {
-  it("names the cloned repository to the lookup, as git wrote it", async () => {
-    const run = prepare("repository-named", "endpoint");
-    repositories.length = 0;
-    const clone = await git(["clone", "-q", run.remote, "c"], run.dir, run.env);
-    expect(clone.code, clone.stderr).toBe(0);
-    expect(repositories.length).toBeGreaterThan(0);
-    expect(new Set(repositories)).toEqual(new Set(["o/r.git"]));
-  });
-});
-
 describe("crew pushes of its own branches through the endpoint", () => {
   it.each(EACH_GIT(PUSHES))(
     "$name with $git: the host and git see the same bytes",
@@ -672,6 +702,25 @@ describe("any other child's git through the endpoint", () => {
       `[remote rejected] ${OWNED} -> ${OWNED} (refused: this key fetches only, it pushes nothing)`,
     );
     expect(host.seen.some((e) => e.url.endsWith("/git-receive-pack"))).toBe(false);
+  });
+});
+
+// The task's rule (docs/forge.md, "Several accounts on one host"): a
+// project's request is sent with that project's account or not sent.
+describe("a project whose account is signed out", () => {
+  it("is refused with a sign-in git reads as one, and the host never hears of it", async () => {
+    prepare("held", "endpoint");
+    const key = readFileSync(route.endpoint.taskKey(TASK), "utf8").trim();
+    const answer = await fetch(
+      `${route.endpoint.address}/forge/${HOST}/o/held.git/info/refs?service=git-upload-pack`,
+      {
+        headers: { authorization: `Basic ${Buffer.from(`infinitary:${key}`).toString("base64")}` },
+      },
+    );
+    expect(answer.status).toBe(401);
+    expect(answer.headers.get("www-authenticate")).toMatch(/^Basic/);
+    expect(await answer.text()).toContain(`no sign-in to ${HOST} that serves this project`);
+    expect(host.seen).toEqual([]);
   });
 });
 

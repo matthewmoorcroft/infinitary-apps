@@ -71,27 +71,18 @@ export const connectionIdentityViewSchema = z.union([
 ]);
 export type CommitIdentity = z.infer<typeof commitIdentitySchema>;
 
-/**
- * One account a GitHub CLI sign-in can act as: its login, its own health
- * and its own commit identity. A project names one of these by login
- * (`docs/forge.md`, "An account for each project").
- */
-export const forgeAccountViewSchema = z
-  .object({
-    login: z.string().min(1).max(100),
-    state: forgeSignInStateSchema,
-    /** GitHub CLI's active account, the one a project that names none uses. */
-    active: z.boolean().optional(),
-    commitIdentity: connectionIdentityViewSchema.optional(),
-    identityRevision: z.string().length(64).optional(),
-  })
-  .strict();
-export type ForgeAccountView = z.infer<typeof forgeAccountViewSchema>;
-
 export const forgeSignInViewSchema = z
   .object({
     /** The host name the sign-in is for, lower case ("github.com"). */
     host: z.string().min(1).max(253),
+    /**
+     * The sign-in's own key (`@shared/forgeAccounts`): the host's name for
+     * its first account, `<host>+<id>` for each further one. Absent from a
+     * home that keeps one sign-in per host.
+     */
+    key: z.string().min(1).max(300).optional(),
+    /** The host's permanent number for the account, which a renamed login keeps; absent where it named none. */
+    user: z.string().min(1).max(100).optional(),
     /** The person's word for the host ("GitHub", a GitHub Enterprise host's address). */
     name: z.string().min(1).max(64),
     /** Who the host says the person is; null until it has answered once. */
@@ -99,6 +90,11 @@ export const forgeSignInViewSchema = z
     state: forgeSignInStateSchema,
     commitIdentity: connectionIdentityViewSchema.optional(),
     identityRevision: z.string().length(64).optional(),
+    /**
+     * The account's private commit address, which new commits carry when
+     * neither Commits as nor Git's settings name anyone (`forge-account-address`).
+     */
+    accountAddress: commitIdentitySchema.optional(),
     /** How many of the person's projects live on this host. */
     projects: z.number().int().nonnegative(),
     /** When the sign-in was made. */
@@ -108,8 +104,6 @@ export const forgeSignInViewSchema = z
     server: forgeServerViewSchema.optional(),
     /** The sign-in is GitHub CLI's, asked each time it is needed; absent for the app's own. */
     way: z.enum(["cli"]).optional(),
-    /** Every account GitHub CLI holds on this host, each with its own health; only for a GitHub CLI sign-in that could list them. */
-    accounts: z.array(forgeAccountViewSchema).max(50).optional(),
   })
   .strict();
 export type ForgeSignInView = z.infer<typeof forgeSignInViewSchema>;
@@ -195,6 +189,8 @@ export const forgeProjectSchema = z.object({
   url: z.string().nullable(),
   updatedAt: z.string().nullable(),
   private: z.boolean(),
+  /** Whether the sign-in that read it can push there, where the host says; Add project picks an account by it. */
+  canPush: z.boolean().optional(),
 });
 export type ForgeProject = z.infer<typeof forgeProjectSchema>;
 
@@ -488,11 +484,11 @@ export function notSignedInText(name: string, host: string): string {
 
 /**
  * The one host card for a sign-in where projects live: a singleton per host
- * on each computer, the home's own when `deviceId` is absent. A GitHub CLI
- * account other than the host's own sign-in has a card of its own (`login`).
+ * on each computer, the home's own when `deviceId` is absent.
  */
-export function forgeSignInCardId(host: string, deviceId?: string, login?: string): string {
-  return ["card-forge", host, deviceId, login === undefined ? undefined : `as-${login}`]
+export function forgeSignInCardId(host: string, deviceId?: string): string {
+  // A wait for one account (`accountWaitTarget`) names it in words a card id keeps.
+  return ["card-forge", host.replace("#", "-account-"), deviceId]
     .filter((part) => part !== undefined)
     .join("-");
 }

@@ -42,29 +42,6 @@ it("INF-1117: upgrades existing projects with empty scope, saves it across reope
   reopened.close();
 });
 
-// docs/saved-data-compatibility.md, "A project's GitHub account": a profile that
-// has applied every migration of the release before keeps its projects and can
-// name each one's account, with no column and no numbered migration of its own.
-it("adds a project's GitHub account to a profile that applied every earlier migration, keeping its rows", () => {
-  const dir = tmpUserData();
-  const earlier = openDatabase(dir, ALL_VERSIONS.length - 1);
-  expect(columnNames(earlier, "repos")).not.toContain("github_login");
-  earlier
-    .prepare(
-      "INSERT INTO repos (id, path, name, added_at, setup_kind, kind, delivery) VALUES ('r-kept', '/fleet/harbor', 'harbor', 1, 'init', 'project', 'local-only')",
-    )
-    .run();
-  earlier.close();
-  const upgraded = openDatabase(dir);
-  expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
-  const registry = new RepoRegistry(upgraded, join(dir, "fleet"));
-  expect(registry.get("r-kept")?.githubLogin).toBeUndefined();
-  expect(registry.configure("r-kept", { githubLogin: "ada-lovelace" }).githubLogin).toBe(
-    "ada-lovelace",
-  );
-  upgraded.close();
-});
-
 describe("migration 36 (the repository's standing rigor, delivery rigor phase 3)", () => {
   it("adds the rigor column and migration 44 backfills legacy projects to standard", () => {
     const dir = tmpUserData();

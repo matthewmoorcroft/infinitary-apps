@@ -4,7 +4,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { focusWithRing } from "../design/focus";
 
-type Connection = Pick<ForgeSignInView, "host" | "commitIdentity" | "identityRevision">;
+type Connection = Pick<
+  ForgeSignInView,
+  "host" | "key" | "commitIdentity" | "identityRevision" | "accountAddress"
+>;
 
 /**
  * A sign-in's Commits as row (docs/forge.md, "Commit identity on a
@@ -12,25 +15,23 @@ type Connection = Pick<ForgeSignInView, "host" | "commitIdentity" | "identityRev
  * as"): under each signed-in host row in its computer's group, on the same
  * grid with no dot and no hairline, the name and email new commits through
  * that sign-in carry, and a small Change that opens the form as an aside.
+ * With none saved, the row names Git's settings and, where the account has
+ * one, the private address that stands in when Git's settings name nobody.
  * The form takes the focus on Name, and Save, Use Git's settings, Cancel
  * or Escape gives it back to Change. `where` names the computer ("on Mac
- * mini"), since each computer keeps its own. With `login`, the row is that
- * GitHub CLI account's own identity rather than the sign-in's.
+ * mini"), since each computer keeps its own.
  */
 export function CommitsAs({
   connection,
   deviceId,
   hostName,
   where,
-  login,
 }: {
   connection: Connection;
   /** The computer that keeps it; absent for the first mate's computer. */
   deviceId?: string;
   hostName: string;
   where: string;
-  /** One GitHub CLI account's identity instead of the sign-in's. */
-  login?: string;
 }) {
   const [open, setOpen] = useState(false);
   const change = useRef<HTMLButtonElement>(null);
@@ -46,7 +47,7 @@ export function CommitsAs({
     });
   };
   return (
-    <div data-commit-identity={connection.host} data-commit-identity-account={login}>
+    <div data-commit-identity={connection.key ?? connection.host}>
       <div className="fm-forges-row fm-forges-identity" data-commit-identity-row="">
         <span aria-hidden="true" />
         <span className="fm-forges-identity-label">{m.settingsForgeCommitsAs()}</span>
@@ -60,7 +61,12 @@ export function CommitsAs({
               ? m.settingsForgeCommitUnreadable()
               : pair
                 ? `${pair.name} <${pair.email}>`
-                : m.settingsForgeCommitGit({ where })}
+                : connection.accountAddress
+                  ? m.settingsForgeCommitGitElse({
+                      where,
+                      address: `${connection.accountAddress.name} <${connection.accountAddress.email}>`,
+                    })
+                  : m.settingsForgeCommitGit({ where })}
           </span>
         </span>
         <span className="fm-forges-action">
@@ -69,10 +75,7 @@ export function CommitsAs({
             variant="ghost"
             size="sm"
             aria-expanded={open}
-            aria-label={m.settingsForgeCommitChangeLabel({
-              host: login ? `${hostName} (${login})` : hostName,
-              where,
-            })}
+            aria-label={m.settingsForgeCommitChangeLabel({ host: hostName, where })}
             data-commit-identity-change=""
             onClick={() => setOpen((now) => !now)}
           >
@@ -83,13 +86,12 @@ export function CommitsAs({
       </div>
       {open && (
         <CommitIdentityForm
-          host={connection.host}
+          host={connection.key ?? connection.host}
           pair={pair}
           clearable={saved !== null}
           revision={revision}
           deviceId={deviceId}
           where={where}
-          login={login}
           onClose={close}
         />
       )}
@@ -104,7 +106,6 @@ function CommitIdentityForm({
   revision,
   deviceId,
   where,
-  login,
   onClose,
 }: {
   host: string;
@@ -114,7 +115,6 @@ function CommitIdentityForm({
   revision: string;
   deviceId: string | undefined;
   where: string;
-  login: string | undefined;
   onClose: () => void;
 }) {
   const id = useId();
@@ -131,7 +131,7 @@ function CommitIdentityForm({
     setBusy(true);
     setError(false);
     try {
-      await window.infinitary.forges.setCommitIdentity(host, value, revision, deviceId, login);
+      await window.infinitary.forges.setCommitIdentity(host, value, revision, deviceId);
       onClose();
     } catch {
       setError(true);

@@ -430,7 +430,6 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     batchGap: BATCH_GAP_WORDS.title,
     contributorDisclosure: m.settingsProjectsDisclosure(),
     workingBranch: m.settingsProjectsWorkingBranch(),
-    githubLogin: m.settingsProjectsGithubAccount(),
   };
   // Each detail as the project has it now; the project keeps Require pull
   // request checks as its record that it runs none.
@@ -460,10 +459,6 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
         : value === ""
           ? m.settingsProjectsDisclosureOff()
           : String(value);
-    if (key === "githubLogin")
-      return value == null || value === ""
-        ? m.settingsProjectsGithubAccountActive()
-        : String(value);
     if (key === "workingBranch")
       return value == null || value === "" ? m.settingsProjectsWorkingBranchEmpty() : String(value);
     if (key === "runsOn")
