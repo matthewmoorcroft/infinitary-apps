@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "dev-starter-started-mark",
+      "reason": "Developer-only `pnpm dev` starter: it takes the app's started mark while the app runs instead of when it ends, so a run of more than three days, whose mark macOS's temporary-folder cleaning removed, is no longer moved back to the commit before an update that already upgraded the saved data; the installed app does not change."
+    }
+  ]
+}

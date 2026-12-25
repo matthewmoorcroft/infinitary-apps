@@ -1,5 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
@@ -55,7 +55,8 @@ function copyBehind(nextChangesPackages: boolean) {
   return { copy, from, to };
 }
 
-type App = (session: string, seen: StarterSession) => number;
+/** `look` runs the starter's looks while the app runs, as a second passing does. */
+type App = (session: string, seen: StarterSession, look: () => void) => number;
 
 /** The starter over a real copy, with stand-ins for the app, pnpm install and predev. */
 async function starter(
@@ -70,6 +71,10 @@ async function starter(
   let stopping = false;
   const install = [...(steps.install ?? [])];
   const prepare = [...(steps.prepare ?? [])];
+  const looks = new Set<() => void>();
+  const look = () => {
+    for (const each of looks) each();
+  };
   const deps: DevStarterDeps = {
     root: copy,
     session,
@@ -92,7 +97,11 @@ async function starter(
       if (!updates) {
         ran.push("start without updates");
         return (
-          apps.shift()?.(session, { root: copy, commit: "", edited: false, lockDigest: "" }) ?? 0
+          apps.shift()?.(
+            session,
+            { root: copy, commit: "", edited: false, lockDigest: "" },
+            look,
+          ) ?? 0
         );
       }
       const read = readStarterSession(session);
@@ -101,13 +110,24 @@ async function starter(
       ran.push("start");
       const app = apps.shift();
       if (!app) throw new Error("the starter started the app more often than the test expects");
-      return app(session, read);
+      return app(session, read, look);
+    },
+    repeat: (each) => {
+      looks.add(each);
+      return () => looks.delete(each);
     },
     say: (line) => said.push(line),
     stopping: () => stopping,
   };
   const code = await runDevStarter(deps);
-  return { code, seen, ran, said, head: git(copy, ["rev-parse", "HEAD"]) };
+  return {
+    code,
+    seen,
+    ran,
+    said,
+    head: git(copy, ["rev-parse", "HEAD"]),
+    stillLooking: looks.size,
+  };
 }
 
 /** An app that reaches its main process and asks for an update to `to`. */
@@ -184,9 +204,9 @@ describe("pnpm dev's starter", () => {
 
   it("moves nothing when the copy was edited after the update was offered", async () => {
     const { copy, from, to } = copyBehind(false);
-    const editsThenAsks: App = (session, seen) => {
+    const editsThenAsks: App = (session, seen, look) => {
       writeFileSync(join(copy, "README.md"), "my own edit\n");
-      return asksUpdate(to)(session, seen);
+      return asksUpdate(to)(session, seen, look);
     };
     const ended = await starter(copy, [editsThenAsks, closes]);
     expect(ended).toMatchObject({ ran: ["start", "start"], head: from });
@@ -218,5 +238,26 @@ describe("pnpm dev's starter", () => {
     };
     const ended = await starter(copy, [asksUpdate(to), crashesAfterStart]);
     expect(ended).toMatchObject({ code: 1, head: to });
+  });
+
+  it("keeps the new commit when its started mark is gone by the time a long run ends", async () => {
+    const { copy, to } = copyBehind(false);
+    // A daily run of days: the starter looks while it runs, then the system's
+    // temporary folder drops the mark, as macOS does to files left for three
+    // days, before the person quits.
+    const runsForDays: App = (session, _seen, look) => {
+      markStarted(session);
+      look();
+      rmSync(join(session, "started"), { force: true });
+      return 0;
+    };
+    const ended = await starter(copy, [asksUpdate(to), runsForDays]);
+    expect(ended).toMatchObject({
+      code: 0,
+      ran: ["start", "prepare", "start"],
+      head: to,
+      stillLooking: 0,
+    });
+    expect(ended.said.join("\n")).not.toContain("did not start");
   });
 });

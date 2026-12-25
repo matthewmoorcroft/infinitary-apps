@@ -86,6 +86,10 @@ try {
         [join(root, "node_modules/electron-vite/bin/electron-vite.js"), "dev", ...extra],
         updates ? { ...process.env, [DEV_STARTER_VARIABLE]: session } : process.env,
       ),
+    repeat: (look) => {
+      const timer = setInterval(look, 1000);
+      return () => clearInterval(timer);
+    },
     say: (line) => console.log(`[pnpm dev] ${line}`),
     stopping: () => stopping,
   });

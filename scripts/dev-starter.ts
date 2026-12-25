@@ -42,6 +42,8 @@ export type DevStarterDeps = {
    * without naming the starter's folder, so it has no update mode.
    */
   start: (updates: boolean) => Promise<number>;
+  /** Calls `look` each second until the stop it answers is called. */
+  repeat: (look: () => void) => () => void;
   /** A line for the person at the terminal. */
   say: (line: string) => void;
   /** True once the person stopped the starter, so nothing starts again. */
@@ -160,8 +162,20 @@ export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
     // Nothing left from an earlier start counts for this one.
     takeStarted(deps.session);
     takeSourceUpdate(deps.session);
-    code = await deps.start(true);
-    const started = takeStarted(deps.session);
+    // The mark is taken as it appears, not when the app ends: the folder sits
+    // in the system's temporary folder, which drops files left there for days
+    // (three on macOS), and a daily run lasts longer (docs/alpha.md,
+    // "Updates from source").
+    let started = false;
+    const stopLooking = deps.repeat(() => {
+      started ||= takeStarted(deps.session);
+    });
+    try {
+      code = await deps.start(true);
+    } finally {
+      stopLooking();
+    }
+    started = takeStarted(deps.session) || started;
     const request = takeSourceUpdate(deps.session);
     if (deps.stopping()) return code;
     if (unproven && !started) {
