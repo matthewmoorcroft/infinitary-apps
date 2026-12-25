@@ -1056,9 +1056,9 @@ export class ForgeSignIns {
     if (running) return running;
     const cli = this.options.cli;
     const program = record.program;
-    // With several accounts on the host, GitHub CLI's active one may be another's: name this one.
-    const named =
-      this.accounts(hostOfSignInKey(host)).length > 1 && record.login ? record.login : undefined;
+    // GitHub CLI's active account may be another's, now or after a `gh auth switch`:
+    // name this one, alone on its host or not, so the sign-in stays its own account.
+    const named = record.login ?? undefined;
     const asking = (
       cli && program
         ? cli.token(program, hostOfSignInKey(host), named)

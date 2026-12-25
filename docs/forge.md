@@ -365,7 +365,8 @@ A code host holds several accounts, and each project uses exactly one of them fo
 - **Computers that run work** keep their own sign-ins, one per account the same way; the home sends the project's account number with each working copy order, and the computer uses the sign-in holding that account, or waits on it.
   A computer whose version predates several accounts is refused work on a project that records one, with a card asking to update it (`ComputerBehindError`).
 - **Commits as** stays per sign-in, so each account names its own commits.
-- **GitHub CLI's way** asks for the account by its login (`gh auth token --hostname <host> --user <login>`, GitHub CLI 2.40 or later) once the host holds several accounts.
+- **GitHub CLI's way** asks for the account by its login (`gh auth token --hostname <host> --user <login>`, GitHub CLI 2.40 or later) whenever the sign-in knows it, alone on its host or not, so a `gh auth switch` never moves a sign-in to another account.
+  A second account through GitHub CLI is added by making it GitHub CLI's active account and signing in through GitHub CLI again; every account then needs only GitHub CLI's own sign-in, and none the app's.
 - **Integrations** show one GitHub row per account ("Several accounts" in `docs/integrations.md`).
 - **Older windows and computers** see each host's first account only (`src/shared/contract-changes/forge-accounts.md`).
 - **A moved home** asks again for each account the old home held, matched by host and the host's number (`forgeAccountId` in `src/core/homeMove/signInAgain.ts`), since a further account's key has a random part each computer picks.

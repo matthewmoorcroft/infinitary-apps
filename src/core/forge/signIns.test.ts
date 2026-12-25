@@ -1225,7 +1225,8 @@ describe("a sign-in through GitHub CLI", () => {
   function cliHarness(
     options: {
       whoAmI?: (token: string) => Promise<ForgeWhoAmI>;
-      answer?: () => GitHubCliToken;
+      /** GitHub CLI's answer; `user` is the login it was asked for, if any. */
+      answer?: (user?: string) => GitHubCliToken;
       found?: () => string | undefined;
       onFound?: GitHubCli["onFound"];
     } = {},
@@ -1234,9 +1235,9 @@ describe("a sign-in through GitHub CLI", () => {
     const asked: string[] = [];
     const cli: GitHubCli = {
       find: options.found ?? (() => PROGRAM),
-      token: async (program, host) => {
-        asked.push(`${program} ${host}`);
-        return options.answer?.() ?? { token: CLI_TOKEN };
+      token: async (program, host, user) => {
+        asked.push(user ? `${program} ${host} ${user}` : `${program} ${host}`);
+        return options.answer?.(user) ?? { token: CLI_TOKEN };
       },
       ...(options.onFound ? { onFound: options.onFound } : {}),
     };
@@ -1524,6 +1525,27 @@ describe("a sign-in through GitHub CLI", () => {
     expect(readFileSync(join(h.root, "github.com", "sign-in.json"), "utf8")).not.toContain(
       CLI_TOKEN,
     );
+  });
+
+  // A lone sign-in through GitHub CLI (docs/forge.md, "Several accounts on one host"):
+  // asked by its own login, so `gh auth switch` to another account never moves it.
+  it("asks GitHub CLI for a lone sign-in's own account by its login, so a switch of GitHub CLI's active account does not move it", async () => {
+    let active = "octo";
+    const h = cliHarness({
+      answer: (user) => ({ token: `gho_${user ?? active}` }),
+      whoAmI: async (token) => ({
+        state: "ok",
+        login: token.slice("gho_".length),
+        status: 200,
+        scopes: ["repo", "read:org", "gist"],
+      }),
+    });
+    const signIns = h.service();
+    await signIns.signInWithCli("github.com");
+    active = "mona";
+    h.tick(60_000);
+    expect(await signIns.token("github.com")).toBe("gho_octo");
+    expect(h.asked.at(-1)).toBe(`${PROGRAM} github.com octo`);
   });
 
   it("forgets only the app's file when signed out; GitHub CLI is not asked to sign out", async () => {

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cli-sign-in-own-account",
+      "reason": "Fork-only fix: a sign-in through GitHub CLI asks GitHub CLI for its own login even while it is the host's only account, so switching GitHub CLI's active account no longer moves it, and a second GitHub CLI account can be added without the app's own sign-in."
+    }
+  ]
+}
