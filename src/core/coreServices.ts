@@ -96,6 +96,7 @@ import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
 import type { RunNote } from "./runNote";
+import type { WebSearchConnection } from "./search/openHomeWebSearch";
 import type { SearchKeys } from "./search/searchKeys";
 import type { SecretBrings } from "./secrets/bring";
 import type { SecretsSettings } from "./secrets/settings";
@@ -425,6 +426,8 @@ export type CoreServices = {
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
   liveVoice: LiveVoiceModels;
   calls: Calls;
+  /** The search service through one of the person's custom connections (docs/web-search.md). */
+  webSearchConnection: WebSearchConnection;
   /** The crew's pictures from a Codex plan and the Image generation list (docs/image-generation.md). */
   images: HomeImages;
   /** This computer's administrator policy (docs/managed-policy.md). */

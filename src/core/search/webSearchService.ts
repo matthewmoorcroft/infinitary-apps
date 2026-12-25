@@ -1,10 +1,11 @@
 import type { FmUsage } from "@shared/events";
 import type { BackendId } from "@shared/providers";
 import {
+  CONNECTION_SEARCH,
   isSearchService,
+  type KeyedSearchService,
   listedRows,
   rowAllowed,
-  type SearchService,
   type ServedWebSearch,
   searchOrder,
   servedWebSearch,
@@ -43,6 +44,8 @@ export type RowSearchOutcome = {
   refused?: true;
   /** What the search spent, on the account it ran on. */
   usage?: FmUsage;
+  /** The name the row searched under, where it is not the row's own (`connectionSearchName`). */
+  name?: string;
   accountId?: string;
   model?: { provider: string; id: string };
 };
@@ -105,7 +108,7 @@ export class WebSearchService {
         isError: true,
       };
     const misses: string[] = [];
-    let empty: WebSearchRow | undefined;
+    let empty: { row: WebSearchRow; name: string } | undefined;
     for (const row of order) {
       // Each row is read again before it is asked, so a switch turned off or a
       // service removed mid-search stops the rest.
@@ -121,7 +124,7 @@ export class WebSearchService {
           ...(outcome.model ? { model: outcome.model } : {}),
           usage: outcome.usage,
         });
-      const name = WEB_SEARCH_SOURCE_NAMES[row];
+      const name = outcome.name ?? WEB_SEARCH_SOURCE_NAMES[row];
       if (outcome.sources.length > 0)
         return {
           ...webSearchAnswer(
@@ -138,16 +141,16 @@ export class WebSearchService {
       // i18n-exempt: served to a crewmate model
       else if (outcome.refused) misses.push(`${name} refused the key in Settings`);
       else if (outcome.failure) misses.push(`${name} failed (${oneLine(outcome.failure)})`);
-      else if (outcome.searched) empty ??= row;
+      else if (outcome.searched) empty ??= { row, name };
       // i18n-exempt: served to a crewmate model
       else misses.push(`${name} answered without searching`);
     }
     if (empty)
       return {
         // i18n-exempt: served to a crewmate model
-        text: `web_search ${asked} with ${WEB_SEARCH_SOURCE_NAMES[empty]} found no pages. Try other words.`,
+        text: `web_search ${asked} with ${empty.name} found no pages. Try other words.`,
         isError: false,
-        source: empty,
+        source: empty.row,
       };
     return {
       // i18n-exempt: served to a crewmate model
@@ -155,6 +158,16 @@ export class WebSearchService {
       isError: true,
     };
   }
+}
+
+/**
+ * The list as a computer that runs work is answered it: without the service
+ * through a connection, which searches only on the first mate's computer
+ * (`web-search-connection.md`), so a computer of any version reads the rest.
+ */
+export function choiceThere(choice: WebSearchChoice): WebSearchChoice {
+  const { connection: _switch, added, ...rest } = choice;
+  return added ? { ...rest, added: added.filter((row) => row !== CONNECTION_SEARCH) } : rest;
 }
 
 function oneLine(text: string): string {
@@ -199,7 +212,12 @@ export class HomeWebSearch extends WebSearchService {
   ): ServedWebSearch {
     return servedWebSearch(
       this.home.choice(),
-      here ? this.serves : (row) => !isSearchService(row) || (servicesThere && this.serves(row)),
+      // The service through a connection searches only here (`web-search-connection.md`).
+      here
+        ? this.serves
+        : (row) =>
+            !isSearchService(row) ||
+            (servicesThere && row !== CONNECTION_SEARCH && this.serves(row)),
       providerId,
       backend,
     );
@@ -212,11 +230,19 @@ export class HomeWebSearch extends WebSearchService {
    */
   async searchService(
     taskId: string,
-    service: SearchService,
+    service: KeyedSearchService,
     query: string,
     signal?: AbortSignal,
   ): Promise<RowSearchOutcome> {
     const choice = this.home.choice();
+    // A computer is never answered the service through a connection; one that asks anyway is refused.
+    if ((service as string) === CONNECTION_SEARCH)
+      // i18n-exempt: served to a crewmate model
+      return {
+        searched: false,
+        sources: [],
+        failure: "it searches only on the first mate's computer",
+      };
     const search = this.home.rows[service];
     if (!search || !choice.added?.includes(service) || choice[service] === false)
       // i18n-exempt: served to a crewmate model
@@ -244,7 +270,7 @@ export class HomeWebSearch extends WebSearchService {
     const models = this.home.modelsThere
       ? await this.home.modelsThere(deviceId, taskId)
       : this.home.models();
-    return { choice: this.home.choice(), models };
+    return { choice: choiceThere(this.home.choice()), models };
   }
 
   /** A search a computer that runs work ran, booked here on the account it ran on there. */

@@ -253,7 +253,13 @@ import type {
   UsageConnectionView,
 } from "./usageConnection";
 import type { MicAccess, RecognizerPlace, VoiceDownloadProgress, VoiceStatus } from "./voice";
-import type { SearchService, WebSearchAdded, WebSearchRow, WebSearchView } from "./webSearch";
+import type {
+  KeyedSearchService,
+  SearchService,
+  WebSearchAdded,
+  WebSearchRow,
+  WebSearchView,
+} from "./webSearch";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = {
@@ -1157,7 +1163,12 @@ export type FirstmateApi = {
     getWebSearch: () => Promise<WebSearchView>;
     setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     /** Keeps the key in Secrets and adds the service to the Web search list. */
-    addWebSearchService: (service: SearchService, key: string) => Promise<WebSearchAdded>;
+    addWebSearchService: (service: KeyedSearchService, key: string) => Promise<WebSearchAdded>;
+    /**
+     * Adds the search service through one of the person's custom connections,
+     * with one of its checked models, after one test search through it.
+     */
+    addWebSearchConnection: (accountId: string, modelId: string) => Promise<WebSearchAdded>;
     removeWebSearchService: (service: SearchService) => Promise<WebSearchView>;
     getNotifications: () => Promise<boolean>;
     setNotifications: (enabled: boolean) => Promise<boolean>;

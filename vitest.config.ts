@@ -207,6 +207,8 @@ const isolatedUnit = [
   "src/core/pi/customApiProtocol.test.ts",
   "src/core/pi/customApiTransport.pin.test.ts",
   "src/core/pi/customApiTransport.test.ts",
+  // Opens a custom connection through customApiAccountsFixture.ts, as the files above do.
+  "src/core/search/connectionSearch.session.test.ts",
   "src/core/pi/firstmateSession.realSession.test.ts",
   "src/core/pi/piAccountBackend.test.ts",
   "src/core/pi/piCatalogCheck.test.ts",

@@ -821,10 +821,22 @@ export async function createServices(
     draftChanged();
   });
   // The search services the person adds with their own keys and the routed search (docs/web-search.md).
-  const { webSearchKeys, webSearch } = openHomeWebSearch({
+  const { webSearchKeys, webSearch, webSearchConnection } = openHomeWebSearch({
     keys: integrationKeys,
     settings,
     packaged: host.app.packaged,
+    connections: {
+      // A connection whose owner is still opening reads as none yet, never as a broken list.
+      connections: () => {
+        try {
+          return vault.customViews();
+        } catch {
+          return [];
+        }
+      },
+      providerOf: (accountId) => vault.get(accountId)?.providerId,
+      checked: (accountId, modelId) => vault.customChecked(accountId, modelId),
+    },
     accounts: (providerId) => vault.list(providerId),
     sessions: sessionFactories,
     bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
@@ -1596,6 +1608,7 @@ export async function createServices(
     webSearchKeys,
     liveVoice,
     calls,
+    webSearchConnection,
     images,
     forgeChanges: forges.changes,
     forgeProjects: forges.projects,

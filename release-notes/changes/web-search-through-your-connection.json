@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "web-search-through-your-connection",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Your crew can search the web through your own connection",
+      "body": "Under Web search in Settings → Intelligence, Add search service offers Through your connection when one of your custom connections uses the Responses API protocol. Pick the connection and one of its checked models; Infinitary runs one test search, then your crew searches with that connection's hosted web search, on its own server and sign-in, so a search gateway your company runs can serve your crew. Its row has its own switch and Remove, and says when its connection is removed or paused. For now it serves crewmates on the computer where your first mate lives.",
+      "noPicture": "The picture pair waits for a run where the app may be opened; this change was made without opening it.",
+      "docsSite": [
+        "subscriptions-and-quota",
+        "what-leaves-your-computer"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

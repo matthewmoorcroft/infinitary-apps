@@ -882,6 +882,7 @@ describe("ipc contract", () => {
       "inf:settings:usage-connection:remove",
       "inf:settings:usage-connection:save",
       "inf:settings:web-search:add",
+      "inf:settings:web-search:add-connection",
       "inf:settings:web-search:get",
       "inf:settings:web-search:remove",
       "inf:settings:web-search:set",

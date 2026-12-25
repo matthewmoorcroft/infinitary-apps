@@ -49,6 +49,7 @@ import {
   usageConnectionViewSchema,
 } from "../usageConnection";
 import {
+  keyedSearchServiceSchema,
   searchServiceSchema,
   webSearchAddedSchema,
   webSearchRowSchema,
@@ -529,10 +530,23 @@ export const settingsChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([searchServiceSchema, z.string().max(4096)]),
+    request: z.tuple([keyedSearchServiceSchema, z.string().max(4096)]),
     response: webSearchAddedSchema,
   },
-  /** Removes an added search service and forgets its key. */
+  /**
+   * Adds the search service through one of the person's custom connections
+   * on the Responses protocol, with one of its checked models, once one test
+   * search through it ran the hosted web search; it keeps no key
+   * (`web-search-connection.md`).
+   */
+  "inf:settings:web-search:add-connection": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(256), z.string().min(1).max(256)]),
+    response: webSearchAddedSchema,
+  },
+  /** Removes an added search service and forgets its key, if it kept one. */
   "inf:settings:web-search:remove": {
     effect: "change",
     surface: "core",

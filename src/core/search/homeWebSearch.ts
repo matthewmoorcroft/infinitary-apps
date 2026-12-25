@@ -1,7 +1,8 @@
 import { CODEX_PROVIDER_ID } from "@shared/providers";
 import type { CatalogModelView, Slot } from "@shared/quota";
 import {
-  SEARCH_SERVICES,
+  CONNECTION_SEARCH,
+  KEYED_SEARCH_SERVICES,
   type SearchService,
   WEB_SEARCH_PLAN_PROVIDERS,
   type WebSearchChoice,
@@ -10,6 +11,8 @@ import {
 import { orderCandidates } from "../routing/candidates";
 import type { PiModelRef } from "../routing/routingEngine";
 import type { SessionBinding, SessionFactory } from "../session/session";
+import type { SavedConnectionSearch } from "../storage/settingsStore";
+import { type ConnectionSearchFacts, connectionSearchRow } from "./connectionSearch";
 import type { SearchKeys } from "./searchKeys";
 import { webSearchRows } from "./webSearchRows";
 import {
@@ -50,6 +53,11 @@ export type HomeWebSearchOptions = {
   exaUrl: string;
   /** The services the person added with their own keys, searched here through Secrets. */
   services?: Pick<SearchKeys, "search">;
+  /** The service the person added through one of their custom connections, searched here alone. */
+  connection?: {
+    facts: Omit<ConnectionSearchFacts, "pi" | "bindAccount">;
+    saved(): SavedConnectionSearch | undefined;
+  };
   fetch?: typeof fetch;
 };
 
@@ -96,7 +104,7 @@ export function homeWebSearch(options: HomeWebSearchOptions): HomeWebSearch {
   const services = options.services;
   const serviceRows: Partial<Record<SearchService, RowSearch>> = services
     ? Object.fromEntries(
-        SEARCH_SERVICES.map((service) => [
+        KEYED_SEARCH_SERVICES.map((service) => [
           service,
           (_caller: WebSearchCaller, query: string, signal?: AbortSignal) =>
             services.search(service, query, signal),
@@ -122,6 +130,18 @@ export function homeWebSearch(options: HomeWebSearchOptions): HomeWebSearch {
         ...(options.fetch ? { fetch: options.fetch } : {}),
       }),
       ...serviceRows,
+      ...(options.connection
+        ? {
+            [CONNECTION_SEARCH]: connectionSearchRow(
+              {
+                ...options.connection.facts,
+                ...(options.sessions.pi ? { pi: options.sessions.pi } : {}),
+                bindAccount: options.bindAccount,
+              },
+              options.connection.saved,
+            ),
+          }
+        : {}),
     },
     models: () => modelsIn(modelOf),
     ...(poolThere

@@ -23,6 +23,7 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 用 Codex 或 Claude 搜尋時，會透過你的方案傳送給 OpenAI 或 Anthropic。
 用 **Exa Free** 搜尋時會傳送給 Exa，不需要帳號，除了這些詞之外不帶任何你的東西；Exa 可能保留它們。
 用你新增的服務（**Brave Search** 或 **Exa**）搜尋時，會連同你給它的 API 金鑰一起傳送給該服務，並依該金鑰計費。
+用你透過某個連線加入的服務進行的搜尋，會用這個連線自己的登入傳送到這個連線的伺服器。
 關閉一個來源，就不會有搜尋傳送給它。
 請看 [網頁搜尋](/zh-hant/subscriptions-and-quota/#web-search)。
 

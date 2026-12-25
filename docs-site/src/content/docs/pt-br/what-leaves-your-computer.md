@@ -23,6 +23,7 @@ Quando um tripulante pesquisa na web, as palavras que ele pesquisa saem para uma
 Uma pesquisa com o Codex ou o Claude vai para a OpenAI ou a Anthropic pelo seu plano.
 Uma pesquisa com a **Exa Free** vai para a Exa, sem conta e sem nada seu além das palavras; a Exa pode guardá-las.
 Uma pesquisa com um serviço que você adicionou, **Brave Search** ou **Exa**, vai para esse serviço com a chave de API que você deu a ele e é cobrada nessa chave.
+Uma pesquisa com um serviço que você adicionou por uma das suas conexões vai para o servidor dessa conexão, com o login da própria conexão.
 Desligue uma fonte e nenhuma pesquisa vai para ela.
 Veja [Pesquisa na web](/pt-br/subscriptions-and-quota/#web-search).
 

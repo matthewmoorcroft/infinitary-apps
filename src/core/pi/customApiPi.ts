@@ -18,6 +18,7 @@ import { CUSTOM_REMOVED_REQUEST_KEYS, customDefaultCacheRetention } from "@share
 import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./customApiModels";
 import { CustomApiError } from "./customApiPolicy";
 import {
+  type CustomCallerHooks,
   type CustomGeneration,
   customCallId,
   customPictures,
@@ -49,8 +50,11 @@ export async function readCustomApiWithPi(
   signal?: AbortSignal,
   onEvent?: (event: AssistantMessageEvent) => void,
   onSent?: (sent: { reasoning: boolean }) => void,
+  caller?: CustomCallerHooks,
 ): Promise<AssistantMessage> {
   const output = Math.min(input.maxOutput ?? input.limits.output, input.limits.output);
+  // Whether this request carries the hosted web search its caller added; only then does the caller read the stream.
+  let searching = false;
   const operation = customOperation(input.protocol);
   const retention = input.cacheRetention ?? customDefaultCacheRetention(input.protocol);
   let refusal: CustomApiError | undefined;
@@ -83,8 +87,15 @@ export async function readCustomApiWithPi(
     timeoutMs: PI_TIMEOUT_MS,
     signal,
     env: {},
-    onPayload: (payload) => {
-      const body = enforcePolicy(input, payload);
+    onPayload: async (payload, served) => {
+      let body = enforcePolicy(input, payload);
+      if (caller?.onPayload) {
+        const search = hostedSearchBody(input, body, await caller.onPayload(body, served));
+        if (search) {
+          body = search;
+          searching = true;
+        }
+      }
       sentEffort = wireEffort(body);
       onSent?.({ reasoning: sendsReasoning(body, model) });
       const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
@@ -93,9 +104,10 @@ export async function readCustomApiWithPi(
       if (field) sentMax = body[field] as number;
       return body;
     },
-    onProviderStreamEvent: (event) => {
+    onProviderStreamEvent: async (event, served) => {
       observeUsagePresence(event, presence);
       readReportedCounts(input.protocol, event, counts);
+      if (searching) await caller?.onProviderStreamEvent?.(event, served);
     },
     fetch: async (request, init) => {
       try {
@@ -185,6 +197,57 @@ function sendsReasoning(
   return [...REASONING_FIELDS, ...(budget ? [budget] : []), ...perLevel].some(
     (key) => body[key] !== undefined,
   );
+}
+
+/** What a hosted web search may add to a Responses request, beside the hosted tool itself. */
+const HOSTED_SEARCH_FIELDS = new Set(["tools", "tool_choice", "include", "store"]);
+const HOSTED_SEARCH_SOURCES = "web_search_call.action.sources";
+
+/**
+ * The request with the hosted `web_search` tool, when that is all the
+ * caller's change added (`searchPayload`, `codexSearch.ts`): OpenAI's
+ * Responses API documents the tool, and gateways that speak the protocol
+ * pass it on. Only a Responses request with no tools of its own may carry
+ * it, as the only tool, with the call's sources asked for and nothing
+ * stored. Any other change is dropped, as every caller change was before,
+ * and the request goes as policy wrote it.
+ */
+export function hostedSearchBody(
+  input: Pick<CustomGeneration, "protocol" | "context">,
+  policed: Record<string, unknown>,
+  changed: unknown,
+): Record<string, unknown> | undefined {
+  if (
+    input.protocol !== "openai-responses" ||
+    getCurrentTools(input.context.messages).length > 0 ||
+    (Array.isArray(policed.tools) && policed.tools.length > 0)
+  )
+    return undefined;
+  if (!changed || typeof changed !== "object" || Array.isArray(changed)) return undefined;
+  const asked = changed as Record<string, unknown>;
+  for (const key of new Set([...Object.keys(policed), ...Object.keys(asked)]))
+    if (
+      !HOSTED_SEARCH_FIELDS.has(key) &&
+      JSON.stringify(policed[key]) !== JSON.stringify(asked[key])
+    )
+      return undefined;
+  if (JSON.stringify(asked.tools) !== JSON.stringify([{ type: "web_search" }])) return undefined;
+  if (asked.tool_choice !== undefined && asked.tool_choice !== "required") return undefined;
+  if (asked.store !== undefined && asked.store !== false) return undefined;
+  const before = Array.isArray(policed.include) ? policed.include : [];
+  const include = asked.include ?? before;
+  if (
+    !Array.isArray(include) ||
+    include.some((entry) => entry !== HOSTED_SEARCH_SOURCES && !before.includes(entry))
+  )
+    return undefined;
+  return {
+    ...policed,
+    tools: [{ type: "web_search" }],
+    tool_choice: "required",
+    ...(include.length > 0 ? { include } : {}),
+    store: false,
+  };
 }
 
 /** Narrow transport/storage policy, not a second request serializer. */

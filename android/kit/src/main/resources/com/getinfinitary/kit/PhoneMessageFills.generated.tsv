@@ -8506,6 +8506,7 @@ settingsVersionRunning	name
 settingsVersionShowMore		
 settingsVersionTitle		
 settingsWebSearchAdd		
+settingsWebSearchAddConnection		
 settingsWebSearchAddExaKey		
 settingsWebSearchAddFailed		
 settingsWebSearchAddHeading		
@@ -8516,6 +8517,18 @@ settingsWebSearchClaudeUses
 settingsWebSearchClaudeWhere		
 settingsWebSearchCodexUses		
 settingsWebSearchCodexWhere		
+settingsWebSearchConnectionField		
+settingsWebSearchConnectionGoneName		
+settingsWebSearchConnectionHint		
+settingsWebSearchConnectionModelField		
+settingsWebSearchConnectionProblemNotResponses		
+settingsWebSearchConnectionProblemOff		
+settingsWebSearchConnectionProblemRemoved		
+settingsWebSearchConnectionProblemUnchecked	model	
+settingsWebSearchConnectionRemoveWarning	service	
+settingsWebSearchConnectionTesting		
+settingsWebSearchConnectionUses	model	
+settingsWebSearchConnectionWhere		
 settingsWebSearchExaKeyWhere		
 settingsWebSearchExaName		
 settingsWebSearchExaUses		
@@ -8527,9 +8540,17 @@ settingsWebSearchKeyField	service
 settingsWebSearchKeyHint	service	
 settingsWebSearchKeyLabel	service	
 settingsWebSearchKeyUses		
+settingsWebSearchProblemConnectionLimited		
+settingsWebSearchProblemConnectionRefused		
+settingsWebSearchProblemConnectionUnreachable		
 settingsWebSearchProblemEmpty		
+settingsWebSearchProblemNoHostedSearch		
 settingsWebSearchProblemNoSecrets		
+settingsWebSearchProblemNotResponses		
+settingsWebSearchProblemOff		
+settingsWebSearchProblemRemoved		
 settingsWebSearchProblemSecretsLocked		
+settingsWebSearchProblemUnchecked		
 settingsWebSearchRefused	service	
 settingsWebSearchRemove		
 settingsWebSearchRemoveConfirm		

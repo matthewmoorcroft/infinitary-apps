@@ -509,7 +509,14 @@ export const LEDGER: Ledger = {
           ),
         ],
         "src/core/routing/router.ts": [merges("accounts-shape", 2)],
-        "src/core/services.ts": [stands("owns", OWN_WIRING, 1)],
+        "src/core/services.ts": [
+          stands("owns", OWN_WIRING, 1),
+          stands(
+            "owns",
+            "the web search service through a custom connection searches only on the first mate's computer (`web-search-connection.md`), so it reads the home's own connections",
+            1,
+          ),
+        ],
       },
     },
     copies: {

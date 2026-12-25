@@ -388,6 +388,7 @@ Em **Inteligência**, depois de **Modelos**, **Pesquisa na web** lista com o que
 - **Codex** pesquisa com seu plano do Codex e conta na franquia dele; as pesquisas da sua tripulação vão para a OpenAI. Ele aparece enquanto uma assinatura do Codex está conectada.
 - **Claude** pesquisa com seu plano do Claude e conta na franquia dele; as pesquisas vão para a Anthropic. Ele aparece enquanto uma assinatura do Claude está conectada.
 - **Brave Search** e **Exa** aparecem quando você os adiciona com sua própria chave de API, depois dos seus planos; as pesquisas vão para esse serviço, cobradas na sua chave.
+- Um serviço de pesquisa pela sua conexão aparece quando você o adiciona, depois dos seus planos, com o nome da conexão; as consultas dele vão para o servidor dessa conexão, com o login dela.
 - **Exa Free** é a pesquisa pública gratuita da Exa, sem conta; a Exa pode guardar as pesquisas que recebe. Ela está sempre lá, por último.
 
 Toda fonte começa permitida.
@@ -404,6 +405,12 @@ O Infinitary guarda a chave em [Segredos](/pt-br/secrets/) e a envia só para es
 O serviço aparece então na lista depois dos seus planos e antes da Exa Free, com seu próprio botão.
 Se o serviço recusar sua chave, a linha dele avisa: remova o serviço e adicione-o de novo com uma chave que funcione.
 Para remover um serviço, escolha **Remover** na linha dele e depois **Remover serviço**; o Infinitary esquece a chave.
+
+**Adicionar serviço de pesquisa** também oferece **Pela sua conexão** quando uma das suas conexões personalizadas usa o protocolo de API Responses, para que um acesso de pesquisa da sua empresa atenda a sua tripulação.
+Escolha-o, escolha a conexão e um dos modelos verificados dela, e escolha **Adicionar**; o Infinitary faz uma pesquisa de teste pela pesquisa na web hospedada da conexão, e só adiciona o serviço se essa pesquisa rodou.
+Ele não guarda chave própria: cada pesquisa vai para o servidor da conexão, com o login dela.
+Se a conexão for removida ou pausada, ou se esse modelo deixar de estar verificado, a linha diz isso e o serviço não envia nada.
+Por enquanto, ele atende a tripulação no computador onde vive o seu imediato.
 
 ## Geração de imagens {#image-generation}
 

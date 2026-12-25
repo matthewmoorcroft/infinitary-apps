@@ -280090,6 +280090,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add`;
   }
+  function settingsWebSearchAddConnection() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عبر اتصالك`;
+      case "cs":
+        return `Přes vaše připojení`;
+      case "de":
+        return `Über deine Verbindung`;
+      case "es":
+        return `Mediante tu conexión`;
+      case "fr":
+        return `Via votre connexion`;
+      case "ja":
+        return `自分の接続を通して`;
+      case "ko":
+        return `내 연결을 통해`;
+      case "pl":
+        return `Przez twoje połączenie`;
+      case "pt-BR":
+        return `Pela sua conexão`;
+      case "ru":
+        return `Через ваше подключение`;
+      case "vi":
+        return `Qua kết nối của bạn`;
+      case "zh-Hans":
+        return `通过你的连接`;
+      case "zh-Hant":
+        return `透過你的連線`;
+      case "en-XA":
+        return `[Ţĥŕöûĝĥ ýöûŕ çöññéçţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Through your connection‬`;
+    }
+    return `Through your connection`;
+  }
   function settingsWebSearchAddExaKey() {
     switch (currentLanguage()) {
       case "ar":
@@ -280440,6 +280475,429 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Queries go to OpenAI‬`;
     }
     return `Queries go to OpenAI`;
+  }
+  function settingsWebSearchConnectionField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاتصال`;
+      case "cs":
+        return `Připojení`;
+      case "de":
+        return `Verbindung`;
+      case "es":
+        return `Conexión`;
+      case "fr":
+        return `Connexion`;
+      case "ja":
+        return `接続`;
+      case "ko":
+        return `연결`;
+      case "pl":
+        return `Połączenie`;
+      case "pt-BR":
+        return `Conexão`;
+      case "ru":
+        return `Подключение`;
+      case "vi":
+        return `Kết nối`;
+      case "zh-Hans":
+        return `连接`;
+      case "zh-Hant":
+        return `連線`;
+      case "en-XA":
+        return `[Çöññéçţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮Connection‬`;
+    }
+    return `Connection`;
+  }
+  function settingsWebSearchConnectionGoneName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال محذوف`;
+      case "cs":
+        return `Odebrané připojení`;
+      case "de":
+        return `Entfernte Verbindung`;
+      case "es":
+        return `Conexión quitada`;
+      case "fr":
+        return `Connexion retirée`;
+      case "ja":
+        return `削除された接続`;
+      case "ko":
+        return `제거된 연결`;
+      case "pl":
+        return `Usunięte połączenie`;
+      case "pt-BR":
+        return `Conexão removida`;
+      case "ru":
+        return `Удалённое подключение`;
+      case "vi":
+        return `Kết nối đã bị gỡ`;
+      case "zh-Hans":
+        return `已移除的连接`;
+      case "zh-Hant":
+        return `已移除的連線`;
+      case "en-XA":
+        return `[Ŕéɱöṽéð çöññéçţîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Removed connection‬`;
+    }
+    return `Removed connection`;
+  }
+  function settingsWebSearchConnectionHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب عمليات بحث الطاقم إلى خادم هذا الاتصال بتسجيل دخوله الخاص، عبر بحث الويب المستضاف لديه. يجري Infinitary بحثًا تجريبيًا واحدًا قبل إضافته.`;
+      case "cs":
+        return `Vyhledávání členů posádky jdou na server tohoto připojení s jeho vlastním přihlášením, přes vyhledávání na webu na straně serveru. Aplikace Infinitary před přidáním spustí jedno zkušební vyhledávání.`;
+      case "de":
+        return `Die Suchen deiner Crew gehen mit der eigenen Anmeldung dieser Verbindung an ihren Server, über ihre gehostete Websuche. Infinitary macht vor dem Hinzufügen eine Testsuche.`;
+      case "es":
+        return `Las búsquedas de la tripulación van al servidor de esta conexión con su propio inicio de sesión, mediante su búsqueda web alojada. Infinitary hace una búsqueda de prueba antes de agregarla.`;
+      case "fr":
+        return `Les recherches de l’équipage vont au serveur de cette connexion, avec la connexion qu’elle utilise déjà, via sa recherche web hébergée. Infinitary fait une recherche de test avant de l’ajouter.`;
+      case "ja":
+        return `乗組員の検索は、この接続自身のサインインで、そのホスト型ウェブ検索を通してこの接続のサーバーに送られます。Infinitary は追加する前にテスト検索を 1 回行います。`;
+      case "ko":
+        return `선원들의 검색은 이 연결 자체의 로그인으로, 그 호스팅 웹 검색을 통해 이 연결의 서버로 가요. Infinitary는 추가하기 전에 테스트 검색을 한 번 해요.`;
+      case "pl":
+        return `Wyszukiwania członków załogi trafiają do serwera tego połączenia, z jego własnym logowaniem, przez wyszukiwanie w sieci po stronie serwera. Infinitary przed dodaniem uruchamia jedno wyszukiwanie testowe.`;
+      case "pt-BR":
+        return `As pesquisas da tripulação vão para o servidor desta conexão com o login dela, pela pesquisa na web hospedada dela. O Infinitary faz uma pesquisa de teste antes de adicioná-la.`;
+      case "ru":
+        return `Поиски экипажа идут на сервер этого подключения с его собственным входом, через его встроенный веб-поиск. Перед добавлением Infinitary делает один пробный поиск.`;
+      case "vi":
+        return `Các tìm kiếm của thủy thủ đoàn được gửi đến máy chủ của kết nối này bằng đăng nhập riêng của nó, qua tìm kiếm trên web được lưu trữ của nó. Infinitary chạy một tìm kiếm thử trước khi thêm.`;
+      case "zh-Hans":
+        return `船员的搜索会用此连接自己的登录发送到它的服务器，通过它托管的网页搜索。添加前，Infinitary 会先做一次测试搜索。`;
+      case "zh-Hant":
+        return `船員的搜尋會用這個連線自己的登入傳送到它的伺服器，透過它託管的網頁搜尋。加入前，Infinitary 會先做一次測試搜尋。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš' šéáŕçĥéš ĝö ţö ţĥîš çöññéçţîöñ'š šéŕṽéŕ ŵîţĥ îţš öŵñ šîĝñ-îñ, ţĥŕöûĝĥ îţš ĥöšţéð ŵéƀ šéáŕçĥ. Îñƒîñîţáŕý ŕûñš öñé ţéšţ šéáŕçĥ ƀéƒöŕé áððîñĝ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates' searches go to this connection's server with its own sign-in, through its hosted web search. Infinitary runs one test search before adding it.‬`;
+    }
+    return `Crewmates' searches go to this connection's server with its own sign-in, through its hosted web search. Infinitary runs one test search before adding it.`;
+  }
+  function settingsWebSearchConnectionModelField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج`;
+      case "cs":
+        return `Model`;
+      case "de":
+        return `Modell`;
+      case "es":
+        return `Modelo`;
+      case "fr":
+        return `Modèle`;
+      case "ja":
+        return `モデル`;
+      case "ko":
+        return `모델`;
+      case "pl":
+        return `Model`;
+      case "pt-BR":
+        return `Modelo`;
+      case "ru":
+        return `Модель`;
+      case "vi":
+        return `Mô hình`;
+      case "zh-Hans":
+        return `模型`;
+      case "zh-Hant":
+        return `模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ~~]`;
+      case "ar-XB":
+        return `‮Model‬`;
+    }
+    return `Model`;
+  }
+  function settingsWebSearchConnectionProblemNotResponses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد اتصالها يستخدم بروتوكول API ‏Responses، لذا لا يمكنها البحث.`;
+      case "cs":
+        return `Její připojení už nepoužívá protokol Responses API, takže nemůže vyhledávat.`;
+      case "de":
+        return `Ihre Verbindung nutzt das API-Protokoll Responses nicht mehr, deshalb kann sie nicht suchen.`;
+      case "es":
+        return `Su conexión ya no usa el protocolo de API Responses, así que no puede buscar.`;
+      case "fr":
+        return `Sa connexion n’utilise plus le protocole d’API Responses, il ne peut donc pas chercher.`;
+      case "ja":
+        return `接続が Responses の API プロトコルを使わなくなったため、検索できません。`;
+      case "ko":
+        return `연결이 더 이상 Responses API 프로토콜을 쓰지 않아 검색할 수 없어요.`;
+      case "pl":
+        return `Jej połączenie nie używa już protokołu Responses API, więc nie może wyszukiwać.`;
+      case "pt-BR":
+        return `A conexão dele não usa mais o protocolo de API Responses, então ele não pode pesquisar.`;
+      case "ru":
+        return `Его подключение больше не использует протокол API Responses, поэтому он не может искать.`;
+      case "vi":
+        return `Kết nối của nó không còn dùng giao thức API Responses nên nó không thể tìm kiếm.`;
+      case "zh-Hans":
+        return `它的连接不再使用 Responses API 协议，所以无法搜索。`;
+      case "zh-Hant":
+        return `它的連線不再使用 Responses API 通訊協定，所以無法搜尋。`;
+      case "en-XA":
+        return `[Îţš çöññéçţîöñ ñö ļöñĝéŕ ûšéš ţĥé Ŕéšþöñšéš ÅÞÎ þŕöţöçöļ, šö îţ çáññöţ šéáŕçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its connection no longer uses the Responses API protocol, so it cannot search.‬`;
+    }
+    return `Its connection no longer uses the Responses API protocol, so it cannot search.`;
+  }
+  function settingsWebSearchConnectionProblemOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصالها متوقف مؤقتًا، لذا لا يمكنها البحث. استأنف الاتصال لتبحث به مجددًا.`;
+      case "cs":
+        return `Její připojení je pozastavené, takže nemůže vyhledávat. Chcete-li přes ni znovu vyhledávat, klikněte u připojení na Pokračovat.`;
+      case "de":
+        return `Ihre Verbindung ist pausiert, deshalb kann sie nicht suchen. Setz die Verbindung fort, um wieder damit zu suchen.`;
+      case "es":
+        return `Su conexión está en pausa, así que no puede buscar. Reanuda la conexión para volver a buscar con ella.`;
+      case "fr":
+        return `Sa connexion est en pause, il ne peut donc pas chercher. Reprenez la connexion pour chercher de nouveau avec elle.`;
+      case "ja":
+        return `接続が一時停止中のため、検索できません。もう一度検索するには接続を再開してください。`;
+      case "ko":
+        return `연결이 일시 정지되어 검색할 수 없어요. 다시 검색하려면 연결을 다시 시작하세요.`;
+      case "pl":
+        return `Jej połączenie jest na pauzie, więc nie może wyszukiwać. Wznów połączenie, aby znów przez nie wyszukiwać.`;
+      case "pt-BR":
+        return `A conexão dele está pausada, então ele não pode pesquisar. Retome a conexão para pesquisar com ela de novo.`;
+      case "ru":
+        return `Его подключение на паузе, поэтому он не может искать. Возобновите подключение, чтобы снова искать через него.`;
+      case "vi":
+        return `Kết nối của nó đang tạm dừng nên nó không thể tìm kiếm. Hãy tiếp tục kết nối để tìm kiếm lại bằng nó.`;
+      case "zh-Hans":
+        return `它的连接已暂停，所以无法搜索。恢复该连接后即可再次用它搜索。`;
+      case "zh-Hant":
+        return `它的連線已暫停，所以無法搜尋。繼續這個連線後即可再次用它搜尋。`;
+      case "en-XA":
+        return `[Îţš çöññéçţîöñ îš þáûšéð, šö îţ çáññöţ šéáŕçĥ. Ŕéšûɱé ţĥé çöññéçţîöñ ţö šéáŕçĥ ŵîţĥ îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its connection is paused, so it cannot search. Resume the connection to search with it again.‬`;
+    }
+    return `Its connection is paused, so it cannot search. Resume the connection to search with it again.`;
+  }
+  function settingsWebSearchConnectionProblemRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُذف اتصالها، لذا لا يمكنها البحث. أزل هذه الخدمة، ثم أضفها مجددًا عبر اتصال آخر.`;
+      case "cs":
+        return `Její připojení bylo odebráno, takže nemůže vyhledávat. Odeberte tuto službu a pak ji přidejte znovu přes jiné připojení.`;
+      case "de":
+        return `Ihre Verbindung wurde entfernt, deshalb kann sie nicht suchen. Entferne diesen Dienst und füge ihn über eine andere Verbindung wieder hinzu.`;
+      case "es":
+        return `Su conexión se quitó, así que no puede buscar. Quita este servicio y agrégalo de nuevo mediante otra conexión.`;
+      case "fr":
+        return `Sa connexion a été retirée, il ne peut donc pas chercher. Retirez ce service, puis ajoutez-le de nouveau via une autre connexion.`;
+      case "ja":
+        return `接続が削除されたため、検索できません。このサービスを削除してから、別の接続を通してもう一度追加してください。`;
+      case "ko":
+        return `연결이 제거되어 검색할 수 없어요. 이 서비스를 제거한 다음 다른 연결을 통해 다시 추가하세요.`;
+      case "pl":
+        return `Jej połączenie zostało usunięte, więc nie może wyszukiwać. Usuń tę usługę, a potem dodaj ją ponownie przez inne połączenie.`;
+      case "pt-BR":
+        return `A conexão dele foi removida, então ele não pode pesquisar. Remova este serviço e adicione-o de novo por outra conexão.`;
+      case "ru":
+        return `Его подключение удалено, поэтому он не может искать. Удалите этот сервис и добавьте его снова через другое подключение.`;
+      case "vi":
+        return `Kết nối của nó đã bị gỡ nên nó không thể tìm kiếm. Hãy gỡ dịch vụ này rồi thêm lại qua một kết nối khác.`;
+      case "zh-Hans":
+        return `它的连接已被移除，所以无法搜索。请移除此服务，再通过另一个连接重新添加。`;
+      case "zh-Hant":
+        return `它的連線已被移除，所以無法搜尋。請移除這項服務，再透過另一個連線重新加入。`;
+      case "en-XA":
+        return `[Îţš çöññéçţîöñ ŵáš ŕéɱöṽéð, šö îţ çáññöţ šéáŕçĥ. Ŕéɱöṽé ţĥîš šéŕṽîçé, ţĥéñ áðð îţ áĝáîñ ţĥŕöûĝĥ áñöţĥéŕ çöññéçţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its connection was removed, so it cannot search. Remove this service, then add it again through another connection.‬`;
+    }
+    return `Its connection was removed, so it cannot search. Remove this service, then add it again through another connection.`;
+  }
+  function settingsWebSearchConnectionProblemUnchecked(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد ${model} مفحوصًا على اتصالها، لذا لا يمكنها البحث. افحصه مجددًا، أو أضف الخدمة مجددًا بنموذج آخر.`;
+      case "cs":
+        return `Model ${model} už na svém připojení není ověřený, takže služba nemůže vyhledávat. Ověřte ho znovu, nebo službu přidejte znovu s jiným modelem.`;
+      case "de":
+        return `${model} ist auf ihrer Verbindung nicht mehr geprüft, deshalb kann sie nicht suchen. Prüf es erneut oder füge den Dienst mit einem anderen Modell wieder hinzu.`;
+      case "es":
+        return `${model} ya no está comprobado en su conexión, así que no puede buscar. Compruébalo de nuevo o agrega el servicio otra vez con otro modelo.`;
+      case "fr":
+        return `${model} n’est plus vérifié sur sa connexion, il ne peut donc pas chercher. Vérifiez-le de nouveau, ou ajoutez le service de nouveau avec un autre modèle.`;
+      case "ja":
+        return `${model} は接続でチェック済みではなくなったため、検索できません。もう一度チェックするか、別のモデルでサービスを追加し直してください。`;
+      case "ko":
+        return `${model}이(가) 연결에서 더 이상 확인된 상태가 아니라 검색할 수 없어요. 다시 확인하거나 다른 모델로 서비스를 다시 추가하세요.`;
+      case "pl":
+        return `Model ${model} nie jest już sprawdzony w swoim połączeniu, więc usługa nie może wyszukiwać. Sprawdź go ponownie albo dodaj usługę jeszcze raz z innym modelem.`;
+      case "pt-BR":
+        return `${model} não está mais verificado na conexão dele, então ele não pode pesquisar. Verifique-o de novo ou adicione o serviço de novo com outro modelo.`;
+      case "ru":
+        return `${model} больше не проверена на его подключении, поэтому он не может искать. Проверьте её снова или добавьте сервис снова с другой моделью.`;
+      case "vi":
+        return `${model} không còn được kiểm tra trên kết nối của nó nên nó không thể tìm kiếm. Hãy kiểm tra lại, hoặc thêm lại dịch vụ với một mô hình khác.`;
+      case "zh-Hans":
+        return `${model} 在它的连接上已不再是检查通过的状态，所以无法搜索。请重新检查，或用另一个模型重新添加此服务。`;
+      case "zh-Hant":
+        return `${model} 在它的連線上已不再是檢查通過的狀態，所以無法搜尋。請重新檢查，或用另一個模型重新加入這項服務。`;
+      case "en-XA":
+        return `[${model} îš ñö ļöñĝéŕ çĥéçķéð öñ îţš çöññéçţîöñ, šö îţ çáññöţ šéáŕçĥ. Çĥéçķ îţ áĝáîñ, öŕ áðð ţĥé šéŕṽîçé áĝáîñ ŵîţĥ áñöţĥéŕ ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ is no longer checked on its connection, so it cannot search. Check it again, or add the service again with another model.‬`;
+    }
+    return `${model} is no longer checked on its connection, so it cannot search. Check it again, or add the service again with another model.`;
+  }
+  function settingsWebSearchConnectionRemoveWarning(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتوقف Infinitary عن البحث عبر ${service}. يبقى الاتصال نفسه.`;
+      case "cs":
+        return `Aplikace Infinitary přestane vyhledávat přes službu ${service}. Samotné připojení zůstane.`;
+      case "de":
+        return `Infinitary sucht nicht mehr über ${service}. Die Verbindung selbst bleibt.`;
+      case "es":
+        return `Infinitary deja de buscar mediante ${service}. La conexión se queda.`;
+      case "fr":
+        return `Infinitary arrête de chercher via ${service}. La connexion elle-même reste.`;
+      case "ja":
+        return `Infinitary は ${service} を通した検索をやめます。接続そのものは残ります。`;
+      case "ko":
+        return `Infinitary는 ${service}를 통해 검색하지 않아요. 연결 자체는 남아요.`;
+      case "pl":
+        return `Infinitary przestanie szukać przez usługę ${service}. Samo połączenie pozostaje.`;
+      case "pt-BR":
+        return `O Infinitary para de pesquisar pela ${service}. A conexão em si continua.`;
+      case "ru":
+        return `Infinitary перестаёт искать через ${service}. Само подключение остаётся.`;
+      case "vi":
+        return `Infinitary ngừng tìm kiếm qua ${service}. Bản thân kết nối vẫn còn.`;
+      case "zh-Hans":
+        return `Infinitary 将不再通过 ${service} 搜索。连接本身会保留。`;
+      case "zh-Hant":
+        return `Infinitary 將不再透過 ${service} 搜尋。連線本身會保留。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šţöþš šéáŕçĥîñĝ ţĥŕöûĝĥ ${service}. Ţĥé çöññéçţîöñ îţšéļƒ šţáýš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary stops searching through ‬${service}‮. The connection itself stays.‬`;
+    }
+    return `Infinitary stops searching through ${service}. The connection itself stays.`;
+  }
+  function settingsWebSearchConnectionTesting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري بحث تجريبي واحد…`;
+      case "cs":
+        return `Probíhá jedno zkušební vyhledávání…`;
+      case "de":
+        return `Eine Testsuche läuft…`;
+      case "es":
+        return `Haciendo una búsqueda de prueba…`;
+      case "fr":
+        return `Recherche de test en cours…`;
+      case "ja":
+        return `テスト検索を 1 回実行中…`;
+      case "ko":
+        return `테스트 검색을 한 번 하는 중…`;
+      case "pl":
+        return `Trwa jedno wyszukiwanie testowe…`;
+      case "pt-BR":
+        return `Fazendo uma pesquisa de teste…`;
+      case "ru":
+        return `Идёт один пробный поиск…`;
+      case "vi":
+        return `Đang chạy một tìm kiếm thử…`;
+      case "zh-Hans":
+        return `正在做一次测试搜索…`;
+      case "zh-Hant":
+        return `正在做一次測試搜尋…`;
+      case "en-XA":
+        return `[Ŕûññîñĝ öñé ţéšţ šéáŕçĥ… ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Running one test search…‬`;
+    }
+    return `Running one test search…`;
+  }
+  function settingsWebSearchConnectionUses(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصالك، مع ${model}`;
+      case "cs":
+        return `Vaše připojení s modelem ${model}`;
+      case "de":
+        return `Deine Verbindung, mit ${model}`;
+      case "es":
+        return `Tu conexión, con ${model}`;
+      case "fr":
+        return `Votre connexion, avec ${model}`;
+      case "ja":
+        return `あなたの接続、${model} で`;
+      case "ko":
+        return `내 연결, ${model} 사용`;
+      case "pl":
+        return `Twoje połączenie, z modelem ${model}`;
+      case "pt-BR":
+        return `Sua conexão, com ${model}`;
+      case "ru":
+        return `Ваше подключение, с ${model}`;
+      case "vi":
+        return `Kết nối của bạn, với ${model}`;
+      case "zh-Hans":
+        return `你的连接，使用 ${model}`;
+      case "zh-Hant":
+        return `你的連線，使用 ${model}`;
+      case "en-XA":
+        return `[Ýöûŕ çöññéçţîöñ, ŵîţĥ ${model} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your connection, with ‬${model}`;
+    }
+    return `Your connection, with ${model}`;
+  }
+  function settingsWebSearchConnectionWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب عبارات البحث إلى خادمه`;
+      case "cs":
+        return `Dotazy jdou na jeho server`;
+      case "de":
+        return `Suchanfragen gehen an ihren Server`;
+      case "es":
+        return `Las consultas van a su servidor`;
+      case "fr":
+        return `Les requêtes vont à son serveur`;
+      case "ja":
+        return `検索語はそのサーバーに送られます`;
+      case "ko":
+        return `검색어는 그 서버로 가요`;
+      case "pl":
+        return `Zapytania trafiają do jego serwera`;
+      case "pt-BR":
+        return `As consultas vão para o servidor dela`;
+      case "ru":
+        return `Запросы идут на его сервер`;
+      case "vi":
+        return `Truy vấn được gửi đến máy chủ của nó`;
+      case "zh-Hans":
+        return `搜索词发送到它的服务器`;
+      case "zh-Hant":
+        return `搜尋詞傳送到它的伺服器`;
+      case "en-XA":
+        return `[Ǫûéŕîéš ĝö ţö îţš šéŕṽéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Queries go to its server‬`;
+    }
+    return `Queries go to its server`;
   }
   function settingsWebSearchExaKeyWhere() {
     switch (currentLanguage()) {
@@ -280829,6 +281287,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your key, kept in Secrets`;
   }
+  function settingsWebSearchProblemConnectionLimited() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحدّ الاتصال من الطلبات الآن. حاول مجددًا لاحقًا.`;
+      case "cs":
+        return `Připojení teď omezuje požadavky. Zkuste to znovu později.`;
+      case "de":
+        return `Die Verbindung begrenzt gerade die Anfragen. Versuch es später noch einmal.`;
+      case "es":
+        return `La conexión está limitando las solicitudes ahora mismo. Inténtalo más tarde.`;
+      case "fr":
+        return `La connexion limite les requêtes en ce moment. Réessayez plus tard.`;
+      case "ja":
+        return `接続は今リクエストを制限しています。後でもう一度お試しください。`;
+      case "ko":
+        return `연결이 지금 요청을 제한하고 있어요. 나중에 다시 시도해 주세요.`;
+      case "pl":
+        return `Połączenie ogranicza teraz liczbę żądań. Spróbuj ponownie później.`;
+      case "pt-BR":
+        return `A conexão está limitando as solicitações agora. Tente de novo mais tarde.`;
+      case "ru":
+        return `Подключение сейчас ограничивает запросы. Попробуйте позже.`;
+      case "vi":
+        return `Kết nối đang giới hạn yêu cầu lúc này. Hãy thử lại sau.`;
+      case "zh-Hans":
+        return `该连接目前正在限制请求。请稍后再试。`;
+      case "zh-Hant":
+        return `這個連線目前正在限制要求。請稍後再試。`;
+      case "en-XA":
+        return `[Ţĥé çöññéçţîöñ îš ļîɱîţîñĝ ŕéǫûéšţš ĵûšţ ñöŵ. Ţŕý áĝáîñ ļáţéŕ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The connection is limiting requests just now. Try again later.‬`;
+    }
+    return `The connection is limiting requests just now. Try again later.`;
+  }
+  function settingsWebSearchProblemConnectionRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الاتصال تسجيل دخوله. تحقّق من مفتاحه أو من أمر رمز الوصول الخاص به.`;
+      case "cs":
+        return `Připojení odmítlo své přihlášení. Zkontrolujte jeho klíč nebo příkaz pro token.`;
+      case "de":
+        return `Die Verbindung hat ihre Anmeldung abgelehnt. Prüf ihren Schlüssel oder ihren Token-Befehl.`;
+      case "es":
+        return `La conexión rechazó su inicio de sesión. Revisa su clave o su comando de token.`;
+      case "fr":
+        return `Le serveur de la connexion a refusé de vous connecter. Vérifiez sa clé ou sa commande de jeton.`;
+      case "ja":
+        return `接続がそのサインインを拒否しました。キーまたはトークンコマンドを確認してください。`;
+      case "ko":
+        return `연결이 로그인을 거부했어요. 키나 토큰 명령을 확인하세요.`;
+      case "pl":
+        return `Połączenie odrzuciło swoje logowanie. Sprawdź jego klucz albo polecenie zwracające token.`;
+      case "pt-BR":
+        return `A conexão recusou o login dela. Confira a chave ou o comando de token dela.`;
+      case "ru":
+        return `Подключение отклонило свой вход. Проверьте его ключ или команду для токена.`;
+      case "vi":
+        return `Kết nối đã từ chối đăng nhập của nó. Hãy kiểm tra khóa hoặc lệnh lấy mã thông báo của nó.`;
+      case "zh-Hans":
+        return `该连接拒绝了它的登录。请检查它的密钥或令牌命令。`;
+      case "zh-Hant":
+        return `這個連線拒絕了它的登入。請檢查它的金鑰或權杖指令。`;
+      case "en-XA":
+        return `[Ţĥé çöññéçţîöñ ŕéƒûšéð îţš šîĝñ-îñ. Çĥéçķ îţš ķéý öŕ ţöķéñ çöɱɱáñð. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The connection refused its sign-in. Check its key or token command.‬`;
+    }
+    return `The connection refused its sign-in. Check its key or token command.`;
+  }
+  function settingsWebSearchProblemConnectionUnreachable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى الاتصال. تحقّق من عنوانه ومن الشبكة، ثم حاول مجددًا.`;
+      case "cs":
+        return `S připojením se nepodařilo spojit. Zkontrolujte jeho adresu a síť a zkuste to znovu.`;
+      case "de":
+        return `Die Verbindung war nicht erreichbar. Prüf ihre Adresse und das Netzwerk und versuch es dann noch einmal.`;
+      case "es":
+        return `No se pudo llegar a la conexión. Revisa su dirección y la red, y vuelve a intentarlo.`;
+      case "fr":
+        return `La connexion n’a pas pu être jointe. Vérifiez son adresse et le réseau, puis réessayez.`;
+      case "ja":
+        return `接続に届きませんでした。アドレスとネットワークを確認してから、もう一度お試しください。`;
+      case "ko":
+        return `연결에 닿지 못했어요. 주소와 네트워크를 확인한 다음 다시 시도해 주세요.`;
+      case "pl":
+        return `Serwer połączenia jest nieosiągalny. Sprawdź jego adres i sieć, a potem spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível alcançar a conexão. Confira o endereço dela e a rede, e tente de novo.`;
+      case "ru":
+        return `Не удалось связаться с подключением. Проверьте его адрес и сеть, затем попробуйте ещё раз.`;
+      case "vi":
+        return `Không kết nối được tới kết nối này. Hãy kiểm tra địa chỉ và mạng của nó, rồi thử lại.`;
+      case "zh-Hans":
+        return `无法连到该连接。请检查它的地址和网络，然后再试。`;
+      case "zh-Hant":
+        return `無法連到這個連線。請檢查它的位址和網路，然後再試。`;
+      case "en-XA":
+        return `[Ţĥé çöññéçţîöñ çöûļð ñöţ ƀé ŕéáçĥéð. Çĥéçķ îţš áððŕéšš áñð ñéţŵöŕķ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The connection could not be reached. Check its address and network, then try again.‬`;
+    }
+    return `The connection could not be reached. Check its address and network, then try again.`;
+  }
   function settingsWebSearchProblemEmpty() {
     switch (currentLanguage()) {
       case "ar":
@@ -280863,6 +281426,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Type the key first.‬`;
     }
     return `Type the key first.`;
+  }
+  function settingsWebSearchProblemNoHostedSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبحث البحث التجريبي في الويب: هذا الاتصال أو النموذج لا يوفّر بحث الويب المستضاف. جرّب نموذجًا آخر.`;
+      case "cs":
+        return `Zkušební vyhledávání neprohledalo web: toto připojení nebo model nenabízí vyhledávání na webu na straně serveru. Zkuste jiný model.`;
+      case "de":
+        return `Die Testsuche hat nicht im Web gesucht: Diese Verbindung oder dieses Modell bietet keine gehostete Websuche. Versuch ein anderes Modell.`;
+      case "es":
+        return `La búsqueda de prueba no buscó en la web: esta conexión o este modelo no ofrece búsqueda web alojada. Prueba otro modelo.`;
+      case "fr":
+        return `La recherche de test n’a pas cherché sur le web : cette connexion ou ce modèle n’offre pas de recherche web hébergée. Essayez un autre modèle.`;
+      case "ja":
+        return `テスト検索はウェブを検索しませんでした。この接続またはモデルはホスト型ウェブ検索を提供していません。別のモデルを試してください。`;
+      case "ko":
+        return `테스트 검색이 웹을 검색하지 않았어요. 이 연결이나 모델은 호스팅 웹 검색을 제공하지 않아요. 다른 모델을 써 보세요.`;
+      case "pl":
+        return `Wyszukiwanie testowe nie przeszukało sieci: to połączenie lub ten model nie udostępnia wyszukiwania w sieci po stronie serwera. Wypróbuj inny model.`;
+      case "pt-BR":
+        return `A pesquisa de teste não pesquisou na web: esta conexão ou este modelo não oferece pesquisa na web hospedada. Tente outro modelo.`;
+      case "ru":
+        return `Пробный поиск не искал в вебе: это подключение или модель не предлагает встроенный веб-поиск. Попробуйте другую модель.`;
+      case "vi":
+        return `Tìm kiếm thử đã không tìm trên web: kết nối hoặc mô hình này không có tìm kiếm trên web được lưu trữ. Hãy thử một mô hình khác.`;
+      case "zh-Hans":
+        return `测试搜索没有搜索网页：此连接或模型不提供托管的网页搜索。请换一个模型试试。`;
+      case "zh-Hant":
+        return `測試搜尋沒有搜尋網頁：這個連線或模型不提供託管的網頁搜尋。請換一個模型試試。`;
+      case "en-XA":
+        return `[Ţĥé ţéšţ šéáŕçĥ ðîð ñöţ šéáŕçĥ ţĥé ŵéƀ: ţĥîš çöññéçţîöñ öŕ ɱöðéļ ðöéš ñöţ öƒƒéŕ ĥöšţéð ŵéƀ šéáŕçĥ. Ţŕý áñöţĥéŕ ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The test search did not search the web: this connection or model does not offer hosted web search. Try another model.‬`;
+    }
+    return `The test search did not search the web: this connection or model does not offer hosted web search. Try another model.`;
   }
   function settingsWebSearchProblemNoSecrets() {
     switch (currentLanguage()) {
@@ -280899,6 +281497,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This computer keeps no secrets, so a service with a key cannot be added here.`;
   }
+  function settingsWebSearchProblemNotResponses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن البحث إلا عبر اتصال يستخدم بروتوكول API ‏Responses.`;
+      case "cs":
+        return `Vyhledávat může jen připojení s protokolem Responses API.`;
+      case "de":
+        return `Nur eine Verbindung mit dem API-Protokoll Responses kann suchen.`;
+      case "es":
+        return `Solo una conexión con el protocolo de API Responses puede buscar.`;
+      case "fr":
+        return `Seule une connexion sur le protocole d’API Responses peut chercher.`;
+      case "ja":
+        return `検索できるのは Responses の API プロトコルを使う接続だけです。`;
+      case "ko":
+        return `Responses API 프로토콜을 쓰는 연결만 검색할 수 있어요.`;
+      case "pl":
+        return `Wyszukiwać może tylko połączenie używające protokołu Responses API.`;
+      case "pt-BR":
+        return `Só uma conexão no protocolo de API Responses pode pesquisar.`;
+      case "ru":
+        return `Искать может только подключение с протоколом API Responses.`;
+      case "vi":
+        return `Chỉ kết nối dùng giao thức API Responses mới tìm kiếm được.`;
+      case "zh-Hans":
+        return `只有使用 Responses API 协议的连接才能搜索。`;
+      case "zh-Hant":
+        return `只有使用 Responses API 通訊協定的連線才能搜尋。`;
+      case "en-XA":
+        return `[Öñļý á çöññéçţîöñ öñ ţĥé Ŕéšþöñšéš ÅÞÎ þŕöţöçöļ çáñ šéáŕçĥ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only a connection on the Responses API protocol can search.‬`;
+    }
+    return `Only a connection on the Responses API protocol can search.`;
+  }
+  function settingsWebSearchProblemOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ذلك الاتصال متوقف مؤقتًا. استأنفه أولًا.`;
+      case "cs":
+        return `Toto připojení je pozastavené. Nejdřív u něj klikněte na Pokračovat.`;
+      case "de":
+        return `Diese Verbindung ist pausiert. Setz sie zuerst fort.`;
+      case "es":
+        return `Esa conexión está en pausa. Reanúdala primero.`;
+      case "fr":
+        return `Cette connexion est en pause. Reprenez-la d’abord.`;
+      case "ja":
+        return `その接続は一時停止中です。先に再開してください。`;
+      case "ko":
+        return `그 연결은 일시 정지됐어요. 먼저 다시 시작하세요.`;
+      case "pl":
+        return `To połączenie jest na pauzie. Najpierw je wznów.`;
+      case "pt-BR":
+        return `Essa conexão está pausada. Retome-a primeiro.`;
+      case "ru":
+        return `Это подключение на паузе. Сначала возобновите его.`;
+      case "vi":
+        return `Kết nối đó đang tạm dừng. Hãy tiếp tục nó trước.`;
+      case "zh-Hans":
+        return `那个连接已暂停。请先恢复它。`;
+      case "zh-Hant":
+        return `那個連線已暫停。請先繼續它。`;
+      case "en-XA":
+        return `[Ţĥáţ çöññéçţîöñ îš þáûšéð. Ŕéšûɱé îţ ƒîŕšţ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That connection is paused. Resume it first.‬`;
+    }
+    return `That connection is paused. Resume it first.`;
+  }
+  function settingsWebSearchProblemRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد ذلك الاتصال موجودًا. اختر اتصالًا آخر.`;
+      case "cs":
+        return `Toto připojení už neexistuje. Vyberte jiné.`;
+      case "de":
+        return `Diese Verbindung gibt es nicht mehr. Wähl eine andere.`;
+      case "es":
+        return `Esa conexión ya no está. Elige otra.`;
+      case "fr":
+        return `Cette connexion n’existe plus. Choisissez-en une autre.`;
+      case "ja":
+        return `その接続はもうありません。別の接続を選んでください。`;
+      case "ko":
+        return `그 연결은 없어졌어요. 다른 연결을 고르세요.`;
+      case "pl":
+        return `Tego połączenia już nie ma. Wybierz inne.`;
+      case "pt-BR":
+        return `Essa conexão não existe mais. Escolha outra.`;
+      case "ru":
+        return `Этого подключения больше нет. Выберите другое.`;
+      case "vi":
+        return `Kết nối đó không còn nữa. Hãy chọn kết nối khác.`;
+      case "zh-Hans":
+        return `那个连接已不存在。请选另一个。`;
+      case "zh-Hant":
+        return `那個連線已不存在。請選另一個。`;
+      case "en-XA":
+        return `[Ţĥáţ çöññéçţîöñ îš ĝöñé. Þîçķ áñöţĥéŕ öñé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That connection is gone. Pick another one.‬`;
+    }
+    return `That connection is gone. Pick another one.`;
+  }
   function settingsWebSearchProblemSecretsLocked() {
     switch (currentLanguage()) {
       case "ar":
@@ -280933,6 +281636,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Secrets could not keep the key just now. Open Settings → Secrets, then add the service again.‬`;
     }
     return `Secrets could not keep the key just now. Open Settings → Secrets, then add the service again.`;
+  }
+  function settingsWebSearchProblemUnchecked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ذلك النموذج غير مفحوص على اتصاله. افحصه أولًا.`;
+      case "cs":
+        return `Tento model není na svém připojení ověřený. Nejdřív ho ověřte.`;
+      case "de":
+        return `Dieses Modell ist auf seiner Verbindung nicht geprüft. Prüf es zuerst.`;
+      case "es":
+        return `Ese modelo no está comprobado en su conexión. Compruébalo primero.`;
+      case "fr":
+        return `Ce modèle n’est pas vérifié sur sa connexion. Vérifiez-le d’abord.`;
+      case "ja":
+        return `そのモデルは接続でチェックされていません。先にチェックしてください。`;
+      case "ko":
+        return `그 모델은 연결에서 확인되지 않았어요. 먼저 확인하세요.`;
+      case "pl":
+        return `Ten model nie jest sprawdzony w swoim połączeniu. Najpierw go sprawdź.`;
+      case "pt-BR":
+        return `Esse modelo não está verificado na conexão dele. Verifique-o primeiro.`;
+      case "ru":
+        return `Эта модель не проверена на своём подключении. Сначала проверьте её.`;
+      case "vi":
+        return `Mô hình đó chưa được kiểm tra trên kết nối của nó. Hãy kiểm tra trước.`;
+      case "zh-Hans":
+        return `那个模型在它的连接上未检查通过。请先检查它。`;
+      case "zh-Hant":
+        return `那個模型在它的連線上未檢查通過。請先檢查它。`;
+      case "en-XA":
+        return `[Ţĥáţ ɱöðéļ îš ñöţ çĥéçķéð öñ îţš çöññéçţîöñ. Çĥéçķ îţ ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That model is not checked on its connection. Check it first.‬`;
+    }
+    return `That model is not checked on its connection. Check it first.`;
   }
   function settingsWebSearchRefused(input2) {
     const service = input2.service;
@@ -325375,6 +326113,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsVersionShowMore,
     settingsVersionTitle,
     settingsWebSearchAdd,
+    settingsWebSearchAddConnection,
     settingsWebSearchAddExaKey,
     settingsWebSearchAddFailed,
     settingsWebSearchAddHeading,
@@ -325385,6 +326124,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsWebSearchClaudeWhere,
     settingsWebSearchCodexUses,
     settingsWebSearchCodexWhere,
+    settingsWebSearchConnectionField,
+    settingsWebSearchConnectionGoneName,
+    settingsWebSearchConnectionHint,
+    settingsWebSearchConnectionModelField,
+    settingsWebSearchConnectionProblemNotResponses,
+    settingsWebSearchConnectionProblemOff,
+    settingsWebSearchConnectionProblemRemoved,
+    settingsWebSearchConnectionProblemUnchecked,
+    settingsWebSearchConnectionRemoveWarning,
+    settingsWebSearchConnectionTesting,
+    settingsWebSearchConnectionUses,
+    settingsWebSearchConnectionWhere,
     settingsWebSearchExaKeyWhere,
     settingsWebSearchExaName,
     settingsWebSearchExaUses,
@@ -325396,9 +326147,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsWebSearchKeyHint,
     settingsWebSearchKeyLabel,
     settingsWebSearchKeyUses,
+    settingsWebSearchProblemConnectionLimited,
+    settingsWebSearchProblemConnectionRefused,
+    settingsWebSearchProblemConnectionUnreachable,
     settingsWebSearchProblemEmpty,
+    settingsWebSearchProblemNoHostedSearch,
     settingsWebSearchProblemNoSecrets,
+    settingsWebSearchProblemNotResponses,
+    settingsWebSearchProblemOff,
+    settingsWebSearchProblemRemoved,
     settingsWebSearchProblemSecretsLocked,
+    settingsWebSearchProblemUnchecked,
     settingsWebSearchRefused,
     settingsWebSearchRemove,
     settingsWebSearchRemoveConfirm,
@@ -333470,6 +334229,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsVersionShowMore": [],
     "settingsVersionTitle": [],
     "settingsWebSearchAdd": [],
+    "settingsWebSearchAddConnection": [],
     "settingsWebSearchAddExaKey": [],
     "settingsWebSearchAddFailed": [],
     "settingsWebSearchAddHeading": [],
@@ -333480,6 +334240,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsWebSearchClaudeWhere": [],
     "settingsWebSearchCodexUses": [],
     "settingsWebSearchCodexWhere": [],
+    "settingsWebSearchConnectionField": [],
+    "settingsWebSearchConnectionGoneName": [],
+    "settingsWebSearchConnectionHint": [],
+    "settingsWebSearchConnectionModelField": [],
+    "settingsWebSearchConnectionProblemNotResponses": [],
+    "settingsWebSearchConnectionProblemOff": [],
+    "settingsWebSearchConnectionProblemRemoved": [],
+    "settingsWebSearchConnectionProblemUnchecked": ["model"],
+    "settingsWebSearchConnectionRemoveWarning": ["service"],
+    "settingsWebSearchConnectionTesting": [],
+    "settingsWebSearchConnectionUses": ["model"],
+    "settingsWebSearchConnectionWhere": [],
     "settingsWebSearchExaKeyWhere": [],
     "settingsWebSearchExaName": [],
     "settingsWebSearchExaUses": [],
@@ -333491,9 +334263,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsWebSearchKeyHint": ["service"],
     "settingsWebSearchKeyLabel": ["service"],
     "settingsWebSearchKeyUses": [],
+    "settingsWebSearchProblemConnectionLimited": [],
+    "settingsWebSearchProblemConnectionRefused": [],
+    "settingsWebSearchProblemConnectionUnreachable": [],
     "settingsWebSearchProblemEmpty": [],
+    "settingsWebSearchProblemNoHostedSearch": [],
     "settingsWebSearchProblemNoSecrets": [],
+    "settingsWebSearchProblemNotResponses": [],
+    "settingsWebSearchProblemOff": [],
+    "settingsWebSearchProblemRemoved": [],
     "settingsWebSearchProblemSecretsLocked": [],
+    "settingsWebSearchProblemUnchecked": [],
     "settingsWebSearchRefused": ["service"],
     "settingsWebSearchRemove": [],
     "settingsWebSearchRemoveConfirm": [],

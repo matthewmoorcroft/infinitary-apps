@@ -36,7 +36,7 @@ import {
 } from "./taskBrowser";
 import { toolObservationSchema } from "./toolCompletion";
 import {
-  searchServiceSchema,
+  keyedSearchServiceSchema,
   serviceSearchOutcomeSchema,
   webSearchChoiceSchema,
 } from "./webSearch";
@@ -595,7 +595,7 @@ export const workRequests = {
    */
   "inf:work:web-search-service": {
     effect: "read",
-    request: asked({ service: searchServiceSchema, query: z.string().min(1).max(2_000) }),
+    request: asked({ service: keyedSearchServiceSchema, query: z.string().min(1).max(2_000) }),
     response: serviceSearchOutcomeSchema,
   },
   /**

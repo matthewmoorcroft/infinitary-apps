@@ -23,6 +23,7 @@ Claude를 쓰면 Infinitary는 설치된 Claude Code를 사용하고, 그 Claude
 Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic으로 가요.
 **Exa Free**로 하는 검색은 계정 없이 Exa로 가고, 검색하는 단어 말고는 내 것이 아무것도 가지 않아요. Exa가 그 단어를 보관할 수 있어요.
 추가한 서비스인 **Brave Search**나 **Exa**로 하는 검색은 내가 준 API 키와 함께 그 서비스로 가고, 그 키로 청구돼요.
+내 연결을 통해 추가한 서비스로 하는 검색은 그 연결의 서버로, 연결 자체의 로그인으로 가요.
 소스를 끄면 그 소스로는 어떤 검색도 가지 않아요.
 [웹 검색](/ko/subscriptions-and-quota/#web-search)을 보세요.
 

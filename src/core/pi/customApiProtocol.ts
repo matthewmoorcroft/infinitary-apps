@@ -52,6 +52,12 @@ export function assertCustomModelLimits(limits: CustomModelLimits): void {
     throw new CustomApiError("limits");
 }
 
+/**
+ * A caller's own request hooks, as Pi hands them to a stream: read only to
+ * add the hosted web search to a Responses request (`hostedSearchBody`).
+ */
+export type CustomCallerHooks = Pick<SimpleStreamOptions, "onPayload" | "onProviderStreamEvent">;
+
 /** Admission and output protection are Firstmate's; Pi owns model mechanics. */
 export async function generateCustomApi(
   transport: CustomApiTransport,
@@ -59,11 +65,12 @@ export async function generateCustomApi(
   signal?: AbortSignal,
   onEvent?: (event: AssistantMessageEvent) => void,
   onSent?: (sent: { reasoning: boolean }) => void,
+  caller?: CustomCallerHooks,
 ): Promise<AssistantMessage> {
   try {
     assertCustomGeneration(input);
     if (signal?.aborted) throw new CustomApiError("cancelled");
-    return await readCustomApiWithPi(transport, input, signal, onEvent, onSent);
+    return await readCustomApiWithPi(transport, input, signal, onEvent, onSent, caller);
   } catch (error) {
     throw error instanceof CustomApiError ? error : new CustomApiError("malformed");
   }

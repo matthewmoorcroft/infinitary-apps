@@ -14,7 +14,7 @@ import type { ConversationWindowInput, ConversationWindowPage } from "@shared/re
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment, RiskDeclaration } from "@shared/risk";
 import type {
-  SearchService,
+  KeyedSearchService,
   ServiceSearchOutcome,
   WebSearchChoice,
   WebSearchPlanRow,
@@ -419,7 +419,10 @@ export type CrewmateToolDelegate = {
    * work asks the home to send, since only the home keeps its key
    * (`inf:work:web-search-service`).
    */
-  onWebSearchService?: (service: SearchService, query: string) => Promise<ServiceSearchOutcome>;
+  onWebSearchService?: (
+    service: KeyedSearchService,
+    query: string,
+  ) => Promise<ServiceSearchOutcome>;
   /** A search a computer that runs work ran, booked at the home on the account it ran on there. */
   onWebSearchUsage?: (input: {
     accountId?: string;
